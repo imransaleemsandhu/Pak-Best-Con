@@ -6,8 +6,8 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Please enter your password").max(128),
 });
 
-/** Development-only admin username accepted on /admin/login (maps to the authorised admin e-mail; refused in production). */
-export const DEV_ADMIN_USERNAME = "admin";
+/** Admin username accepted on /admin/login; maps to the first authorised admin e-mail (owner decision 2026-12-09). */
+export const ADMIN_USERNAME = "admin";
 
 /** Admin sign-in: an e-mail address, or the development username. */
 export const adminLoginSchema = z.object({
@@ -16,7 +16,7 @@ export const adminLoginSchema = z.object({
     .trim()
     .toLowerCase()
     .max(254)
-    .refine((v) => v === DEV_ADMIN_USERNAME || z.email().safeParse(v).success, "Please enter your e-mail address or username"),
+    .refine((v) => v === ADMIN_USERNAME || z.email().safeParse(v).success, "Please enter your e-mail address or username"),
   password: z.string().min(1, "Please enter your password").max(128),
 });
 

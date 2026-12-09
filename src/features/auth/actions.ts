@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { clientMeta, destroySession, getAdminSession } from "@/lib/auth/session";
 import { adminAllowedEmails } from "@/lib/env";
 import { parseOrThrow, runAction, type ActionResult } from "@/lib/errors";
-import { adminLoginSchema, DEV_ADMIN_USERNAME, forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema, type LoginInput, type RegisterInput, type ResetPasswordInput } from "@/lib/validation/auth";
+import { adminLoginSchema, ADMIN_USERNAME, forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema, type LoginInput, type RegisterInput, type ResetPasswordInput } from "@/lib/validation/auth";
 import { authenticate, registerCustomer, requestPasswordReset, resetPassword } from "@/services/auth";
 import { audit } from "@/services/audit";
 import { mergeGuestCart } from "@/services/cart";
@@ -63,8 +63,8 @@ export async function adminLoginAction(input: LoginInput): Promise<ActionResult<
   return runAction(async () => {
     const data = parseOrThrow(adminLoginSchema, input);
     const { ip } = await clientMeta();
-    // Local development convenience: "admin" signs in as the authorised administrator. Never in production.
-    const email = data.email === DEV_ADMIN_USERNAME && process.env.NODE_ENV !== "production" ? (adminAllowedEmails()[0] ?? data.email) : data.email;
+    // "admin" signs in as the authorised administrator (owner decision, also in production).
+    const email = data.email === ADMIN_USERNAME ? (adminAllowedEmails()[0] ?? data.email) : data.email;
     await authenticate(email, data.password, "ADMIN", ip);
     return { redirectTo: "/admin" };
   });

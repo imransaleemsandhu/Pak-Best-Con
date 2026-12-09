@@ -28,7 +28,7 @@ npm run admin:bootstrap
 npm run dev            # http://localhost:3100, admin at /admin/login
 ```
 
-Local-only test logins: `npm run dev:test-accounts` (admin `admin` / `admin`, customer `test@gmail.com` / `test12345`;
+Admin sign-in at `/admin/login` with username `admin` (or the admin e-mail). Local test logins: `npm run dev:test-accounts` (admin `admin` / `admin`, customer `test@gmail.com` / `test12345`;
 refuses production and non-local databases).
 
 ## Deploying on Vercel
