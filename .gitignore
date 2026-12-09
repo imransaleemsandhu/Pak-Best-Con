@@ -43,3 +43,7 @@ public/images/.tmp_*
 
 # regenerated automatically by `next dev`
 /AGENTS.md
+.env*
+
+# owner reference documents (not part of the site)
+/VERIFICATION_RECOMMENDATIONS.pdf

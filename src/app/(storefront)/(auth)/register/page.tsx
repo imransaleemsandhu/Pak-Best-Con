@@ -14,7 +14,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   return (
     <AuthShell
       title="Create an account"
-      description="Order faster, track deliveries and keep your favourites."
+      description="Order faster, track deliveries and keep a wishlist."
       footer={
         <>
           Already have an account?{" "}

@@ -147,9 +147,9 @@ test("order history, favourites and customer isolation", async ({ browser }) => 
   await expect(a.page.getByText("Straight-Fit Denim Jeans").first()).toBeVisible();
 
   await hydrated(a.page, PRODUCT);
-  const fav = a.page.getByRole("button", { name: /Save Straight-Fit Denim Jeans to favourites/ }).first();
+  const fav = a.page.getByRole("button", { name: /Save Straight-Fit Denim Jeans to wishlist/ }).first();
   await fav.click();
-  await expect(a.page.getByRole("button", { name: /Remove Straight-Fit Denim Jeans from favourites/ }).first()).toBeVisible();
+  await expect(a.page.getByRole("button", { name: /Remove Straight-Fit Denim Jeans from wishlist/ }).first()).toBeVisible();
   await hydrated(a.page, "/account/favourites");
   await expect(a.page.getByText("Straight-Fit Denim Jeans").first()).toBeVisible();
 

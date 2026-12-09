@@ -114,13 +114,13 @@ export function MobileNav({ nav, user, onSearch }: { nav: NavData; user: { name:
                   <Package className="size-4 text-muted" /> Orders
                 </span>
               </Link>
-              <Link href="/account/favourites" className={link}>
-                <span className="flex items-center gap-3">
-                  <Heart className="size-4 text-muted" /> Favourites
-                </span>
-              </Link>
             </>
           )}
+          <Link href="/wishlist" className={link}>
+            <span className="flex items-center gap-3">
+              <Heart className="size-4 text-muted" /> Wishlist
+            </span>
+          </Link>
           <Link href="/about" className={link}>
             About PakBestCon
           </Link>

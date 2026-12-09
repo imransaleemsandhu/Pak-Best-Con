@@ -4,7 +4,7 @@
  *   npm run admin:bootstrap                 → prompts for the password (input hidden)
  *   ADMIN_BOOTSTRAP_PASSWORD=… npm run admin:bootstrap
  *
- * Only e-mails in ADMIN_ALLOWED_EMAILS (default: syedbasitabbas7@gmail.com) are accepted.
+ * Only e-mails in ADMIN_ALLOWED_EMAILS (default: pakbestcon@yahoo.com) are accepted.
  * The password is never printed or stored anywhere except as an argon2id hash.
  */
 import "dotenv/config";

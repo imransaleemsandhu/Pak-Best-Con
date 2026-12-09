@@ -11,6 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { SITE } from "@/config/site";
 import { CartDrawer } from "@/features/cart/cart-drawer";
 import { useCart } from "@/features/cart/cart-context";
+import { useFavourites } from "@/features/favourites/favourites-context";
 import { signOutAction } from "@/features/auth/actions";
 import { SearchDialog } from "@/features/search/search-dialog";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,8 @@ const triggerClass =
 export function Header({ nav, user }: { nav: NavData; user: { name: string } | null }) {
   const pathname = usePathname();
   const { cart, setOpen } = useCart();
+  const { ids: wishlistIds } = useFavourites();
+  const wishlistCount = wishlistIds.size;
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -193,8 +196,8 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link href="/account/favourites">
-                    <Heart /> Favourites
+                  <Link href="/wishlist">
+                    <Heart /> Wishlist
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
@@ -210,6 +213,17 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
               </Link>
             </Button>
           )}
+
+          <Button asChild variant="ghost" size="icon" className={cn("relative hidden min-[360px]:inline-flex", isActive("/wishlist") && "text-brand")}>
+            <Link href="/wishlist" aria-label={`Wishlist, ${wishlistCount} item${wishlistCount === 1 ? "" : "s"}`}>
+              <Heart />
+              {wishlistCount > 0 && (
+                <span key={wishlistCount} className="absolute right-1 top-1 flex h-[1.125rem] min-w-[1.125rem] animate-pop-in items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold text-white tabular">
+                  {wishlistCount > 99 ? "99+" : wishlistCount}
+                </span>
+              )}
+            </Link>
+          </Button>
 
           <Button variant="ghost" size="icon" onClick={() => setOpen(true)} aria-label={`Open cart, ${cart.itemCount} item${cart.itemCount === 1 ? "" : "s"}`} className="relative">
             <ShoppingBag />

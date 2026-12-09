@@ -10,7 +10,7 @@ const LINKS = [
   { href: "/account", label: "Profile", icon: User },
   { href: "/account/orders", label: "Orders", icon: Package },
   { href: "/account/addresses", label: "Addresses", icon: MapPin },
-  { href: "/account/favourites", label: "Favourites", icon: Heart },
+  { href: "/account/favourites", label: "Wishlist", icon: Heart },
   { href: "/account/security", label: "Password", icon: KeyRound },
 ];
 

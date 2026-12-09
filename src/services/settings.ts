@@ -18,7 +18,7 @@ export const settingsSchemas = {
     subtitle: z.string().max(400).default(""),
   }),
   contact: z.object({
-    email: z.string().max(254).default("syedbasitabbas7@gmail.com"),
+    email: z.string().max(254).default("pakbestcon@yahoo.com"),
     phones: z.array(z.string().max(30)).max(4).default([]),
     offices: z.array(z.object({ label: z.string().max(80), address: z.string().max(240) })).max(6).default([]),
     hours: z.string().max(120).default(""),

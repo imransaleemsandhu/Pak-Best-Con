@@ -31,7 +31,7 @@ async function main() {
   })();
   if (!["localhost", "127.0.0.1", "::1"].includes(host)) throw new Error("Refusing: DATABASE_URL is not a local database.");
 
-  const adminEmail = (process.env.ADMIN_ALLOWED_EMAILS ?? "syedbasitabbas7@gmail.com").split(",")[0]!.trim().toLowerCase();
+  const adminEmail = (process.env.ADMIN_ALLOWED_EMAILS ?? "pakbestcon@yahoo.com").split(",")[0]!.trim().toLowerCase();
   const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
   try {
     const adminHash = await hash(ADMIN_PASSWORD, ARGON2_OPTIONS);

@@ -45,7 +45,7 @@ Prisma 7 / PostgreSQL). Architecture docs: `docs/architecture/`. Visual identity
 ## Content rules
 - Never invent certifications, regulatory approvals, chemical properties/SDS, manufacturer identities, phone numbers,
   addresses or company registrations. Sample data is flagged (`isSampleData`) and labelled in the UI.
-- The only authorised e-mail identity/contact for this project is `syedbasitabbas7@gmail.com`.
+- The only authorised e-mail identity/contact on the website (contact address, admin account) is `pakbestcon@yahoo.com`.
 
 ## Git
 - Identity: `Basit Abbas <syedbasitabbas7@gmail.com>` (verify `git config user.email` before committing).

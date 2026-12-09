@@ -8,7 +8,7 @@ import { ARGON2_OPTIONS } from "../../src/lib/auth/argon2-options";
  */
 export async function bootstrapAdmin(db: PrismaClient, rawEmail: string, password: string): Promise<"created" | "updated"> {
   const email = rawEmail.trim().toLowerCase();
-  const allowed = (process.env.ADMIN_ALLOWED_EMAILS ?? "syedbasitabbas7@gmail.com")
+  const allowed = (process.env.ADMIN_ALLOWED_EMAILS ?? "pakbestcon@yahoo.com")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);

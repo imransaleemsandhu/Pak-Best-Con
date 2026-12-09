@@ -1,0 +1,53 @@
+/**
+ * Move the site's e-mail identity from one address to another in the database the DATABASE_URL points at.
+ *
+ *   npm run ops:change-email -- <old@example.com> <new@example.com>
+ *
+ * - The administrator account with the old e-mail is renamed (password, sessions and history are kept).
+ * - The public contact address (SiteSetting "contact") is set when it shows the old e-mail or is blank;
+ *   a different address chosen in the admin settings is left alone.
+ * Idempotent: running it again changes nothing. Afterwards set ADMIN_ALLOWED_EMAILS to the new address in every
+ * environment, otherwise the "admin" username resolves to the old e-mail and admin sign-in fails.
+ */
+import "dotenv/config";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { z } from "zod";
+import { PrismaClient, type Prisma } from "../../src/generated/prisma/client";
+
+async function main() {
+  const [from, to] = z.tuple([z.email(), z.email()]).parse(process.argv.slice(2).map((a) => a.trim().toLowerCase()));
+  const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
+  try {
+    await db.$transaction(async (tx) => {
+      const [oldUser, newUser] = await Promise.all([
+        tx.user.findUnique({ where: { email: from }, select: { id: true } }),
+        tx.user.findUnique({ where: { email: to }, select: { id: true } }),
+      ]);
+      if (oldUser && newUser) throw new Error(`Both ${from} and ${to} have accounts — resolve manually.`);
+      if (oldUser) {
+        await tx.user.update({ where: { id: oldUser.id }, data: { email: to } });
+        console.log(`user: ${from} → ${to}`);
+      } else {
+        console.log(`user: no account with ${from} (${newUser ? "already moved" : "nothing to do"})`);
+      }
+
+      const row = await tx.siteSetting.findUnique({ where: { key: "contact" } });
+      const contact = (row?.value && typeof row.value === "object" && !Array.isArray(row.value) ? row.value : {}) as Record<string, unknown>;
+      const current = typeof contact.email === "string" ? contact.email.trim().toLowerCase() : "";
+      if (current === "" || current === from) {
+        const value = { ...contact, email: to } as Prisma.InputJsonValue;
+        await tx.siteSetting.upsert({ where: { key: "contact" }, update: { value }, create: { key: "contact", value } });
+        console.log(`contact e-mail: ${current || "(blank)"} → ${to}`);
+      } else {
+        console.log(`contact e-mail: unchanged (${current})`);
+      }
+    });
+  } finally {
+    await db.$disconnect();
+  }
+}
+
+main().catch((e: unknown) => {
+  console.error(e instanceof Error ? e.message : e);
+  process.exit(1);
+});

@@ -25,6 +25,8 @@ npm ci
 cp .env.example .env   # fill in values (never commit .env)
 npm run db:deploy && npm run db:seed
 npm run admin:bootstrap
+# Move the admin account + contact address to a new e-mail (idempotent; then set ADMIN_ALLOWED_EMAILS):
+npm run ops:change-email -- <old@example.com> <new@example.com>
 npm run dev            # http://localhost:3100, admin at /admin/login
 ```
 
@@ -43,7 +45,7 @@ The build needs no database; the running site does. In the Vercel project (Stora
 |---|---|
 | `SESSION_SECRET` | ≥ 32 random characters |
 | `APP_URL` | Public URL, e.g. `https://pakbestcon.com` |
-| `ADMIN_ALLOWED_EMAILS` | `syedbasitabbas7@gmail.com` |
+| `ADMIN_ALLOWED_EMAILS` | `pakbestcon@yahoo.com` |
 | `STORAGE_DRIVER` | `blob` |
 | `WHATSAPP_NUMBER` | Optional, digits only (e.g. `923001234567`) |
 | `EMAIL_PROVIDER`, `RESEND_API_KEY`, `EMAIL_FROM` | Optional, for password-reset e-mails |

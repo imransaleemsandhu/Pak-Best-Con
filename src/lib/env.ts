@@ -9,7 +9,7 @@ const schema = z
     DATABASE_URL: z.string().url(),
     APP_URL: z.string().url().default("http://localhost:3100"),
     SESSION_SECRET: z.string().min(32, "SESSION_SECRET must be at least 32 characters"),
-    ADMIN_ALLOWED_EMAILS: z.string().default("syedbasitabbas7@gmail.com"),
+    ADMIN_ALLOWED_EMAILS: z.string().default("pakbestcon@yahoo.com"),
     WHATSAPP_NUMBER: z.preprocess(emptyToUndefined, z.string().regex(/^\d{8,15}$/, "Digits only, international format").optional()),
     WHATSAPP_DEFAULT_MESSAGE: z.string().default("Hello PakBestCon, I would like to know more about your products."),
     STORAGE_DRIVER: z.enum(["local", "s3", "blob"]).default("local"),

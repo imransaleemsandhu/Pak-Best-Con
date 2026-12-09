@@ -638,7 +638,7 @@ export const siteSettings: Record<string, unknown> = {
   },
 
   contact: {
-    email: "syedbasitabbas7@gmail.com",
+    email: "pakbestcon@yahoo.com",
     phones: ["0300-8822924", "0323-8808180"],
     offices: [
       { label: "PakBestCon Chemicals — Lahore", address: "H. No. 253, Mumddot Block, Mustafa Town, Wahdat Road, Lahore" },
