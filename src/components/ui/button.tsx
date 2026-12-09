@@ -5,11 +5,11 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-md)] font-semibold transition-[background-color,color,box-shadow,transform,border-color] duration-150 ease-out active:translate-y-px disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:shrink-0",
+  "relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-md)] font-medium transition-[background-color,color,box-shadow,transform,border-color] duration-150 ease-out active:translate-y-px disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-brand text-white shadow-[0_1px_0_rgb(255_255_255/0.15)_inset,0_8px_20px_-10px_rgb(31_79_224/0.7)] hover:bg-brand-strong",
+        primary: "bg-brand text-white hover:bg-brand-strong",
         secondary: "border border-line-strong bg-white text-ink hover:border-ink/40 hover:bg-mist",
         ghost: "text-ink hover:bg-cloud",
         subtle: "bg-brand-soft text-brand-strong hover:bg-[#d9e4ff]",
@@ -21,7 +21,7 @@ export const buttonVariants = cva(
       size: {
         sm: "h-9 px-3.5 text-sm [&_svg]:size-4",
         md: "h-11 px-5 text-[0.9375rem] [&_svg]:size-[1.125rem]",
-        lg: "h-[3.25rem] px-7 text-base [&_svg]:size-5",
+        lg: "h-12 px-6 text-base [&_svg]:size-5",
         icon: "size-11 [&_svg]:size-5",
         "icon-sm": "size-9 [&_svg]:size-4",
       },

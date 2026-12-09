@@ -39,8 +39,6 @@ export default async function DivisionPage({ params }: Props) {
   return (
     <>
       <section className="relative overflow-hidden border-b border-line bg-mist" style={{ ["--accent" as string]: accent }}>
-        <div className="pointer-events-none absolute inset-0 bg-grid opacity-60" aria-hidden />
-        <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full opacity-20 blur-3xl" style={{ background: accent }} aria-hidden />
         <div className="container-wide relative grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1.1fr_1fr]">
           <div>
             <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/divisions", label: "Our companies" }, { href: `/divisions/${division.slug}`, label: division.shortName }]} />
@@ -66,8 +64,7 @@ export default async function DivisionPage({ params }: Props) {
               <Image src={division.heroImage} alt={`${division.name} products`} fill priority sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="absolute inset-0 bg-grid" aria-hidden />
-                <span className="relative font-display text-5xl font-bold sm:text-6xl" style={{ color: accent }}>
+                <span className="relative font-display text-5xl font-semibold sm:text-6xl" style={{ color: accent }}>
                   {division.shortName}
                 </span>
               </div>

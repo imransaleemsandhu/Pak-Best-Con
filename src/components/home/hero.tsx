@@ -1,73 +1,67 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Building2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { HeroStack } from "./hero-stack";
 
+/**
+ * Homepage hero. Server-rendered with no client JavaScript: an editorial split with real product photography
+ * (asymmetric pair, captioned like a catalogue) and facts taken only from verified sources.
+ */
 export function Hero({ eyebrow, title, subtitle, productCount, divisionCount }: { eyebrow: string; title: string; subtitle: string; productCount: number; divisionCount: number }) {
+  const facts: [string, string][] = [
+    [String(divisionCount), "companies in the group"],
+    [String(productCount), "products listed online"],
+    ["1979", "IS Sandhu Surgical, Sialkot"],
+  ];
   return (
-    <section className="relative overflow-hidden border-b border-line bg-gradient-to-b from-mist via-white to-white">
-      <div className="pointer-events-none absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_at_70%_30%,black_20%,transparent_70%)]" aria-hidden />
-      <div className="pointer-events-none absolute -right-32 -top-40 size-[34rem] rounded-full bg-brand/10 blur-3xl" aria-hidden />
-      <div className="container-wide relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:py-20 2xl:py-24">
-        <div className="max-w-2xl">
-          {eyebrow && (
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white/80 px-3 py-1 text-xs font-semibold text-ink-soft shadow-xs">
-              <span className="size-1.5 rounded-full bg-signal" aria-hidden />
-              {eyebrow}
-            </p>
-          )}
-          <h1 className="text-display mt-5">{title}</h1>
-          {subtitle && <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">{subtitle}</p>}
+    <section className="border-b border-line bg-white">
+      <div className="container-wide grid gap-10 pb-12 pt-10 sm:pt-14 lg:grid-cols-12 lg:gap-12 lg:pb-16 lg:pt-16">
+        <div className="flex flex-col lg:col-span-6">
+          {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+          <h1 className="text-display mt-4 max-w-[17ch]">{title}</h1>
+          {subtitle && <p className="mt-6 max-w-[58ch] text-[1.0625rem] leading-relaxed text-ink-soft">{subtitle}</p>}
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg">
               <Link href="/shop">
-                Shop the catalogue <ArrowRight />
+                Browse the catalogue <ArrowRight />
               </Link>
             </Button>
             <Button asChild size="lg" variant="secondary">
-              <Link href="/divisions">
-                <Building2 /> Explore our companies
-              </Link>
+              <Link href="/#enquire">Request a quotation</Link>
             </Button>
           </div>
-          <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-line pt-6">
-            {[
-              [String(divisionCount), "group companies"],
-              [String(productCount), "catalogue lines online"],
-              ["1979", "IS Sandhu est."],
-            ].map(([value, label]) => (
-              <div key={label}>
-                <dt className="sr-only">{label}</dt>
-                <dd className="font-display text-2xl font-bold text-ink sm:text-3xl">{value}</dd>
-                <dd className="mt-0.5 text-xs text-muted sm:text-sm">{label}</dd>
+          <dl className="mt-10 grid grid-cols-3 gap-4 border-t border-line pt-6 lg:mt-14">
+            {facts.map(([value, label]) => (
+              <div key={label} className="flex flex-col-reverse">
+                <dt className="mt-1 text-xs leading-snug text-muted sm:text-sm">{label}</dt>
+                <dd className="font-mono text-2xl font-medium tracking-tight text-ink sm:text-[1.75rem]">{value}</dd>
               </div>
             ))}
           </dl>
         </div>
-        <HeroStack />
-      </div>
-      {/* Department strip */}
-      <div className="container-wide relative pb-10">
-        <ul className="grid grid-cols-2 gap-2 min-[480px]:grid-cols-3 sm:gap-3 lg:grid-cols-6">
-          {[
-            { href: "/shop/chemicals", label: "Chemicals", img: "/images/chemicals/indole-butyric-acid.webp" },
-            { href: "/shop/padel", label: "Padel", img: "/images/padel/racket-lime-with-cover.webp" },
-            { href: "/shop/shoes", label: "Shoes", img: "/images/footwear/tassel-loafer-black.webp" },
-            { href: "/shop/surgical-instruments", label: "Surgical", img: "/images/surgical/mayo-hegar-needle-holder.webp" },
-            { href: "/shop/denim", label: "Denim", img: "/images/garments/denim-wash-range.webp" },
-            { href: "/shop/sports-equipment", label: "Sports", img: "/images/sports/boxing-set-gold-white.webp" },
-          ].map((d) => (
-            <li key={d.href}>
-              <Link href={d.href} className="group flex items-center gap-2.5 rounded-[var(--radius-md)] border border-line bg-white p-2 shadow-xs transition-[border-color,box-shadow] hover:border-brand/40 hover:shadow-card sm:gap-3 sm:p-2.5">
-                <span className="relative size-9 shrink-0 overflow-hidden rounded-[8px] bg-mist sm:size-11">
-                  <Image src={d.img} alt="" fill sizes="44px" className="object-cover" />
-                </span>
-                <span className="truncate text-[0.8125rem] font-semibold text-ink group-hover:text-brand sm:text-sm">{d.label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+
+        <div className="grid grid-cols-5 gap-3 sm:gap-4 lg:col-span-6">
+          <figure className="col-span-3">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-lg)] bg-[#ece9e4]">
+              <Image src="/images/padel/racket-orange-splash.webp" alt="Carbon padel racket with orange splash finish" fill priority sizes="(min-width: 1024px) 30vw, 60vw" className="object-cover" />
+            </div>
+            <figcaption className="mt-2 font-mono text-xs text-muted">Padel rackets</figcaption>
+          </figure>
+          <div className="col-span-2 flex flex-col gap-3 pt-10 sm:gap-4 sm:pt-16">
+            <figure>
+              <div className="relative aspect-square overflow-hidden rounded-[var(--radius-lg)] bg-ink">
+                <Image src="/images/footwear/tassel-loafer-black.webp" alt="Black leather tassel loafers on shoe trees" fill sizes="(min-width: 1024px) 20vw, 40vw" className="object-cover" />
+              </div>
+              <figcaption className="mt-2 font-mono text-xs text-muted">Leather footwear</figcaption>
+            </figure>
+            <figure>
+              <div className="relative aspect-square overflow-hidden rounded-[var(--radius-lg)] bg-white ring-1 ring-line">
+                <Image src="/images/surgical/general-instruments.webp" alt="General surgical instruments from the IS Sandhu catalogue" fill sizes="(min-width: 1024px) 20vw, 40vw" className="object-cover" />
+              </div>
+              <figcaption className="mt-2 font-mono text-xs text-muted">Surgical instruments</figcaption>
+            </figure>
+          </div>
+        </div>
       </div>
     </section>
   );

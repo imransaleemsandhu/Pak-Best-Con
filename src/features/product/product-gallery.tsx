@@ -33,7 +33,7 @@ export function ProductGallery({ images, name, accent, categoryName }: { images:
         if (e.key === "ArrowLeft") step(-1);
       }}
     >
-      <div className="group relative aspect-square w-full overflow-hidden md:order-2 md:col-start-2 md:row-start-1 rounded-[var(--radius-xl)] border border-line bg-mist">
+      <div className="group relative aspect-square w-full overflow-hidden md:order-2 md:col-start-2 md:row-start-1 rounded-[var(--radius-lg)] bg-stone">
         {images.map((img, i) => (
           <Image
             key={img.url}
@@ -42,19 +42,19 @@ export function ProductGallery({ images, name, accent, categoryName }: { images:
             fill
             priority={i === 0}
             sizes="(min-width: 1024px) 600px, 100vw"
-            className={cn("object-contain p-6 transition-opacity duration-300 motion-reduce:transition-none", i === index ? "opacity-100" : "pointer-events-none opacity-0")}
+            className={cn("object-contain p-6 mix-blend-multiply transition-opacity duration-300 motion-reduce:transition-none", i === index ? "opacity-100" : "pointer-events-none opacity-0")}
             aria-hidden={i !== index}
           />
         ))}
-        <button type="button" onClick={() => setZoom(true)} className="absolute right-3 top-3 inline-flex size-10 items-center justify-center rounded-full bg-white/90 text-ink shadow-xs hover:bg-white" aria-label="Enlarge image">
+        <button type="button" onClick={() => setZoom(true)} className="absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-[var(--radius-md)] bg-white/90 text-ink hover:bg-white" aria-label="Enlarge image">
           <Expand className="size-4" />
         </button>
         {count > 1 && (
           <>
-            <button type="button" onClick={() => step(-1)} className="absolute left-3 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink shadow-xs hover:bg-white" aria-label="Previous image">
+            <button type="button" onClick={() => step(-1)} className="absolute left-3 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-md)] bg-white/90 text-ink hover:bg-white" aria-label="Previous image">
               <ChevronLeft className="size-5" />
             </button>
-            <button type="button" onClick={() => step(1)} className="absolute right-3 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink shadow-xs hover:bg-white" aria-label="Next image">
+            <button type="button" onClick={() => step(1)} className="absolute right-3 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-[var(--radius-md)] bg-white/90 text-ink hover:bg-white" aria-label="Next image">
               <ChevronRight className="size-5" />
             </button>
             <p className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-ink/80 px-2.5 py-0.5 text-xs font-medium text-white tabular" aria-live="polite">
@@ -72,7 +72,7 @@ export function ProductGallery({ images, name, accent, categoryName }: { images:
                 onClick={() => setIndex(i)}
                 aria-label={`Show image ${i + 1}`}
                 aria-current={i === index}
-                className={cn("relative block size-16 overflow-hidden rounded-[var(--radius-sm)] border-2 bg-mist transition-colors md:size-20", i === index ? "border-brand" : "border-transparent hover:border-line-strong")}
+                className={cn("relative block size-16 overflow-hidden rounded-[var(--radius-sm)] border-2 bg-stone transition-colors md:size-20", i === index ? "border-brand" : "border-transparent hover:border-line-strong")}
               >
                 <Image src={img.url} alt="" fill sizes="80px" className="object-contain p-1" />
               </button>
@@ -82,7 +82,7 @@ export function ProductGallery({ images, name, accent, categoryName }: { images:
       )}
       <Dialog open={zoom} onOpenChange={setZoom}>
         <DialogContent title={name} hideTitle size="lg" className="p-2 sm:p-3">
-          <div className="relative aspect-square w-full overflow-hidden rounded-[var(--radius-md)] bg-mist">
+          <div className="relative aspect-square w-full overflow-hidden rounded-[var(--radius-md)] bg-stone">
             <Image src={current.url} alt={current.alt} fill sizes="(min-width: 768px) 720px, 100vw" className="object-contain" />
           </div>
         </DialogContent>

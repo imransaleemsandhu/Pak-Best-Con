@@ -28,7 +28,7 @@ export default async function ContactPage() {
           <ul className="space-y-5">
             {c.phones.length > 0 && (
               <li className="flex gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand"><Phone className="size-5" aria-hidden /></span>
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-brand-soft text-brand"><Phone className="size-5" aria-hidden /></span>
                 <span>
                   <span className="block font-semibold">Phone</span>
                   {c.phones.map((p) => (
@@ -39,7 +39,7 @@ export default async function ContactPage() {
             )}
             {c.email && (
               <li className="flex gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand"><Mail className="size-5" aria-hidden /></span>
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-brand-soft text-brand"><Mail className="size-5" aria-hidden /></span>
                 <span>
                   <span className="block font-semibold">E-mail</span>
                   <a href={`mailto:${c.email}`} className="break-all text-ink-soft hover:text-brand">{c.email}</a>
@@ -48,7 +48,7 @@ export default async function ContactPage() {
             )}
             {c.offices.map((o) => (
               <li key={o.label} className="flex gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand"><MapPin className="size-5" aria-hidden /></span>
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-brand-soft text-brand"><MapPin className="size-5" aria-hidden /></span>
                 <span>
                   <span className="block font-semibold">{o.label}</span>
                   <span className="text-ink-soft">{o.address}</span>
@@ -57,7 +57,7 @@ export default async function ContactPage() {
             ))}
             {c.hours && (
               <li className="flex gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand"><Clock className="size-5" aria-hidden /></span>
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-brand-soft text-brand"><Clock className="size-5" aria-hidden /></span>
                 <span>
                   <span className="block font-semibold">Hours</span>
                   <span className="text-ink-soft">{c.hours}</span>

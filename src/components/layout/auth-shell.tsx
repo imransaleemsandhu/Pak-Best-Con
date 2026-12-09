@@ -12,8 +12,6 @@ export function AuthShell({ title, description, children, footer }: { title: str
         {footer && <div className="mt-6 text-center text-sm text-ink-soft">{footer}</div>}
       </div>
       <div className="relative hidden h-full min-h-[32rem] overflow-hidden rounded-[var(--radius-xl)] bg-ink lg:block">
-        <div className="absolute inset-0 bg-grid opacity-25" aria-hidden />
-        <div className="absolute -right-20 -top-20 size-96 rounded-full bg-brand/40 blur-3xl" aria-hidden />
         <div className="absolute inset-x-10 bottom-10 text-white">
           <Image src="/images/brand/logo/pakbestcon-symbol-on-dark.svg" alt="" width={56} height={56} className="size-14" />
           <p className="mt-6 font-display text-3xl font-semibold leading-tight">One account for every PakBestCon company.</p>

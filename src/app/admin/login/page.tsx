@@ -12,8 +12,6 @@ export default async function AdminLoginPage() {
   if (user && isStaffRole(user.role)) redirect("/admin");
   return (
     <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-ink p-4">
-      <div className="pointer-events-none absolute inset-0 bg-grid opacity-20" aria-hidden />
-      <div className="pointer-events-none absolute -right-32 -top-32 size-[30rem] rounded-full bg-brand/35 blur-3xl" aria-hidden />
       <div className="relative w-full max-w-sm">
         <div className="mb-6 flex justify-center">
           <Image src="/images/brand/logo/pakbestcon-logo-on-dark.svg" alt="PakBestCon" width={232} height={40} className="h-9 w-auto" priority />

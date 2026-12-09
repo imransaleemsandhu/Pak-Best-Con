@@ -203,9 +203,9 @@ export function CheckoutForm({ options, prefill, signedIn }: { options: Checkout
           <ul className="mt-4 max-h-80 divide-y divide-line overflow-y-auto pr-1">
             {cart.lines.map((l) => (
               <li key={l.id} className="flex gap-3 py-3">
-                <span className="relative size-14 shrink-0 overflow-hidden rounded-[10px] border border-line bg-mist">
+                <span className="relative size-14 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-line bg-mist">
                   {l.imageUrl && <Image src={l.imageUrl} alt="" fill sizes="56px" className="object-contain p-1" />}
-                  <span className="absolute -right-0 -top-0 flex size-5 items-center justify-center rounded-bl-md bg-ink text-[0.6875rem] font-bold text-white">{l.quantity}</span>
+                  <span className="absolute -right-0 -top-0 flex size-5 items-center justify-center rounded-bl-md bg-ink text-[0.6875rem] font-semibold text-white">{l.quantity}</span>
                 </span>
                 <span className="min-w-0 flex-1 text-sm">
                   <span className="line-clamp-2 font-medium text-ink">{l.productName}</span>
@@ -227,7 +227,7 @@ export function CheckoutForm({ options, prefill, signedIn }: { options: Checkout
             </div>
             <div className="flex items-baseline justify-between border-t border-line pt-3">
               <dt className="font-semibold">Total</dt>
-              <dd className="font-display text-xl font-bold tabular">{formatPrice(total)}</dd>
+              <dd className="font-display text-xl font-semibold tabular">{formatPrice(total)}</dd>
             </div>
             {(cart.hasUnpricedItems || delivery === "FREIGHT_QUOTE") && <p className="text-xs text-muted">Final amount confirmed by quotation.</p>}
           </dl>

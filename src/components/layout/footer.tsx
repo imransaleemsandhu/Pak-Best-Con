@@ -7,12 +7,10 @@ import type { NavDepartment, NavDivision } from "./nav-types";
 
 export function Footer({ settings, divisions, departments }: { settings: Settings; divisions: NavDivision[]; departments: NavDepartment[] }) {
   const year = new Date().getFullYear();
-  const heading = "mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-white/50";
+  const heading = "mb-4 font-mono text-[0.8125rem] text-white/55";
   const link = "text-sm text-white/75 transition-colors hover:text-white";
   return (
     <footer className="relative mt-24 overflow-hidden bg-ink text-white">
-      <div className="pointer-events-none absolute inset-0 bg-grid opacity-[0.18]" aria-hidden />
-      <div className="pointer-events-none absolute -right-40 -top-40 size-[30rem] rounded-full bg-brand/25 blur-3xl" aria-hidden />
       <div className="container-wide relative grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.2fr_1.1fr]">
         <div>
           <Image src={SITE.logoOnDark} alt={SITE.name} width={232} height={40} className="h-9 w-auto" />

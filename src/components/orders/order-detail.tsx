@@ -70,7 +70,7 @@ export function OrderDetail({ order }: { order: OrderDetailView }) {
                 <li key={s} className="flex flex-col items-center gap-2 text-center" aria-current={i === stepIndex ? "step" : undefined}>
                   <span className="relative flex w-full items-center justify-center">
                     {i > 0 && <span className={cn("absolute right-1/2 top-1/2 h-0.5 w-full -translate-y-1/2", i <= stepIndex ? "bg-brand" : "bg-line")} aria-hidden />}
-                    <span className={cn("relative flex size-7 items-center justify-center rounded-full border-2 text-xs font-bold", done ? "border-brand bg-brand text-white" : "border-line bg-white text-muted")}>
+                    <span className={cn("relative flex size-7 items-center justify-center rounded-full border-2 text-xs font-semibold", done ? "border-brand bg-brand text-white" : "border-line bg-white text-muted")}>
                       {done ? <Check className="size-3.5" aria-hidden /> : i + 1}
                     </span>
                   </span>
@@ -95,7 +95,7 @@ export function OrderDetail({ order }: { order: OrderDetailView }) {
           <ul className="mt-3 divide-y divide-line rounded-[var(--radius-lg)] border border-line bg-white px-4">
             {order.items.map((i) => (
               <li key={i.id} className="flex gap-4 py-4">
-                <span className="relative size-16 shrink-0 overflow-hidden rounded-[10px] border border-line bg-mist">{i.imageUrl && <Image src={i.imageUrl} alt="" fill sizes="64px" className="object-contain p-1" />}</span>
+                <span className="relative size-16 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-line bg-mist">{i.imageUrl && <Image src={i.imageUrl} alt="" fill sizes="64px" className="object-contain p-1" />}</span>
                 <span className="min-w-0 flex-1 text-sm">
                   <Link href={`/product/${i.productSlug}`} className="font-semibold text-ink hover:text-brand">
                     {i.productName}

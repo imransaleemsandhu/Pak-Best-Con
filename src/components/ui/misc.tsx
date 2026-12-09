@@ -15,7 +15,7 @@ const badgeTones = {
 } as const;
 
 export function Badge({ tone = "neutral", className, ...props }: ComponentProps<"span"> & { tone?: keyof typeof badgeTones }) {
-  return <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", badgeTones[tone], className)} {...props} />;
+  return <span className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-[2px] px-2 py-0.5 text-xs font-medium", badgeTones[tone], className)} {...props} />;
 }
 
 export function Skeleton({ className }: { className?: string }) {
@@ -29,7 +29,7 @@ export function Price({ minor, compareAt, from, size = "md", className }: { mino
   return (
     <span className={cn("inline-flex flex-wrap items-baseline gap-x-2 tabular", className)}>
       {from && <span className="text-xs font-medium text-muted">From</span>}
-      <span className={cn("font-display font-bold text-ink", sizes[size])}>{formatPrice(minor)}</span>
+      <span className={cn("font-display font-semibold text-ink", sizes[size])}>{formatPrice(minor)}</span>
       {off !== null && compareAt && (
         <>
           <span className="text-sm text-muted line-through">{formatPrice(compareAt)}</span>
@@ -43,7 +43,7 @@ export function Price({ minor, compareAt, from, size = "md", className }: { mino
 export function EmptyState({ icon, title, children, action, className }: { icon?: ReactNode; title: string; children?: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-col items-center rounded-[var(--radius-lg)] border border-dashed border-line-strong bg-mist/60 px-6 py-14 text-center", className)}>
-      {icon && <div className="mb-4 flex size-14 items-center justify-center rounded-2xl bg-white text-brand shadow-card [&_svg]:size-6">{icon}</div>}
+      {icon && <div className="mb-4 flex size-14 items-center justify-center rounded-[var(--radius-xl)] bg-white text-brand shadow-card [&_svg]:size-6">{icon}</div>}
       <h3 className="text-lg font-semibold">{title}</h3>
       {children && <div className="mt-2 max-w-md text-sm text-muted">{children}</div>}
       {action && <div className="mt-6">{action}</div>}
@@ -115,9 +115,9 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
 
 export function SectionHeading({ eyebrow, title, description, action, className, align = "left" }: { eyebrow?: string; title: ReactNode; description?: ReactNode; action?: ReactNode; className?: string; align?: "left" | "center" }) {
   return (
-    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", align === "center" && "items-center text-center sm:flex-col sm:items-center", className)}>
+    <div className={cn("flex flex-col gap-4 border-t border-ink/80 pt-5 sm:flex-row sm:items-end sm:justify-between", align === "center" && "items-center text-center sm:flex-col sm:items-center", className)}>
       <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
-        {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
+        {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
         <h2 className="text-h2">{title}</h2>
         {description && <p className="mt-3 text-base leading-relaxed text-ink-soft">{description}</p>}
       </div>

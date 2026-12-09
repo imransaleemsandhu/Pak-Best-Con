@@ -67,7 +67,7 @@ export function DataTable<T>({ rows, columns, rowKey, empty, mobileTitle }: {
     <>
       <div className="hidden overflow-x-auto rounded-[var(--radius-lg)] border border-line bg-white md:block">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-line bg-mist/70 text-xs uppercase tracking-wide text-muted">
+          <thead className="border-b border-line bg-mist/70 text-xs font-medium text-muted">
             <tr>
               {columns.map((c) => (
                 <th key={c.header} scope="col" className={cn("whitespace-nowrap px-4 py-3 font-semibold", c.className)}>

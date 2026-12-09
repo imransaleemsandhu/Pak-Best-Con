@@ -60,7 +60,7 @@ export async function CatalogView({ params, category, parent, descendantIds }: C
               <ul className="mt-5 flex flex-wrap gap-2">
                 {children.map((c) => (
                   <li key={c.id}>
-                    <Link href={`/shop/${c.slug}`} className="inline-flex min-h-9 items-center rounded-full border border-line bg-white px-3.5 text-sm font-medium text-ink hover:border-brand hover:text-brand">
+                    <Link href={`/shop/${c.slug}`} className="inline-flex min-h-9 items-center rounded-[var(--radius-sm)] border border-line bg-white px-3.5 text-sm font-medium text-ink hover:border-brand hover:text-brand">
                       {c.name}
                     </Link>
                   </li>

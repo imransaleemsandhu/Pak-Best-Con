@@ -105,7 +105,7 @@ export function ImageManager({ productId, images }: { productId: string; images:
             <li key={img.id} className="overflow-hidden rounded-[var(--radius-md)] border border-line">
               <div className="relative aspect-[4/3] bg-mist">
                 <Image src={img.url} alt={img.alt} fill sizes="(min-width:1280px) 20vw, (min-width:640px) 40vw, 90vw" className="object-contain p-2" />
-                {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-white">Main</span>}
+                {i === 0 && <span className="absolute left-2 top-2 rounded-[2px] bg-ink px-2 py-0.5 text-xs font-semibold text-white">Main</span>}
               </div>
               <div className="space-y-2 p-3">
                 <AltEditor id={img.id} alt={img.alt} />

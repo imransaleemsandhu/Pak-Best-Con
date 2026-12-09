@@ -109,7 +109,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                 <p className="eyebrow mb-3">Popular departments</p>
                 <div className="flex flex-wrap gap-2">
                   {DEPARTMENTS.map((d) => (
-                    <Link key={d.slug} href={`/shop/${d.slug}`} onClick={() => onOpenChange(false)} className="rounded-full border border-line px-3.5 py-1.5 text-sm font-medium text-ink hover:border-brand hover:text-brand">
+                    <Link key={d.slug} href={`/shop/${d.slug}`} onClick={() => onOpenChange(false)} className="rounded-[var(--radius-sm)] border border-line px-3.5 py-1.5 text-sm font-medium text-ink hover:border-brand hover:text-brand">
                       {d.label}
                     </Link>
                   ))}
@@ -134,7 +134,7 @@ export function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChan
                       onMouseEnter={() => setActive(i)}
                       className={`flex items-center gap-3 rounded-[var(--radius-sm)] p-2 ${i === active ? "bg-brand-soft" : "hover:bg-mist"}`}
                     >
-                      <span className="relative size-14 shrink-0 overflow-hidden rounded-[10px] border border-line bg-mist">
+                      <span className="relative size-14 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-line bg-mist">
                         {p.image && <Image src={p.image.url} alt="" fill sizes="56px" className="object-contain p-1" />}
                       </span>
                       <span className="min-w-0 flex-1">

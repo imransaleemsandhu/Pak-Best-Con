@@ -33,8 +33,8 @@ export default async function DivisionsPage() {
                   {d.heroImage ? (
                     <Image src={d.heroImage} alt="" fill sizes="(min-width: 640px) 224px, 100vw" className="object-cover" />
                   ) : (
-                    <span className="absolute inset-0 flex items-center justify-center bg-grid">
-                      <span className="font-display text-2xl font-bold" style={{ color: d.accentColor }}>
+                    <span className="absolute inset-0 flex items-center justify-center bg-stone">
+                      <span className="font-display text-2xl font-semibold" style={{ color: d.accentColor }}>
                         {d.shortName}
                       </span>
                     </span>

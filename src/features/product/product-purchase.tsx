@@ -166,7 +166,9 @@ export function ProductPurchase({ product }: { product: ProductDetailView }) {
           <span className={cn("size-2 rounded-full", variant.available ? (variant.lowStock ? "bg-warning" : "bg-success") : "bg-muted")} aria-hidden />
           <span className="font-medium text-ink">{priceOnRequest ? "Available on quotation" : stockText}</span>
         </span>
-        <span className="text-muted">SKU {variant.sku}</span>
+        <span className="text-muted">
+          SKU <span className="font-mono text-ink-soft">{variant.sku}</span>
+        </span>
       </div>
 
       <div className="flex flex-wrap gap-3">
@@ -187,7 +189,7 @@ export function ProductPurchase({ product }: { product: ProductDetailView }) {
 
       <div className="flex items-center gap-2">
         <FavouriteButton productId={product.id} productName={product.name} withLabel />
-        <Button variant="secondary" onClick={share} className="h-11 rounded-full">
+        <Button variant="secondary" onClick={share} className="h-11">
           <Share2 /> Share
         </Button>
         {product.isSampleData && <Badge tone="signal">Sample listing</Badge>}

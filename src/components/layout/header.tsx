@@ -77,7 +77,7 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
                         <NM.Link asChild>
                           <Link href={`/shop/${d.slug}`} className="group/dept flex items-center gap-3 rounded-[var(--radius-sm)] p-1.5 hover:bg-mist">
                             {d.imagePath && (
-                              <span className="relative size-11 shrink-0 overflow-hidden rounded-[10px] border border-line bg-mist">
+                              <span className="relative size-11 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-line bg-mist">
                                 <Image src={d.imagePath} alt="" fill sizes="44px" className="object-cover" />
                               </span>
                             )}
@@ -105,8 +105,7 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
                   </div>
                   <NM.Link asChild>
                     <Link href="/shop" className="group/all relative flex flex-col justify-end overflow-hidden rounded-[var(--radius-md)] bg-ink p-5 text-white">
-                      <span className="absolute inset-0 bg-grid opacity-40" aria-hidden />
-                      <span className="relative text-xs font-semibold uppercase tracking-widest text-brand-light">Full catalogue</span>
+                      <span className="relative font-mono text-xs text-brand-light">Full catalogue</span>
                       <span className="relative mt-2 font-display text-xl font-semibold leading-tight">Browse every product across the group</span>
                       <span className="relative mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white/90">
                         Shop all <ArrowRight className="size-4 transition-transform group-hover/all:translate-x-1" />
@@ -215,7 +214,7 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
           <Button variant="ghost" size="icon" onClick={() => setOpen(true)} aria-label={`Open cart, ${cart.itemCount} item${cart.itemCount === 1 ? "" : "s"}`} className="relative">
             <ShoppingBag />
             {cart.itemCount > 0 && (
-              <span key={cart.itemCount} className="absolute right-1 top-1 flex h-[1.125rem] min-w-[1.125rem] animate-pop-in items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-bold text-white tabular">
+              <span key={cart.itemCount} className="absolute right-1 top-1 flex h-[1.125rem] min-w-[1.125rem] animate-pop-in items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold text-white tabular">
                 {cart.itemCount > 99 ? "99+" : cart.itemCount}
               </span>
             )}

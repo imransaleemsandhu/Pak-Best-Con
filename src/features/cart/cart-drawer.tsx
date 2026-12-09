@@ -31,7 +31,7 @@ export function CartDrawer() {
             <div className="space-y-3">
               <div className="flex items-baseline justify-between">
                 <span className="text-sm text-muted">Subtotal</span>
-                <span className="font-display text-xl font-bold text-ink tabular">{formatPrice(cart.subtotalMinor)}</span>
+                <span className="font-display text-xl font-semibold text-ink tabular">{formatPrice(cart.subtotalMinor)}</span>
               </div>
               <p className="text-xs text-muted">Delivery is calculated at checkout.{cart.hasUnpricedItems && " Items priced on request are confirmed by quotation."}</p>
               <div className="grid grid-cols-2 gap-2">

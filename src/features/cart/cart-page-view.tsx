@@ -59,7 +59,7 @@ export function CartPageView() {
               </div>
               <div className="flex items-baseline justify-between border-t border-line pt-3">
                 <dt className="font-semibold">Subtotal</dt>
-                <dd className="font-display text-xl font-bold tabular">{formatPrice(cart.subtotalMinor)}</dd>
+                <dd className="font-display text-xl font-semibold tabular">{formatPrice(cart.subtotalMinor)}</dd>
               </div>
             </dl>
             <p className="mt-2 text-xs text-muted">Delivery is calculated at checkout.{cart.hasUnpricedItems && " Items priced on request are confirmed by quotation."}</p>

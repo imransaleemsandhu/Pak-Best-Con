@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 export function NotFoundContent() {
   return (
     <div className="container-page flex flex-col items-center py-24 text-center">
-      <span className="flex size-16 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+      <span className="flex size-16 items-center justify-center rounded-[var(--radius-xl)] bg-brand-soft text-brand">
         <Compass className="size-7" aria-hidden />
       </span>
       <p className="eyebrow mt-6">Error 404</p>

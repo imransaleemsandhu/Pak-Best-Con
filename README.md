@@ -31,20 +31,25 @@ npm run dev            # http://localhost:3100, admin at /admin/login
 Local-only test logins: `npm run dev:test-accounts` (admin `admin` / `admin`, customer `test@gmail.com` / `test12345`;
 refuses production and non-local databases).
 
-## Deploying (e.g. Vercel)
-The build needs no database, but the running site does. Set these environment variables in the hosting project:
+## Deploying on Vercel
+The build needs no database; the running site does. In the Vercel project (Storage tab):
+
+1. **Add Neon Postgres** and connect it to the project — this sets `DATABASE_URL` (pooled) and
+   `DATABASE_URL_UNPOOLED` (used automatically for migrations).
+2. **Add a Blob store** and connect it — this sets `BLOB_READ_WRITE_TOKEN`.
+3. Add these environment variables (Production):
 
 | Variable | Value |
 |---|---|
-| `DATABASE_URL` | Hosted PostgreSQL connection string (e.g. Neon, Supabase, Vercel Postgres) |
 | `SESSION_SECRET` | ≥ 32 random characters |
 | `APP_URL` | Public URL, e.g. `https://pakbestcon.com` |
 | `ADMIN_ALLOWED_EMAILS` | `syedbasitabbas7@gmail.com` |
-| `STORAGE_DRIVER` + `S3_*` | `s3` and the bucket settings — required on Vercel (its disk is not persistent) |
+| `STORAGE_DRIVER` | `blob` |
 | `WHATSAPP_NUMBER` | Optional, digits only (e.g. `923001234567`) |
 | `EMAIL_PROVIDER`, `RESEND_API_KEY`, `EMAIL_FROM` | Optional, for password-reset e-mails |
 
-Then, once, from a machine with `DATABASE_URL` pointing at the production database:
-`npm run db:deploy && npm run db:seed && npm run admin:bootstrap` (strong password, ≥ 12 characters).
+4. Once, from a machine with the Neon connection string in `.env` (`DATABASE_URL`):
+   `npm run db:deploy && npm run db:seed && npm run admin:bootstrap` (strong password, ≥ 12 characters).
+5. Redeploy.
 
 Sample products, prices and descriptions are flagged as sample data and must be reviewed by the business before launch.

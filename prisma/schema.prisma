@@ -224,6 +224,7 @@ model Product {
   @@index([isFeatured])
   @@index([createdAt])
   @@index([minPriceMinor])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Product_name_trgm_idx")
 }
 
 model ProductVariant {
@@ -248,6 +249,7 @@ model ProductVariant {
   movements  InventoryMovement[]
 
   @@index([productId, sortOrder])
+  @@index([sku(ops: raw("gin_trgm_ops"))], type: Gin, map: "ProductVariant_sku_trgm_idx")
 }
 
 model ProductSpecification {
@@ -265,6 +267,7 @@ enum StorageDriverKind {
   STATIC
   LOCAL
   S3
+  BLOB
 }
 
 model MediaAsset {

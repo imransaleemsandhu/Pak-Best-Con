@@ -631,11 +631,12 @@ export const siteSettings: Record<string, unknown> = {
     linkHref: "/contact",
   },
   hero: {
-    eyebrow: "PakBestCon Group · Pakistan",
-    title: "One group. Seven businesses. Products the world can rely on.",
+    eyebrow: "PakBestCon Group · Lahore and Sialkot, Pakistan",
+    title: "Instruments, chemicals, sports goods and leather from Pakistan.",
     subtitle:
-      "Agricultural and technical chemicals, padel and sports equipment, leather footwear, denim, and surgical instruments — manufactured, supplied and exported by the PakBestCon family of companies.",
+      "PakBestCon is a group of seven companies. Order surgical instruments, plant growth regulators, padel rackets, leather footwear and denim online, or ask for a quotation on bulk and export quantities.",
   },
+
   contact: {
     email: "syedbasitabbas7@gmail.com",
     phones: ["0300-8822924", "0323-8808180"],

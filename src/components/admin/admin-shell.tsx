@@ -35,7 +35,7 @@ function NavList({ permissions, onNavigate }: { permissions: Permission[]; onNav
     <nav aria-label="Admin" className="space-y-6">
       {groups.map((g) => (
         <div key={g}>
-          <p className="mb-1.5 px-3 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-white/40">{g}</p>
+          <p className="mb-1.5 px-3 font-mono text-xs text-white/45">{g}</p>
           <ul className="space-y-0.5">
             {items
               .filter((i) => i.group === g)
