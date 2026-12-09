@@ -159,7 +159,7 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
             ))}
           </NM.List>
           <div className="absolute left-0 top-full flex justify-start pt-2">
-            <NM.Viewport className="relative origin-top overflow-hidden rounded-[var(--radius-lg)] border border-line bg-white shadow-pop transition-[width,height] duration-200 h-[var(--radix-navigation-menu-viewport-height)] w-[var(--radix-navigation-menu-viewport-width)] data-[state=open]:animate-pop-in" />
+            <NM.Viewport className="relative origin-top overflow-hidden rounded-[var(--radius-lg)] border border-line bg-white shadow-pop transition-[width,height] duration-200 h-[var(--radix-navigation-menu-viewport-height)] w-[var(--radix-navigation-menu-viewport-width)] data-[state=open]:animate-fade-in" />
           </div>
         </NM.Root>
 
