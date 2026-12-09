@@ -1,0 +1,184 @@
+[
+  {
+    "job": "mayo-hegar-needle-holder",
+    "candidate": "storage/generated/mayo-hegar-needle-holder/2.jpg",
+    "path": "/images/products/surgical/mayo-hegar-needle-holder-tc-studio.webp",
+    "alt": "Mayo-Hegar needle holder with tungsten-carbide jaws and gold ring handles",
+    "products": [
+      "mayo-hegar-needle-holder-tc"
+    ]
+  },
+  {
+    "job": "kidney-dish-stainless-steel",
+    "candidate": "storage/generated/kidney-dish-stainless-steel/1.jpg",
+    "path": "/images/products/surgical/kidney-dish-studio.webp",
+    "alt": "Polished stainless-steel kidney dish",
+    "products": [
+      "kidney-dish-stainless-steel"
+    ]
+  },
+  {
+    "job": "lotion-bowl-stainless-steel",
+    "candidate": "storage/generated/lotion-bowl-stainless-steel/1.jpg",
+    "path": "/images/products/surgical/lotion-bowl-studio.webp",
+    "alt": "Polished stainless-steel lotion bowl",
+    "products": [
+      "lotion-bowl-stainless-steel"
+    ]
+  },
+  {
+    "job": "instrument-tray-stainless-steel",
+    "candidate": "storage/generated/instrument-tray-stainless-steel/1.jpg",
+    "path": "/images/products/surgical/instrument-tray-studio.webp",
+    "alt": "Stainless-steel instrument tray with its lid",
+    "products": [
+      "instrument-tray-stainless-steel"
+    ]
+  },
+  {
+    "job": "ent-instrument-range",
+    "candidate": "storage/generated/ent-instrument-range/1.jpg",
+    "path": "/images/products/surgical/ent-instrument-range-studio.webp",
+    "alt": "Ear, nose and throat instruments laid out in rows",
+    "products": [
+      "ent-instrument-range"
+    ]
+  },
+  {
+    "job": "beauty-instrument-range",
+    "candidate": "storage/generated/beauty-instrument-range/1.jpg",
+    "path": "/images/products/surgical/beauty-instrument-range-studio.webp",
+    "alt": "Black barber razors, thinning shears, scissors and comb",
+    "products": [
+      "beauty-instrument-range"
+    ]
+  },
+  {
+    "job": "racket-lime",
+    "candidate": "storage/generated/racket-lime/1.jpg",
+    "path": "/images/products/padel/carbon-padel-racket-lime-studio.webp",
+    "alt": "Carbon padel racket with lime-green graphic and its black cover",
+    "products": [
+      "carbon-padel-racket-lime"
+    ]
+  },
+  {
+    "job": "racket-blue-splash",
+    "candidate": "storage/generated/racket-blue-splash/1.jpg",
+    "path": "/images/products/padel/carbon-racket-blue-splash-studio.webp",
+    "alt": "Carbon racket with blue splash graphic",
+    "products": [
+      "carbon-racket-blue-splash"
+    ]
+  },
+  {
+    "job": "racket-pink-edge-pro",
+    "candidate": "storage/generated/racket-pink-edge-pro/1.jpg",
+    "path": "/images/products/padel/carbon-racket-pink-edge-pro-studio.webp",
+    "alt": "Carbon racket with grey swirl graphic and pink edge guard",
+    "products": [
+      "carbon-racket-pink-edge-pro"
+    ]
+  },
+  {
+    "job": "tassel-loafers-black",
+    "candidate": "storage/generated/tassel-loafers-black/3.jpg",
+    "path": "/images/products/footwear/leather-tassel-loafers-black-studio.webp",
+    "alt": "Pair of black calf-leather tassel loafers",
+    "products": [
+      "leather-tassel-loafers-black"
+    ]
+  },
+  {
+    "job": "boxing-boots-red",
+    "candidate": "storage/generated/boxing-boots-red/3.jpg",
+    "path": "/images/products/footwear/leather-boxing-boots-red-studio.webp",
+    "alt": "Pair of tall red leather lace-up boxing boots",
+    "products": [
+      "leather-boxing-boots-red"
+    ]
+  },
+  {
+    "job": "boxing-kit-gold-white",
+    "candidate": "storage/generated/boxing-kit-gold-white/1.jpg",
+    "path": "/images/products/sports/leather-boxing-kit-gold-white-studio.webp",
+    "alt": "Gold and white leather boxing gloves, head guard and groin guard",
+    "products": [
+      "leather-boxing-kit-gold-white"
+    ]
+  },
+  {
+    "job": "boxing-kit-pink-blue",
+    "candidate": "storage/generated/boxing-kit-pink-blue/2.jpg",
+    "path": "/images/products/sports/leather-boxing-kit-pink-blue-studio.webp",
+    "alt": "Pink and sky-blue leather boxing gloves, head guard and groin guard",
+    "products": [
+      "leather-boxing-kit-pink-blue"
+    ]
+  },
+  {
+    "job": "jeans-stone",
+    "candidate": "storage/generated/jeans-stone/1.jpg",
+    "path": "/images/products/denim/straight-fit-jeans-stone-wash-studio.webp",
+    "alt": "Straight-fit jeans in stone wash",
+    "products": [
+      "straight-fit-denim-jeans"
+    ]
+  },
+  {
+    "job": "jeans-tint",
+    "candidate": "storage/generated/jeans-tint/1.jpg",
+    "path": "/images/products/denim/straight-fit-jeans-tint-wash-studio.webp",
+    "alt": "Straight-fit jeans in tint wash",
+    "products": [
+      "straight-fit-denim-jeans"
+    ]
+  },
+  {
+    "job": "jeans-fade",
+    "candidate": "storage/generated/jeans-fade/1.jpg",
+    "path": "/images/products/denim/straight-fit-jeans-fade-wash-studio.webp",
+    "alt": "Straight-fit jeans in fade wash",
+    "products": [
+      "straight-fit-denim-jeans"
+    ]
+  },
+  {
+    "job": "jeans-acid",
+    "candidate": "storage/generated/jeans-acid/2.jpg",
+    "path": "/images/products/denim/straight-fit-jeans-acid-wash-studio.webp",
+    "alt": "Straight-fit jeans in acid wash",
+    "products": [
+      "straight-fit-denim-jeans"
+    ]
+  },
+  {
+    "job": "jeans-mud",
+    "candidate": "storage/generated/jeans-mud/1.jpg",
+    "path": "/images/products/denim/straight-fit-jeans-mud-wash-studio.webp",
+    "alt": "Straight-fit jeans in mud wash",
+    "products": [
+      "straight-fit-denim-jeans"
+    ]
+  },
+  {
+    "job": "denim-wash-stack",
+    "candidate": "storage/generated/denim-wash-stack/2.jpg",
+    "path": "/images/products/denim/custom-wash-denim-stack-studio.webp",
+    "alt": "Folded denim in stone, tint, fade, acid and mud wash",
+    "products": [
+      "custom-wash-denim-bulk"
+    ]
+  },
+  {
+    "job": "pgr-retail-pack",
+    "candidate": "storage/generated/pgr-retail-pack/1.jpg",
+    "path": "/images/products/chemicals/pgr-pack-representative-studio.webp",
+    "alt": "Representative plain white powder bottle (packaging shown without label)",
+    "products": [
+      "paclobutrazol",
+      "gibberellic-acid-90-technical",
+      "indole-3-butyric-acid-technical"
+    ]
+  }
+]

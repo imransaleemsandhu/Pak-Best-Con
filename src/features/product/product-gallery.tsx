@@ -26,7 +26,7 @@ export function ProductGallery({ images, name, accent, categoryName }: { images:
 
   return (
     <div
-      className={cn("flex flex-col gap-3", count > 1 && "md:grid md:grid-cols-[5rem_minmax(0,1fr)] md:items-start")}
+      className={cn("flex min-w-0 flex-col gap-3", count > 1 && "md:grid md:grid-cols-[5rem_minmax(0,1fr)] md:items-start")}
       onKeyDown={(e) => {
         if (count < 2) return;
         if (e.key === "ArrowRight") step(1);
@@ -64,7 +64,7 @@ export function ProductGallery({ images, name, accent, categoryName }: { images:
         )}
       </div>
       {count > 1 && (
-        <ul className="scrollbar-none flex gap-2 overflow-x-auto md:order-1 md:col-start-1 md:row-start-1 md:flex-col md:overflow-visible" aria-label="Product images">
+        <ul className="scrollbar-none flex gap-2 overflow-x-auto md:order-1 md:col-start-1 md:row-start-1 md:max-h-[34rem] md:flex-col md:overflow-x-visible md:overflow-y-auto" aria-label="Product images">
           {images.map((img, i) => (
             <li key={img.url} className="shrink-0">
               <button

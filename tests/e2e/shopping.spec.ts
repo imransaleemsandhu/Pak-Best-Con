@@ -10,9 +10,9 @@ test.describe("customer shopping journey", () => {
     await page.getByRole("link", { name: /Carbon Racket — Pink Edge Pro/ }).first().click();
     await expect(page.getByRole("heading", { level: 1, name: /Pink Edge Pro/ })).toBeVisible();
     // Gallery navigation
-    await expect(page.getByText("1 / 3")).toBeVisible();
+    await expect(page.getByText("1 / 4")).toBeVisible();
     await page.getByRole("button", { name: "Next image" }).click();
-    await expect(page.getByText("2 / 3")).toBeVisible();
+    await expect(page.getByText("2 / 4")).toBeVisible();
   });
 
   test("search and filters", async ({ page }) => {

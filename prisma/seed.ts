@@ -6,6 +6,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { brands, categories, divisions, products, siteSettings } from "./seed-data";
+import { studioImagesFor } from "./studio-images";
 import { bootstrapAdmin } from "../scripts/lib/admin";
 
 const toMinor = (major: number | null | undefined) => (major === null || major === undefined ? null : Math.round(major * 100));
@@ -86,7 +87,8 @@ export async function seedDatabase(db: PrismaClient, options: { log?: boolean } 
     });
 
     await db.productImage.deleteMany({ where: { productId: product.id } });
-    for (const [i, img] of p.images.entries()) {
+    const images = [...studioImagesFor(p.slug), ...p.images];
+    for (const [i, img] of images.entries()) {
       const storageKey = `static${img.path}`;
       const media = await db.mediaAsset.upsert({
         where: { storageKey },
