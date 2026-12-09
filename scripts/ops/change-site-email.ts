@@ -47,7 +47,7 @@ async function main() {
       } else {
         console.log(`contact e-mail: unchanged (${current})`);
       }
-    });
+    }, { maxWait: 20_000, timeout: 30_000 }); // remote databases (Neon) can be slow to start a transaction
   } finally {
     await db.$disconnect();
   }
