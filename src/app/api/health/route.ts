@@ -20,12 +20,8 @@ export async function GET() {
     try {
       await db.$queryRaw`SELECT 1`;
     } catch (e) {
-      const err = e as { code?: string; name?: string; meta?: unknown; message?: string; cause?: unknown };
-      const detail = JSON.stringify({ meta: err.meta, cause: err.cause && String(err.cause), message: err.message })
-        .replace(/postgres(ql)?:\/\/[^\s"']+/g, "<url>")
-        .replace(/npg_[A-Za-z0-9]+/g, "***")
-        .slice(0, 600);
-      database = `error ${err.code ?? err.name ?? "unknown"} ${detail}`;
+      const err = e as { code?: string; name?: string };
+      database = `error ${err.code ?? err.name ?? "unknown"}`;
     }
   }
   const healthy = config === "ok" && database === "ok";
