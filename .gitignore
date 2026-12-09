@@ -2,9 +2,9 @@
 node_modules/
 
 # next.js / build
-.next/
-out/
-build/
+/.next/
+/out/
+/build/
 *.tsbuildinfo
 next-env.d.ts
 
@@ -17,9 +17,9 @@ src/generated/
 !.env.example
 
 # runtime uploads & local data
-storage/
+/storage/
 *.db
-pgdata/
+/pgdata/
 
 # tests
 test-results/
@@ -32,8 +32,14 @@ blob-report/
 Thumbs.db
 *.log
 .vercel
-.claude/settings.local.json
+.claude/
 public/images/.tmp_*
 
 # raw supplied originals (kept locally; contain personal/third-party material — web derivatives live in public/images)
 /Related Material/
+
+# project documentation and working notes (kept locally, not published)
+/docs/
+
+# regenerated automatically by `next dev`
+/AGENTS.md

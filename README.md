@@ -18,21 +18,33 @@ Prisma 7 + PostgreSQL · Zod · React Hook Form · argon2 · sharp · Vitest · 
   movement history, orders (status workflow, notes, tracking, CSV export), customers, enquiries, media, site content,
   settings, audit log. Server-side role/permission checks on every page and action.
 
-## Getting started
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). In short:
+## Getting started (local)
 
 ```bash
 npm ci
-cp .env.example .env   # fill in values
+cp .env.example .env   # fill in values (never commit .env)
 npm run db:deploy && npm run db:seed
 npm run admin:bootstrap
-npm run dev            # http://localhost:3100
+npm run dev            # http://localhost:3100, admin at /admin/login
 ```
 
-## Documentation
-- Architecture: `docs/architecture/` (system, database, routes, design system, assets, security)
-- Visual identity: `docs/visual/`
-- Progress and task log: `docs/PROGRESS.md`, `docs/work/TASKS.md`
-- Engineering rules: `CLAUDE.md`
+Local-only test logins: `npm run dev:test-accounts` (admin `admin` / `admin`, customer `test@gmail.com` / `test12345`;
+refuses production and non-local databases).
+
+## Deploying (e.g. Vercel)
+The build needs no database, but the running site does. Set these environment variables in the hosting project:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Hosted PostgreSQL connection string (e.g. Neon, Supabase, Vercel Postgres) |
+| `SESSION_SECRET` | ≥ 32 random characters |
+| `APP_URL` | Public URL, e.g. `https://pakbestcon.com` |
+| `ADMIN_ALLOWED_EMAILS` | `syedbasitabbas7@gmail.com` |
+| `STORAGE_DRIVER` + `S3_*` | `s3` and the bucket settings — required on Vercel (its disk is not persistent) |
+| `WHATSAPP_NUMBER` | Optional, digits only (e.g. `923001234567`) |
+| `EMAIL_PROVIDER`, `RESEND_API_KEY`, `EMAIL_FROM` | Optional, for password-reset e-mails |
+
+Then, once, from a machine with `DATABASE_URL` pointing at the production database:
+`npm run db:deploy && npm run db:seed && npm run admin:bootstrap` (strong password, ≥ 12 characters).
 
 Sample products, prices and descriptions are flagged as sample data and must be reviewed by the business before launch.

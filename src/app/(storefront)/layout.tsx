@@ -9,6 +9,9 @@ import { getCategoryTree, getDivisions, getFavouriteProductIds } from "@/service
 import { getCart } from "@/services/cart";
 import { getSettings, getWhatsAppConfig } from "@/services/settings";
 
+// Every storefront page shows live data (cart, stock, prices, settings), so render on request rather than at build time.
+export const dynamic = "force-dynamic";
+
 export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
   const [settings, whatsapp, user, cart, tree, divisions] = await Promise.all([
     getSettings(),

@@ -13,9 +13,23 @@ function createClient(): PrismaClient {
   return new PrismaClient({ adapter, log: process.env.NODE_ENV === "development" ? ["warn", "error"] : ["error"] });
 }
 
-/** Single Prisma client per process (re-used across hot reloads in development). */
-export const db: PrismaClient = globalThis.__pbcPrisma ?? createClient();
-if (process.env.NODE_ENV !== "production") globalThis.__pbcPrisma = db;
+function client(): PrismaClient {
+  // Single client per process, re-used across hot reloads in development.
+  return (globalThis.__pbcPrisma ??= createClient());
+}
+
+/**
+ * Lazily connected Prisma client: the connection is only created on first use, so `next build` can load route
+ * modules without a database (e.g. on Vercel before DATABASE_URL is configured). Queries still fail loudly at
+ * runtime if DATABASE_URL is missing.
+ */
+export const db: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, prop) {
+    const c = client();
+    const value = Reflect.get(c, prop, c) as unknown;
+    return typeof value === "function" ? (value as (...args: unknown[]) => unknown).bind(c) : value;
+  },
+});
 
 export type Db = PrismaClient;
 export type Tx = Parameters<Parameters<PrismaClient["$transaction"]>[0]>[0];
