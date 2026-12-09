@@ -1,0 +1,59 @@
+import type { NextConfig } from "next";
+
+const isDev = process.env.NODE_ENV !== "production";
+const s3Public = process.env.S3_PUBLIC_URL ? new URL(process.env.S3_PUBLIC_URL) : null;
+
+/**
+ * Content Security Policy. Next.js injects inline bootstrap scripts, so 'unsafe-inline' is required for
+ * script-src unless every page is rendered dynamically with nonces (documented trade-off in SECURITY_MODEL.md).
+ */
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data: blob:${s3Public ? ` ${s3Public.origin}` : ""}`,
+  "font-src 'self'",
+  `connect-src 'self'${isDev ? " ws:" : ""}`,
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join("; ");
+
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+  ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]),
+];
+
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  // Server Function argument logging would print passwords and personal data to the terminal — keep it off.
+  logging: { serverFunctions: false },
+  reactStrictMode: true,
+  images: {
+    formats: ["image/avif", "image/webp"],
+    deviceSizes: [360, 480, 640, 768, 1024, 1280, 1600, 1920],
+    imageSizes: [64, 96, 128, 192, 256, 384],
+    localPatterns: [{ pathname: "/images/**" }, { pathname: "/uploads/**" }],
+    remotePatterns: s3Public ? [{ protocol: s3Public.protocol.replace(":", "") as "https" | "http", hostname: s3Public.hostname, pathname: "/**" }] : [],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+  },
+  serverExternalPackages: ["@node-rs/argon2", "sharp"],
+  experimental: {
+    serverActions: { bodySizeLimit: "6mb" },
+    // Keep the build within the memory available on modest machines.
+    cpus: 2,
+  },
+  async headers() {
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/images/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" }] },
+    ];
+  },
+};
+
+export default nextConfig;

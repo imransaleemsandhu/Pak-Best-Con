@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Design tokens (docs/architecture/DESIGN_SYSTEM.md) ───────────────────────── */
+@theme {
+  --font-sans: var(--font-sans), "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-display), "Segoe UI", system-ui, sans-serif;
+
+  --color-ink: #0a1633;
+  --color-ink-soft: #3a4766;
+  --color-muted: #66728d;
+  --color-canvas: #ffffff;
+  --color-mist: #f4f7fc;
+  --color-cloud: #e8eef8;
+  --color-line: #dce3ef;
+  --color-line-strong: #c3cee2;
+  --color-brand: #1f4fe0;
+  --color-brand-strong: #1238b0;
+  --color-brand-soft: #e7eeff;
+  --color-brand-light: #5b8cff;
+  --color-signal: #f2a900;
+  --color-signal-soft: #fff4d6;
+  --color-success: #0f8a5f;
+  --color-success-soft: #e3f6ee;
+  --color-warning: #a86400;
+  --color-warning-soft: #fff1dc;
+  --color-danger: #c8283b;
+  --color-danger-soft: #fdeaec;
+  --color-whatsapp: #128c4a;
+  --color-whatsapp-strong: #0d7039;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 28px;
+
+  --shadow-xs: 0 1px 2px rgb(10 22 51 / 0.05);
+  --shadow-card: 0 1px 2px rgb(10 22 51 / 0.04), 0 10px 28px -14px rgb(10 22 51 / 0.16);
+  --shadow-lift: 0 2px 4px rgb(10 22 51 / 0.05), 0 22px 44px -18px rgb(10 22 51 / 0.24);
+  --shadow-pop: 0 12px 40px -8px rgb(10 22 51 / 0.22), 0 2px 6px rgb(10 22 51 / 0.06);
+
+  --breakpoint-3xl: 120rem;
+
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade-in: fade-in 200ms var(--ease-out-soft) both;
+  --animate-pop-in: pop-in 200ms var(--ease-out-soft) both;
+  --animate-slide-in-right: slide-in-right 320ms var(--ease-out-soft) both;
+  --animate-slide-in-left: slide-in-left 320ms var(--ease-out-soft) both;
+  --animate-slide-down: slide-down 200ms var(--ease-out-soft) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+
+  @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.98) } to { opacity: 1; transform: none } }
+  @keyframes slide-in-right { from { transform: translateX(100%) } to { transform: none } }
+  @keyframes slide-in-left { from { transform: translateX(-100%) } to { transform: none } }
+  @keyframes slide-down { from { opacity: 0; transform: translateY(-6px) } to { opacity: 1; transform: none } }
+  @keyframes shimmer { from { background-position: -400px 0 } to { background-position: 400px 0 } }
+}
+
+:root {
+  /* Motion & layering tokens (also mirrored in src/config/motion.ts) */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --z-header: 40;
+  --z-overlay: 50;
+  --z-dialog: 60;
+  --z-popover: 70;
+  --z-toast: 80;
+  --z-tooltip: 90;
+  --container-page: 80rem;
+  --container-wide: 90rem;
+  --header-h: 4.25rem;
+  color-scheme: light;
+  accent-color: var(--color-brand);
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+  body {
+    @apply bg-canvas font-sans text-ink-soft antialiased;
+    font-feature-settings: "cv11", "ss01";
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display text-ink;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-brand-soft); color: var(--color-ink); }
+
+  /* Visible, consistent focus for keyboard users only. */
+  :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-brand) 55%, transparent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Themed native controls that remain native for platform compatibility. */
+  input[type="date"], input[type="time"], input[type="datetime-local"] {
+    color-scheme: light;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.55;
+    filter: invert(22%) sepia(95%) saturate(2200%) hue-rotate(222deg);
+  }
+  input[type="search"]::-webkit-search-cancel-button { appearance: none; }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
+  /* Themed scrollbars */
+  * { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb { background: var(--color-line-strong); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+  *::-webkit-scrollbar-thumb:hover { background-color: var(--color-muted); }
+}
+
+/* ───────────────────────── Utilities ───────────────────────── */
+@utility container-page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) { padding-inline: 1.5rem; }
+  @media (width >= 64rem) { padding-inline: 2rem; }
+}
+@utility container-wide {
+  width: 100%;
+  max-width: var(--container-wide);
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) { padding-inline: 1.5rem; }
+  @media (width >= 64rem) { padding-inline: 2rem; }
+}
+@utility eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-brand);
+}
+@utility text-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 1.3rem + 3.4vw, 4.1rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--color-ink);
+}
+@utility text-h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.85rem, 1.4rem + 1.8vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+@utility text-h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+@utility skeleton {
+  background: linear-gradient(90deg, var(--color-cloud) 0px, var(--color-mist) 160px, var(--color-cloud) 320px);
+  background-size: 800px 100%;
+  animation: var(--animate-shimmer);
+  border-radius: var(--radius-sm);
+}
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+@utility tabular { font-variant-numeric: tabular-nums; }
+
+/* Subtle technical grid used behind hero/brand panels. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(31 79 224 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(31 79 224 / 0.07) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* ───────────────────────── Motion system ─────────────────────────
+   Progressive enhancement: content is visible by default and without JavaScript. */
+@layer components {
+  /* Applied by <Reveal> only to elements that start below the viewport (never above-the-fold content). */
+  .reveal-pending { opacity: 0; transform: translateY(14px); }
+  .reveal-armed {
+    transition: opacity 520ms var(--ease-out-soft), transform 520ms var(--ease-out-soft);
+    transition-delay: calc(var(--reveal-index, 0) * 60ms);
+  }
+
+  /* 3D depth: pointer-driven tilt (set via --tilt-x/--tilt-y from useTilt); hover-capable devices only. */
+  .tilt-surface {
+    transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateZ(0);
+    transition: transform var(--duration-slow) var(--ease-out-soft), box-shadow var(--duration-slow) var(--ease-out-soft);
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  /* Depth layers only where pointer tilt is active; touch layouts stay flat and inside their grid. */
+  @media (hover: hover) and (pointer: fine) {
+    .depth-1 { transform: translateZ(14px); }
+    .depth-2 { transform: translateZ(28px); }
+  }
+
+  .lift {
+    transition: transform var(--duration-base) var(--ease-out-soft), box-shadow var(--duration-base) var(--ease-out-soft), border-color var(--duration-base);
+  }
+  @media (hover: hover) {
+    .lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal-pending { opacity: 1 !important; transform: none !important; }
+  .tilt-surface { transform: none !important; }
+  .skeleton { animation: none; }
+}
+
+@media print {
+  header, footer, nav, .no-print { display: none !important; }
+}

@@ -1,0 +1,29 @@
+import type { ComponentProps, ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+export const controlClass =
+  "w-full rounded-[var(--radius-sm)] border border-line-strong bg-white text-ink placeholder:text-muted/80 shadow-xs transition-[border-color,box-shadow] duration-150 hover:border-ink/35 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-brand/20 disabled:cursor-not-allowed disabled:bg-mist disabled:text-muted aria-[invalid=true]:border-danger aria-[invalid=true]:focus-visible:ring-danger/20";
+
+export interface InputProps extends ComponentProps<"input"> {
+  leading?: ReactNode;
+  trailing?: ReactNode;
+}
+
+export function Input({ className, leading, trailing, ...props }: InputProps) {
+  if (!leading && !trailing) return <input className={cn(controlClass, "h-11 px-3.5 text-[0.9375rem]", className)} {...props} />;
+  return (
+    <div className="relative">
+      {leading && <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-muted [&_svg]:size-[1.125rem]">{leading}</span>}
+      <input className={cn(controlClass, "h-11 px-3.5 text-[0.9375rem]", leading && "pl-10", trailing && "pr-11", className)} {...props} />
+      {trailing && <span className="absolute inset-y-0 right-1 flex items-center">{trailing}</span>}
+    </div>
+  );
+}
+
+export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
+  return <textarea className={cn(controlClass, "min-h-28 px-3.5 py-2.5 text-[0.9375rem] leading-relaxed", className)} {...props} />;
+}
+
+export function Label({ className, ...props }: ComponentProps<"label">) {
+  return <label className={cn("text-sm font-medium text-ink", className)} {...props} />;
+}

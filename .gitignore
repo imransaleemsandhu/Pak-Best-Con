@@ -1,0 +1,39 @@
+# dependencies
+node_modules/
+
+# next.js / build
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# generated prisma client
+src/generated/
+
+# env & secrets
+.env
+.env.*
+!.env.example
+
+# runtime uploads & local data
+storage/
+*.db
+pgdata/
+
+# tests
+test-results/
+playwright-report/
+coverage/
+blob-report/
+
+# misc
+.DS_Store
+Thumbs.db
+*.log
+.vercel
+.claude/settings.local.json
+public/images/.tmp_*
+
+# raw supplied originals (kept locally; contain personal/third-party material — web derivatives live in public/images)
+/Related Material/

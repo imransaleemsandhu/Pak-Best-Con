@@ -1,0 +1,289 @@
+import "dotenv/config";
+import path from "node:path";
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * Admin journeys. Uses the bootstrapped administrator (ADMIN_ALLOWED_EMAILS / ADMIN_BOOTSTRAP_PASSWORD from .env —
+ * values are never logged). Every record created here is prefixed "E2E" and removed/archived at the end.
+ */
+const ADMIN_EMAIL = (process.env.ADMIN_ALLOWED_EMAILS ?? "").split(",")[0]!.trim();
+const ADMIN_PASSWORD = process.env.ADMIN_BOOTSTRAP_PASSWORD ?? "";
+const RUN = Date.now().toString(36).toUpperCase();
+const FIXTURE_IMAGE = path.resolve("public/images/chemicals/6-benzylaminopurine.webp");
+
+test.skip(!ADMIN_EMAIL || !ADMIN_PASSWORD, "Admin credentials not configured in .env");
+
+async function adminLogin(page: Page) {
+  await page.goto("/admin/login");
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel(/^E-mail/).fill(ADMIN_EMAIL);
+  await page.getByLabel(/^Password/).fill(ADMIN_PASSWORD);
+  await page.getByRole("button", { name: /sign in/i }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+}
+
+async function pickSelect(page: Page, label: string | RegExp, option: string | RegExp) {
+  await page.getByLabel(label).click();
+  await page.getByRole("option", { name: option }).first().click();
+  await expect(page.getByRole("listbox")).toBeHidden();
+}
+
+test.describe("admin authorisation", () => {
+  test("development username 'admin' signs in as the authorised administrator", async ({ page }) => {
+    await page.goto("/admin/login");
+    await page.waitForLoadState("networkidle");
+    await page.getByLabel(/^E-mail or username/).fill("admin");
+    await page.getByLabel(/^Password/).fill(ADMIN_PASSWORD);
+    await page.getByRole("button", { name: /sign in/i }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+    await page.goto("/admin/profile");
+    await expect(page.getByText(ADMIN_EMAIL).first()).toBeVisible();
+  });
+
+  test("an unknown username is refused with a generic message", async ({ page }) => {
+    await page.goto("/admin/login");
+    await page.waitForLoadState("networkidle");
+    await page.getByLabel(/^E-mail or username/).fill("root");
+    await page.getByLabel(/^Password/).fill("whatever");
+    await page.getByRole("button", { name: /sign in/i }).click();
+    await expect(page.getByText(/e-mail address or username/i)).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/login/);
+  });
+
+  test("anonymous visitors are sent to the admin login, and admin APIs refuse them", async ({ page, request }) => {
+    for (const p of ["/admin", "/admin/products", "/admin/orders", "/admin/settings"]) {
+      await page.goto(p);
+      await page.waitForLoadState("networkidle");
+      await expect(page).toHaveURL(/\/admin\/login/);
+    }
+    const res = await request.get("/api/admin/orders/export");
+    expect(res.status()).toBe(403);
+  });
+
+  test("a customer session does not grant admin access", async ({ page }) => {
+    const email = `e2e-cust-${RUN.toLowerCase()}@example.com`;
+    await page.goto("/register");
+    await page.waitForLoadState("networkidle");
+    await page.getByLabel(/^Full name/).fill("E2E Customer");
+    await page.getByLabel(/^E-mail/).fill(email);
+    await page.getByLabel(/^Password/).fill("Customer-pass-123");
+    await page.getByLabel(/^Confirm password/).fill("Customer-pass-123");
+    await page.getByRole("button", { name: /create account/i }).click();
+    await expect(page).toHaveURL(/\/account/);
+    await page.goto("/admin");
+    await page.waitForLoadState("networkidle");
+    await expect(page).toHaveURL(/\/admin\/login/);
+    // Customer credentials are rejected on the admin sign-in.
+    await page.getByLabel(/^E-mail/).fill(email);
+    await page.getByLabel(/^Password/).fill("Customer-pass-123");
+    await page.getByRole("button", { name: /sign in/i }).click();
+    await expect(page.getByRole("alert").first()).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/login/);
+  });
+});
+
+test.describe.serial("admin management journeys", () => {
+  let page: Page;
+  let productUrl = "";
+  const productName = `E2E Test Product ${RUN}`;
+  const sku = `E2E-${RUN}`;
+
+  test.beforeAll(async ({ browser }) => {
+    page = await (await browser.newContext()).newPage();
+    await adminLogin(page);
+  });
+  test.afterAll(async () => page.context().close());
+
+  test("dashboard shows live figures", async () => {
+    await page.goto("/admin");
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("heading", { name: /welcome/i })).toBeVisible();
+    for (const label of ["Paid revenue (30 days)", "Total orders", "Pending orders", "Customers", "Products", "Low stock", "Out of stock"]) {
+      await expect(page.getByRole("main").getByText(label, { exact: true })).toBeVisible();
+    }
+  });
+
+  test("create a product with a variant and specification", async () => {
+    await page.goto("/admin/products/new");
+    await page.waitForLoadState("networkidle");
+    await page.getByLabel(/^Product name/).fill(productName);
+    await expect(page.getByLabel(/^URL slug/)).toHaveValue(`e2e-test-product-${RUN.toLowerCase()}`);
+    await page.getByLabel(/^Short description/).fill("Created by the automated admin test.");
+    await pickSelect(page, /^Company \/ division/, "PakBestCon Chemicals and General Trading");
+    await pickSelect(page, /^Category/, /Plant Growth Regulators/);
+    await page.getByLabel(/^SKU/).fill(sku);
+    await page.getByLabel(/^Price \(Rs\)/).fill("1250.50");
+    await page.getByLabel(/^Opening stock/).fill("7");
+    await page.getByRole("button", { name: "Add specification" }).click();
+    await page.getByLabel("Specification 1 label").fill("Pack");
+    await page.getByLabel("Specification 1 value").fill("Test pack");
+    await page.getByRole("button", { name: "Create product" }).click();
+    await expect(page.getByRole("heading", { name: productName })).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/products\/(?!new$)[a-z0-9]+$/);
+    productUrl = page.url();
+  });
+
+  test("edit the product: price, publish", async () => {
+    await page.goto(productUrl);
+    await page.waitForLoadState("networkidle");
+    await page.getByLabel(/^Price \(Rs\)/).fill("1300");
+    await pickSelect(page, /^Status/, "Published");
+    await page.getByRole("button", { name: "Save product" }).click();
+    await expect(page.getByText("Product saved.").first()).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel(/^Price \(Rs\)/)).toHaveValue("1300");
+    // Visible in the store with the server-formatted price.
+    const slug = `e2e-test-product-${RUN.toLowerCase()}`;
+    const store = await page.context().newPage();
+    await store.goto(`/product/${slug}`);
+    await expect(store.getByRole("heading", { name: productName })).toBeVisible();
+    await expect(store.getByText("Rs 1,300").first()).toBeVisible();
+    await store.close();
+  });
+
+  test("upload, reorder and remove product images (with file validation)", async () => {
+    await page.goto(productUrl);
+    await page.waitForLoadState("networkidle");
+    const input = page.locator("#product-image-upload");
+    await input.setInputFiles([FIXTURE_IMAGE, FIXTURE_IMAGE]);
+    await expect(page.getByText("2 images uploaded.").first()).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByRole("button", { name: "Remove image" })).toHaveCount(2);
+    await page.getByRole("button", { name: "Move later" }).first().click();
+    await expect(page.getByText("Order saved.").first()).toBeVisible();
+    // A non-image disguised by name is rejected client-side; the server also checks the file signature.
+    await input.setInputFiles({ name: "fake.png", mimeType: "text/plain", buffer: Buffer.from("not an image") });
+    await expect(page.getByText(/only JPEG, PNG, WebP or AVIF/i).first()).toBeVisible();
+    await page.getByRole("button", { name: "Remove image" }).first().click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).click();
+    await expect(page.getByRole("button", { name: "Remove image" })).toHaveCount(1);
+  });
+
+  test("change stock through inventory and see the movement", async () => {
+    await page.goto(`/admin/inventory?q=${sku}`);
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByText(sku).first()).toBeVisible();
+    await page.getByRole("button", { name: "Adjust" }).first().click();
+    const dlg = page.getByRole("dialog");
+    await dlg.getByLabel(/^Change/).fill("5");
+    await dlg.getByLabel(/^Note/).fill("E2E restock");
+    await expect(dlg.getByText("New stock will be 12")).toBeVisible();
+    await dlg.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByText("Stock updated.").first()).toBeVisible();
+    await expect(page.getByText(/\+5 .*E2E Test Product/).first()).toBeVisible();
+    // Going below zero is refused.
+    await page.getByRole("button", { name: "Adjust" }).first().click();
+    await page.getByRole("dialog").getByLabel(/^Change/).fill("-999");
+    await expect(page.getByRole("dialog").getByRole("button", { name: "Save" })).toBeDisabled();
+    await page.keyboard.press("Escape");
+  });
+
+  test("create and delete a category", async () => {
+    const name = `E2E Category ${RUN}`;
+    await page.goto("/admin/categories");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "New category" }).click();
+    const dlg = page.getByRole("dialog");
+    await dlg.getByLabel(/^Name/).fill(name);
+    await dlg.getByRole("button", { name: "Save category" }).click();
+    await expect(page.getByText("Category saved.").first()).toBeVisible();
+    await expect(page.getByText(name)).toBeVisible();
+    await page.getByRole("button", { name: `Delete ${name}` }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+    await expect(page.getByText("Category deleted.").first()).toBeVisible();
+    await expect(page.getByText(name)).toHaveCount(0);
+  });
+
+  test("orders: list, filter, open, update status with audit trail", async () => {
+    // Place a guest order for the test product so this test is self-contained.
+    const shop = await (await page.context().browser()!.newContext()).newPage();
+    await shop.goto(`/product/e2e-test-product-${RUN.toLowerCase()}`);
+    await shop.waitForLoadState("networkidle");
+    await shop.getByRole("button", { name: /add to cart/i }).click();
+    await shop.getByRole("dialog").getByRole("link", { name: "Checkout" }).click();
+    await expect(shop).toHaveURL(/\/checkout/);
+    await shop.waitForLoadState("networkidle");
+    await shop.getByLabel(/^Full name/).fill("E2E Order Customer");
+    await shop.getByLabel(/^E-mail/).fill("e2e-order@example.com");
+    await shop.getByLabel(/^Mobile number/).fill("03001234567");
+    await shop.getByLabel(/^Street address/).fill("1 Test Street");
+    await shop.getByLabel(/^City/).fill("Lahore");
+    await shop.getByRole("combobox", { name: /Province/ }).click();
+    await shop.getByRole("option", { name: "Punjab" }).click();
+    await shop.getByRole("radio", { name: /Cash on delivery/ }).check();
+    await shop.getByRole("button", { name: /place order/i }).click();
+    await expect(shop).toHaveURL(/\/order\/PBC-/);
+    const orderNumber = (shop.url().match(/PBC-[A-Z0-9-]+/) ?? [""])[0];
+    await shop.context().close();
+
+    await page.goto(`/admin/orders?q=${orderNumber}`);
+
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("link", { name: orderNumber }).first().click();
+    await expect(page.getByRole("heading", { name: `Order ${orderNumber}` })).toBeVisible();
+    await pickSelect(page, "Move to", "Confirmed");
+    await page.getByLabel(/^Note to customer/).fill("E2E confirm");
+    await page.getByRole("button", { name: "Update status" }).click();
+    await expect(page.getByText("Order status updated.").first()).toBeVisible();
+    await expect(page.getByText("E2E confirm").first()).toBeVisible();
+    // Cancel (restocks) behind a confirmation dialog.
+    await pickSelect(page, "Move to", "Cancelled");
+    await page.getByRole("button", { name: "Update status" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: /yes, cancelled/i }).click();
+    await expect(page.getByText("Order status updated.").first()).toBeVisible();
+    // CSV export (authorised) works.
+    const csv = await page.request.get(`/api/admin/orders/export?q=${orderNumber}`);
+    expect(csv.status()).toBe(200);
+    expect(await csv.text()).toContain(orderNumber);
+  });
+
+  test("customers and enquiries are viewable", async () => {
+    await page.goto("/admin/customers");
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("heading", { name: "Customers" })).toBeVisible();
+    await page.goto("/admin/enquiries");
+    await page.waitForLoadState("networkidle");
+    await expect(page.getByRole("heading", { name: "Enquiries" })).toBeVisible();
+  });
+
+  test("update site content (announcement) and see it on the storefront", async () => {
+    await page.goto("/admin/content");
+    await page.waitForLoadState("networkidle");
+    const card = page.locator("form").filter({ hasText: "Announcement bar" });
+    const original = await card.getByLabel(/^Message/).inputValue();
+    const wasOn = (await card.getByRole("switch").getAttribute("aria-checked")) === "true";
+    const text = `E2E announcement ${RUN}`;
+    if (!wasOn) await card.getByRole("switch").click();
+    await card.getByLabel(/^Message/).fill(text);
+    await card.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByText("Settings saved.").first()).toBeVisible();
+    const store = await page.context().newPage();
+    await store.goto("/");
+    await expect(store.getByText(text)).toBeVisible();
+    await store.close();
+    // Restore.
+    await card.getByLabel(/^Message/).fill(original);
+    if (!wasOn) await card.getByRole("switch").click();
+    await card.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByText("Settings saved.").first()).toBeVisible();
+  });
+
+  test("delete the test product (archived because it has an order)", async () => {
+    await page.goto(`/admin/products?q=${sku}`);
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "Product actions" }).first().click();
+    await page.getByRole("menuitem", { name: "Delete…" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+    await expect(page.getByText("Product has orders — archived instead.").first()).toBeVisible();
+    await expect(page.getByText("Archived").first()).toBeVisible();
+  });
+
+  test("sign out ends the admin session", async () => {
+    await page.goto("/admin");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page).toHaveURL(/\/admin\/login/);
+    await page.goto("/admin/orders");
+    await page.waitForLoadState("networkidle");
+    await expect(page).toHaveURL(/\/admin\/login/);
+  });
+});
