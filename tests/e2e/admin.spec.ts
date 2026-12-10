@@ -1,6 +1,7 @@
 import "dotenv/config";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { completeSignIn } from "./support/otp";
 
 /**
  * Admin journeys. Uses the bootstrapped administrator (ADMIN_ALLOWED_EMAILS / ADMIN_BOOTSTRAP_PASSWORD from .env —
@@ -19,7 +20,7 @@ async function adminLogin(page: Page) {
   await page.getByLabel(/^E-mail/).fill(ADMIN_EMAIL);
   await page.getByLabel(/^Password/).fill(ADMIN_PASSWORD);
   await page.getByRole("button", { name: /sign in/i }).click();
-  await expect(page).toHaveURL(/\/admin$/);
+  await completeSignIn(page, ADMIN_EMAIL, /\/admin$/);
 }
 
 async function pickSelect(page: Page, label: string | RegExp, option: string | RegExp) {
@@ -35,7 +36,7 @@ test.describe("admin authorisation", () => {
     await page.getByLabel(/^E-mail or username/).fill("admin");
     await page.getByLabel(/^Password/).fill(ADMIN_PASSWORD);
     await page.getByRole("button", { name: /sign in/i }).click();
-    await expect(page).toHaveURL(/\/admin$/);
+    await completeSignIn(page, ADMIN_EMAIL, /\/admin$/);
     await page.goto("/admin/profile");
     await expect(page.getByText(ADMIN_EMAIL).first()).toBeVisible();
   });
@@ -69,7 +70,7 @@ test.describe("admin authorisation", () => {
     await page.getByLabel(/^Password/).fill("Customer-pass-123");
     await page.getByLabel(/^Confirm password/).fill("Customer-pass-123");
     await page.getByRole("button", { name: /create account/i }).click();
-    await expect(page).toHaveURL(/\/account/);
+    await completeSignIn(page, email, /\/account/);
     await page.goto("/admin");
     await page.waitForLoadState("networkidle");
     await expect(page).toHaveURL(/\/admin\/login/);
@@ -139,6 +140,57 @@ test.describe.serial("admin management journeys", () => {
     await expect(store.getByRole("heading", { name: productName })).toBeVisible();
     await expect(store.getByText("Rs 1,300").first()).toBeVisible();
     await store.close();
+  });
+
+  test("product list: search by name and filter by company and category", async () => {
+    await page.goto("/admin/products");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("searchbox", { name: "Search" }).fill(productName);
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    await expect(page).toHaveURL(/[?&]q=/);
+    await expect(page.getByRole("link", { name: productName }).first()).toBeVisible();
+    await expect(page.getByText(/^1 product$/)).toBeVisible();
+
+    await pickSelect(page, "Companies", "PakBestCon Chemicals and General Trading");
+    await expect(page).toHaveURL(/[?&]division=/);
+    await expect(page.getByRole("link", { name: productName }).first()).toBeVisible();
+    await pickSelect(page, "Categories", /Plant Growth Regulators/);
+    await expect(page.getByRole("link", { name: productName }).first()).toBeVisible();
+
+    // Another company: the product is not listed.
+    await pickSelect(page, "Companies", "IS Sandhu Surgical");
+    await expect(page.getByText("No products match these filters.").first()).toBeVisible();
+  });
+
+  test("any product from any company can be edited, and the store shows the change", async () => {
+    await page.goto("/admin/products");
+    await page.waitForLoadState("networkidle");
+    await pickSelect(page, "Companies", "IS Sandhu Surgical");
+    await expect(page).toHaveURL(/[?&]division=/);
+    const first = page.getByRole("main").locator('a[href^="/admin/products/"]:not([href$="/new"])').first();
+    await first.click();
+    await expect(page).toHaveURL(/\/admin\/products\/(?!new$)[a-z0-9]+$/);
+    await page.waitForLoadState("networkidle");
+    const slug = await page.getByLabel(/^URL slug/).inputValue();
+    const field = page.getByLabel(/^Short description/);
+    const original = await field.inputValue();
+    const marker = `E2E edit ${RUN}`;
+    try {
+      await field.fill(`${original} ${marker}`);
+      await page.getByRole("button", { name: "Save product" }).click();
+      await expect(page.getByText("Product saved.").first()).toBeVisible();
+      const store = await page.context().newPage();
+      await store.goto(`/product/${slug}`);
+      await expect(store.getByText(marker).first()).toBeVisible();
+      await store.close();
+    } finally {
+      // Restore the real catalogue text.
+      await page.reload();
+      await page.waitForLoadState("networkidle");
+      await page.getByLabel(/^Short description/).fill(original);
+      await page.getByRole("button", { name: "Save product" }).click();
+      await expect(page.getByText("Product saved.").first()).toBeVisible();
+    }
   });
 
   test("upload, reorder and remove product images (with file validation)", async () => {

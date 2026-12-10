@@ -3,15 +3,15 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, MailCheck } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { forwardRef, useState, type ComponentProps } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { adminLoginSchema, forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema, type LoginInput, type RegisterInput, type ResetPasswordInput } from "@/lib/validation/auth";
+import { adminLoginSchema, loginSchema, registerSchema, type LoginInput, type RegisterInput } from "@/lib/validation/auth";
 import type { ActionResult } from "@/lib/errors";
-import { adminLoginAction, forgotPasswordAction, loginAction, registerAction, resetPasswordAction } from "./actions";
+import { adminLoginAction, loginAction, registerAction } from "./actions";
 
 export const PasswordInput = forwardRef<HTMLInputElement, ComponentProps<"input">>(function PasswordInput(props, ref) {
   const [show, setShow] = useState(false);
@@ -102,7 +102,7 @@ export function RegisterForm({ next }: { next?: string }) {
       <Field label="E-mail" required error={e.email?.message}>
         <Input type="email" inputMode="email" autoComplete="email" {...register("email")} />
       </Field>
-      <Field label="Mobile number" error={e.phone?.message} hint="Optional — helps us confirm orders.">
+      <Field label="Mobile number" error={e.phone?.message} hint="Optional — helps us confirm orders. Phone numbers are not verified by SMS yet.">
         <Input type="tel" inputMode="tel" autoComplete="tel" placeholder="0300 1234567" {...register("phone")} />
       </Field>
       <Field label="Password" required error={e.password?.message} hint="At least 10 characters, including a letter and a number.">
@@ -125,67 +125,6 @@ export function RegisterForm({ next }: { next?: string }) {
         </Link>
         .
       </p>
-    </form>
-  );
-}
-
-export function ForgotPasswordForm({ emailConfigured }: { emailConfigured: boolean }) {
-  const [done, setDone] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const form = useForm<{ email: string }>({ resolver: zodResolver(forgotPasswordSchema), defaultValues: { email: "" } });
-  const onSubmit = form.handleSubmit(async () => {
-    setError(null);
-    const res = await forgotPasswordAction(form.getValues());
-    if (!res.ok) return void setError(applyErrors(res, form.setError as never));
-    setDone(res.message ?? "If an account exists for that e-mail, a reset link has been sent.");
-  });
-  if (done)
-    return (
-      <div className="flex flex-col items-center gap-3 text-center" role="status">
-        <MailCheck className="size-10 text-success" aria-hidden />
-        <p className="font-semibold">{done}</p>
-        {!emailConfigured && <p className="text-sm text-muted">E-mail delivery is not configured on this server yet. Please contact our team to reset your password.</p>}
-        <Link href="/login" className="text-sm font-semibold text-brand hover:underline">
-          Back to sign in
-        </Link>
-      </div>
-    );
-  return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
-      {error && <FormMessage>{error}</FormMessage>}
-      <Field label="E-mail" required error={form.formState.errors.email?.message}>
-        <Input type="email" inputMode="email" autoComplete="email" autoFocus {...form.register("email")} />
-      </Field>
-      <Button type="submit" size="lg" block loading={form.formState.isSubmitting}>
-        Send reset link
-      </Button>
-    </form>
-  );
-}
-
-export function ResetPasswordForm({ token }: { token: string }) {
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const form = useForm<ResetPasswordInput>({ resolver: zodResolver(resetPasswordSchema), defaultValues: { token, password: "", confirmPassword: "" } });
-  const e = form.formState.errors;
-  const onSubmit = form.handleSubmit(async () => {
-    setError(null);
-    const res = await resetPasswordAction(form.getValues());
-    if (!res.ok) return void setError(applyErrors(res, form.setError as never));
-    router.replace("/login?reset=1");
-  });
-  return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4">
-      {error && <FormMessage>{error}</FormMessage>}
-      <Field label="New password" required error={e.password?.message} hint="At least 10 characters, including a letter and a number.">
-        <PasswordInput autoComplete="new-password" autoFocus {...form.register("password")} />
-      </Field>
-      <Field label="Confirm new password" required error={e.confirmPassword?.message}>
-        <PasswordInput autoComplete="new-password" {...form.register("confirmPassword")} />
-      </Field>
-      <Button type="submit" size="lg" block loading={form.formState.isSubmitting}>
-        Update password
-      </Button>
     </form>
   );
 }

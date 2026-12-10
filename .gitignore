@@ -3,6 +3,7 @@ node_modules/
 
 # next.js / build
 /.next/
+/.next-*/
 /out/
 /build/
 *.tsbuildinfo

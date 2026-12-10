@@ -6,7 +6,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { ProductGrid } from "@/components/products/product-card";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/misc";
-import { SITE } from "@/config/site";
+import { LOGO, SITE } from "@/config/site";
 import { EnquiryForm } from "@/features/enquiries/enquiry-form";
 import { countActiveProducts, getCategoryTree, getDivisions, getFeaturedProducts } from "@/services/catalog/queries";
 import { getSettings } from "@/services/settings";
@@ -36,7 +36,7 @@ export default async function HomePage() {
     "@type": "Organization",
     name: SITE.name,
     url: process.env.APP_URL ?? "http://localhost:3100",
-    logo: `${process.env.APP_URL ?? "http://localhost:3100"}${SITE.symbol}`,
+    logo: `${process.env.APP_URL ?? "http://localhost:3100"}${LOGO.png}`,
     email: settings.contact.email || undefined,
     subOrganization: divisions.map((d) => ({ "@type": "Organization", name: d.name })),
   };

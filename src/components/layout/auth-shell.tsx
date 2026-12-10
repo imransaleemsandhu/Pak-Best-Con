@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Logo } from "@/components/brand/logo";
 import type { ReactNode } from "react";
 
 /** Two-column auth layout: form card + brand panel (panel hidden on small screens). */
@@ -13,7 +13,7 @@ export function AuthShell({ title, description, children, footer }: { title: str
       </div>
       <div className="relative hidden h-full min-h-[32rem] overflow-hidden rounded-[var(--radius-xl)] bg-ink lg:block">
         <div className="absolute inset-x-10 bottom-10 text-white">
-          <Image src="/images/brand/logo/pakbestcon-symbol-on-dark.svg" alt="" width={56} height={56} className="size-14" />
+          <Logo variant="dark" className="h-16" />
           <p className="mt-6 font-display text-3xl font-semibold leading-tight">One account for every PakBestCon company.</p>
           <p className="mt-3 max-w-sm text-white/70">Track orders, save a wishlist and addresses, and request quotations faster.</p>
         </div>

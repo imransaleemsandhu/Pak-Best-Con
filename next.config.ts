@@ -32,6 +32,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Default ".next". NEXT_DIST_DIR lets a second local server (e.g. E2E with EMAIL_PROVIDER=outbox) run beside the
+  // everyday dev server without sharing its build directory or lock.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   // Server Function argument logging would print passwords and personal data to the terminal — keep it off.
   logging: { serverFunctions: false },

@@ -58,9 +58,10 @@ async function readSession(kind: SessionKind): Promise<SessionUser | null> {
   if (!token) return null;
   const session = await db.session.findUnique({
     where: { tokenHash: hashToken(token) },
-    include: { user: { select: { id: true, email: true, name: true, role: true, status: true } } },
+    include: { user: { select: { id: true, email: true, name: true, role: true, status: true, emailVerifiedAt: true } } },
   });
-  if (!session || session.kind !== kind || session.expiresAt < new Date() || session.user.status !== "ACTIVE") {
+  // Unverified accounts never hold a usable session (also covers sessions created before verification existed).
+  if (!session || session.kind !== kind || session.expiresAt < new Date() || session.user.status !== "ACTIVE" || !session.user.emailVerifiedAt) {
     return null;
   }
   if (kind === "CUSTOMER" && session.expiresAt.getTime() - Date.now() < REFRESH_WINDOW_MS) {

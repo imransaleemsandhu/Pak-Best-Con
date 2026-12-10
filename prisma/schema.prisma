@@ -37,10 +37,13 @@ model User {
   failedLoginCount Int        @default(0)
   lockedUntil      DateTime?  @db.Timestamptz(3)
   lastLoginAt      DateTime?  @db.Timestamptz(3)
+  /// Set when the user proves mailbox ownership with an e-mail OTP. Null = not verified.
+  emailVerifiedAt  DateTime?  @db.Timestamptz(3)
   createdAt        DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime   @updatedAt @db.Timestamptz(3)
 
   profile        CustomerProfile?
+  otps           Otp[]
   sessions       Session[]
   resetTokens    PasswordResetToken[]
   addresses      Address[]
@@ -71,6 +74,44 @@ model Session {
   @@index([expiresAt])
 }
 
+enum OtpPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+/// One-time e-mail code (registration verification, password reset). The code is stored only as a bcrypt hash.
+/// Rows are deleted 10 minutes after creation unless they hold a live, unused password-reset authorization.
+model Otp {
+  id             String      @id @default(uuid())
+  /// Address the code was (or, for a decoy, would have been) sent to.
+  email          String
+  /// Null only for a decoy: a reset request for an address without an active account (code never sent, never matches).
+  userId         String?
+  purpose        OtpPurpose
+  /// Session created after a successful e-mail verification (CUSTOMER or ADMIN); CUSTOMER for password resets.
+  area           SessionKind @default(CUSTOMER)
+  otpHash        String
+  attempts       Int         @default(0)
+  expiresAt      DateTime    @db.Timestamptz(3)
+  verifiedAt     DateTime?   @db.Timestamptz(3)
+  /// Set when a newer code replaces this one, or after too many wrong attempts.
+  invalidatedAt  DateTime?   @db.Timestamptz(3)
+  /// Password reset: SHA-256 of the single-use reset authorization issued when the code is verified.
+  resetTokenHash String?     @unique
+  resetExpiresAt DateTime?   @db.Timestamptz(3)
+  /// Password reset: when the authorization was used to change the password.
+  consumedAt     DateTime?   @db.Timestamptz(3)
+  /// E-mail verification: same-site path to continue to.
+  redirectTo     String?
+  ipAddress      String?
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+  user           User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email, purpose, createdAt])
+  @@index([userId, purpose])
+  @@index([createdAt])
+}
+
 model PasswordResetToken {
   id        String    @id @default(cuid())
   tokenHash String    @unique
@@ -86,6 +127,8 @@ model PasswordResetToken {
 model CustomerProfile {
   userId          String   @id
   phone           String?
+  /// Reserved for SMS verification (no SMS provider is integrated yet; see src/lib/sms.ts). Always null today.
+  phoneVerifiedAt DateTime? @db.Timestamptz(3)
   whatsapp        String?
   marketingOptIn  Boolean  @default(false)
   updatedAt       DateTime @updatedAt @db.Timestamptz(3)

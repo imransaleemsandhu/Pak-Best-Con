@@ -4,8 +4,8 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 /**
- * Homepage hero. Server-rendered with no client JavaScript: an editorial split with real product photography
- * (asymmetric pair, captioned like a catalogue) and facts taken only from verified sources.
+ * Homepage hero. Server-rendered with no client JavaScript: an editorial split with the owner's photo and real product
+ * photography (asymmetric set, captioned like a catalogue) and facts taken only from verified sources.
  */
 export function Hero({ eyebrow, title, subtitle, productCount, divisionCount }: { eyebrow: string; title: string; subtitle: string; productCount: number; divisionCount: number }) {
   const facts: [string, string][] = [
@@ -42,10 +42,11 @@ export function Hero({ eyebrow, title, subtitle, productCount, divisionCount }: 
 
         <div className="grid grid-cols-5 gap-3 sm:gap-4 lg:col-span-6">
           <figure className="col-span-3">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-lg)] bg-[#ece9e4]">
-              <Image src="/images/padel/racket-orange-splash.webp" alt="Carbon padel racket with orange splash finish" fill priority sizes="(min-width: 1024px) 30vw, 60vw" className="object-cover" />
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-lg)] bg-ink">
+              {/* Owner-supplied photo (Related Material/Background.jpeg), cropped only — scripts/assets/prepare_person_image.py */}
+              <Image src="/images/people/proprietor-portrait.webp" alt="Portrait at an office desk, Pak Bestcon Chemicals" fill priority sizes="(min-width: 1024px) 30vw, 60vw" className="object-cover object-[50%_30%]" />
             </div>
-            <figcaption className="mt-2 font-mono text-xs text-muted">Padel rackets</figcaption>
+            <figcaption className="mt-2 font-mono text-xs text-muted">Pak Bestcon Chemicals</figcaption>
           </figure>
           <div className="col-span-2 flex flex-col gap-3 pt-10 sm:gap-4 sm:pt-16">
             <figure>

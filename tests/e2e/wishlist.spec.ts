@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { completeSignIn } from "./support/otp";
 
 /**
  * Wishlist: the heart on a product card only toggles (never opens the product), works for guests, shows a count
@@ -44,7 +45,7 @@ test("guest heart on a product card saves without navigating, and the list follo
   await page.getByLabel(/^Password/).fill(PASSWORD);
   await page.getByLabel(/^Confirm password/).fill(PASSWORD);
   await page.getByRole("button", { name: /create account/i }).click();
-  await expect(page).toHaveURL(/\/account/);
+  await completeSignIn(page, `e2e-wishlist-${RUN}@example.com`, /\/account/);
   await expect(page.getByText("Wishlist saved to your account", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => window.localStorage.getItem("pbc:wishlist"))).toBeNull();
 

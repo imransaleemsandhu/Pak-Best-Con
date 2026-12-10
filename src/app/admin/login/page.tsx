@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Logo } from "@/components/brand/logo";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/features/auth/auth-forms";
 import { getAdminSession } from "@/lib/auth/session";
@@ -14,7 +14,7 @@ export default async function AdminLoginPage() {
     <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-ink p-4">
       <div className="relative w-full max-w-sm">
         <div className="mb-6 flex justify-center">
-          <Image src="/images/brand/logo/pakbestcon-logo-on-dark.svg" alt="PakBestCon" width={232} height={40} className="h-9 w-auto" priority />
+          <Logo variant="dark" priority className="h-20" />
         </div>
         <div className="rounded-[var(--radius-lg)] bg-white p-6 shadow-pop sm:p-8">
           <h1 className="font-display text-xl font-semibold">Admin sign in</h1>

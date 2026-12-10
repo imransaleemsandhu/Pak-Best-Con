@@ -56,10 +56,13 @@ export function resetRateLimits(): void {
 export const LIMITS = {
   login: { limit: 10, windowMs: 15 * 60_000 },
   register: { limit: 5, windowMs: 60 * 60_000 },
-  passwordReset: { limit: 5, windowMs: 60 * 60_000 },
+  // Backstop per IP and per address; the database caps codes at 5 per address per 10 minutes (services/otp.ts).
+  passwordReset: { limit: 10, windowMs: 60 * 60_000 },
   enquiry: { limit: 8, windowMs: 10 * 60_000 },
   checkout: { limit: 10, windowMs: 10 * 60_000 },
   search: { limit: 120, windowMs: 60_000 },
   whatsappTrack: { limit: 30, windowMs: 10 * 60_000 },
   upload: { limit: 60, windowMs: 10 * 60_000 },
+  otpSend: { limit: 10, windowMs: 60 * 60_000 },
+  otpVerify: { limit: 30, windowMs: 15 * 60_000 },
 } as const;

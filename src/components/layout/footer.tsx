@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Logo } from "@/components/brand/logo";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { SITE } from "@/config/site";
@@ -13,7 +13,7 @@ export function Footer({ settings, divisions, departments }: { settings: Setting
     <footer className="relative mt-24 overflow-hidden bg-ink text-white">
       <div className="container-wide relative grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.2fr_1.1fr]">
         <div>
-          <Image src={SITE.logoOnDark} alt={SITE.name} width={232} height={40} className="h-9 w-auto" />
+          <Logo variant="dark" className="h-16" />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/70">
             A Pakistani group of companies manufacturing, supplying and exporting chemicals, sports equipment, footwear, garments and surgical instruments.
           </p>

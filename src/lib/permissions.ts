@@ -11,6 +11,9 @@ export const PERMISSIONS = [
   "orders:write",
   "customers:read",
   "customers:write",
+  /** All accounts incl. staff, role changes. ADMIN only — never granted to STAFF. */
+  "users:read",
+  "users:write",
   "enquiries:read",
   "enquiries:write",
   "media:write",

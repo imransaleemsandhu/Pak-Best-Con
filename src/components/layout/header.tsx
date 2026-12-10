@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/brand/logo";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -12,7 +13,7 @@ import { SITE } from "@/config/site";
 import { CartDrawer } from "@/features/cart/cart-drawer";
 import { useCart } from "@/features/cart/cart-context";
 import { useFavourites } from "@/features/favourites/favourites-context";
-import { signOutAction } from "@/features/auth/actions";
+import { useSignOut } from "@/features/auth/sign-out";
 import { SearchDialog } from "@/features/search/search-dialog";
 import { cn } from "@/lib/utils";
 import { MobileNav } from "./mobile-nav";
@@ -28,6 +29,7 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
   const wishlistCount = wishlistIds.size;
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const { signOut } = useSignOut("CUSTOMER");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -62,7 +64,7 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
       <div className="container-wide flex h-[var(--header-h)] items-center gap-2 lg:gap-6">
         <MobileNav nav={nav} user={user} onSearch={() => setSearchOpen(true)} />
         <Link href="/" className="mr-auto flex shrink-0 items-center lg:mr-0" aria-label={`${SITE.name} home`}>
-          <Image src={SITE.logo} alt={SITE.name} width={232} height={40} priority className="h-8 w-auto sm:h-9" />
+          <Logo priority className="h-11 sm:h-12" />
         </Link>
 
         <NM.Root className="relative hidden flex-1 lg:flex" delayDuration={80}>
@@ -201,7 +203,7 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => void signOutAction()}>
+                <DropdownMenuItem onSelect={signOut}>
                   <LogOut /> Sign out
                 </DropdownMenuItem>
               </DropdownMenuContent>

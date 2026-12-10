@@ -21,9 +21,21 @@ const schema = z
     S3_ACCESS_KEY_ID: z.preprocess(emptyToUndefined, z.string().optional()),
     S3_SECRET_ACCESS_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
     S3_PUBLIC_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
-    EMAIL_PROVIDER: z.enum(["console", "resend"]).default("console"),
+    /**
+     * console = print to the server log (development; nothing is delivered, sensitive bodies are redacted),
+     * smtp = Nodemailer (Gmail by default), resend = Resend HTTP API, outbox = write JSON files for automated tests
+     * (refused in production). Unset: smtp when EMAIL_USER and EMAIL_PASS are set, otherwise console.
+     */
+    EMAIL_PROVIDER: z.preprocess(emptyToUndefined, z.enum(["console", "resend", "smtp", "outbox"]).optional()),
     RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
     EMAIL_FROM: z.string().default("PakBestCon <no-reply@pakbestcon.com>"),
+    /** SMTP account (the sender). For Gmail use an App Password, never the account password. */
+    EMAIL_USER: z.preprocess(emptyToUndefined, z.string().email().optional()),
+    EMAIL_PASS: z.preprocess(emptyToUndefined, z.string().optional()),
+    EMAIL_FROM_NAME: z.string().default("PakBestCon"),
+    SMTP_HOST: z.string().default("smtp.gmail.com"),
+    SMTP_PORT: z.coerce.number().int().positive().default(465),
+    EMAIL_OUTBOX_DIR: z.preprocess(emptyToUndefined, z.string().optional()),
   })
   .superRefine((v, ctx) => {
     if (v.STORAGE_DRIVER === "s3") {
@@ -36,6 +48,12 @@ const schema = z
     }
     if (v.EMAIL_PROVIDER === "resend" && !v.RESEND_API_KEY) {
       ctx.addIssue({ code: "custom", path: ["RESEND_API_KEY"], message: "RESEND_API_KEY is required when EMAIL_PROVIDER=resend" });
+    }
+    if (v.EMAIL_PROVIDER === "smtp" && (!v.EMAIL_USER || !v.EMAIL_PASS)) {
+      ctx.addIssue({ code: "custom", path: ["EMAIL_PASS"], message: "EMAIL_USER and EMAIL_PASS are required when EMAIL_PROVIDER=smtp" });
+    }
+    if (v.EMAIL_PROVIDER === "outbox" && v.NODE_ENV === "production" && process.env.E2E_RELAX_RATE_LIMITS !== "1") {
+      ctx.addIssue({ code: "custom", path: ["EMAIL_PROVIDER"], message: "EMAIL_PROVIDER=outbox is for automated tests only" });
     }
   });
 
@@ -53,6 +71,14 @@ export function env(): Env {
   }
   cached = parsed.data;
   return cached;
+}
+
+export type EmailProviderName = "console" | "resend" | "smtp" | "outbox";
+
+/** The e-mail provider in effect (see EMAIL_PROVIDER). */
+export function emailProviderName(): EmailProviderName {
+  const e = env();
+  return e.EMAIL_PROVIDER ?? (e.EMAIL_USER && e.EMAIL_PASS ? "smtp" : "console");
 }
 
 export function adminAllowedEmails(): string[] {

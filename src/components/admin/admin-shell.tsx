@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Logo } from "@/components/brand/logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Dialog as D } from "radix-ui";
@@ -8,7 +8,7 @@ import { Boxes, Building2, ExternalLink, FileText, FolderTree, Gauge, Image as I
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { SheetContent } from "@/components/ui/dialog";
-import { adminSignOutAction } from "@/features/auth/actions";
+import { SignOutButton } from "@/features/auth/sign-out";
 import type { Permission } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +17,7 @@ const NAV: { href: string; label: string; icon: typeof Gauge; permission: Permis
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart, permission: "orders:read", group: "Sales" },
   { href: "/admin/enquiries", label: "Enquiries", icon: Inbox, permission: "enquiries:read", group: "Sales" },
   { href: "/admin/customers", label: "Customers", icon: Users, permission: "customers:read", group: "Sales" },
+  { href: "/admin/users", label: "Users", icon: UserCog, permission: "users:read", group: "Sales" },
   { href: "/admin/products", label: "Products", icon: Package, permission: "products:read", group: "Catalogue" },
   { href: "/admin/inventory", label: "Inventory", icon: Boxes, permission: "inventory:write", group: "Catalogue" },
   { href: "/admin/categories", label: "Categories", icon: FolderTree, permission: "categories:write", group: "Catalogue" },
@@ -64,7 +65,7 @@ function NavList({ permissions, onNavigate }: { permissions: Permission[]; onNav
 function Brand() {
   return (
     <Link href="/admin" className="flex items-center gap-2.5 px-3">
-      <Image src="/images/brand/logo/pakbestcon-symbol-on-dark.svg" alt="" width={32} height={32} className="size-8" />
+      <Logo variant="dark" decorative className="h-9" />
       <span className="font-display text-[0.9375rem] font-semibold text-white">
         PakBestCon <span className="font-sans text-xs font-medium text-white/50">Admin</span>
       </span>
@@ -92,11 +93,9 @@ export function AdminShell({ user, permissions, children }: { user: { name: stri
       <a href="/" target="_blank" rel="noopener" className="flex min-h-10 items-center gap-3 rounded-[var(--radius-sm)] px-3 text-sm text-white/70 hover:bg-white/6 hover:text-white">
         <ExternalLink className="size-4" aria-hidden /> View website
       </a>
-      <form action={adminSignOutAction}>
-        <button type="submit" className="flex min-h-10 w-full items-center gap-3 rounded-[var(--radius-sm)] px-3 text-sm text-white/70 hover:bg-white/6 hover:text-white">
-          <LogOut className="size-4" aria-hidden /> Sign out
-        </button>
-      </form>
+      <SignOutButton area="ADMIN" className="flex min-h-10 w-full items-center gap-3 rounded-[var(--radius-sm)] px-3 text-sm text-white/70 hover:bg-white/6 hover:text-white disabled:opacity-60">
+        <LogOut className="size-4" aria-hidden /> Sign out
+      </SignOutButton>
     </div>
   );
   return (
@@ -118,12 +117,16 @@ export function AdminShell({ user, permissions, children }: { user: { name: stri
             </D.Trigger>
             <SheetContent side="left" title="Admin menu" className="bg-ink text-white [&_h2]:text-white">
               <div className="flex min-h-full flex-col gap-6 p-4">
+                <Brand />
                 <NavList permissions={permissions} onNavigate={() => setOpen(false)} />
                 <div className="mt-auto">{footer}</div>
               </div>
             </SheetContent>
           </D.Root>
-          <span className="font-display font-semibold">PakBestCon Admin</span>
+          <Link href="/admin" className="flex items-center gap-2">
+            <Logo decorative className="h-8" />
+            <span className="font-display font-semibold">PakBestCon Admin</span>
+          </Link>
         </header>
         <main id="main" className="mx-auto w-full max-w-[90rem] p-4 sm:p-6 lg:p-8">
           {children}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Heart, KeyRound, LogOut, MapPin, Package, User } from "lucide-react";
-import { signOutAction } from "@/features/auth/actions";
+import { SignOutButton } from "@/features/auth/sign-out";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -27,11 +27,11 @@ export function AccountNav() {
           </Link>
         );
       })}
-      <form action={signOutAction} className="lg:mt-4 lg:border-t lg:border-line lg:pt-4">
-        <button type="submit" className={cn(item, "w-full text-ink-soft hover:bg-danger-soft hover:text-danger")}>
+      <div className="lg:mt-4 lg:border-t lg:border-line lg:pt-4">
+        <SignOutButton area="CUSTOMER" className={cn(item, "w-full text-ink-soft hover:bg-danger-soft hover:text-danger disabled:opacity-60")}>
           <LogOut className="size-4" aria-hidden /> Sign out
-        </button>
-      </form>
+        </SignOutButton>
+      </div>
     </nav>
   );
 }

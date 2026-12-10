@@ -8,6 +8,8 @@ export type ErrorCode =
   | "CONFLICT"
   | "RATE_LIMITED"
   | "OUT_OF_STOCK"
+  /** A required external service (e.g. e-mail) is not configured or not reachable. */
+  | "UNAVAILABLE"
   | "INTERNAL";
 
 /** Expected, user-safe error. Its message may be shown to the user. */
