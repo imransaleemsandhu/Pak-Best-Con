@@ -115,9 +115,14 @@ export function Card({ className, ...props }: ComponentProps<"div">) {
 
 export function SectionHeading({ eyebrow, title, description, action, className, align = "left" }: { eyebrow?: string; title: ReactNode; description?: ReactNode; action?: ReactNode; className?: string; align?: "left" | "center" }) {
   return (
-    <div className={cn("flex flex-col gap-4 border-t border-ink/80 pt-5 sm:flex-row sm:items-end sm:justify-between", align === "center" && "items-center text-center sm:flex-col sm:items-center", className)}>
+    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", align === "center" && "items-center text-center sm:flex-col sm:items-center", className)}>
       <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
-        {eyebrow && <p className="eyebrow mb-2">{eyebrow}</p>}
+        {eyebrow && (
+          <p className="eyebrow mb-3">
+            <span className="h-px w-6 bg-signal-strong" aria-hidden />
+            {eyebrow}
+          </p>
+        )}
         <h2 className="text-h2">{title}</h2>
         {description && <p className="mt-3 text-base leading-relaxed text-ink-soft">{description}</p>}
       </div>

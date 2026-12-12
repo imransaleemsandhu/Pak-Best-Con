@@ -2,7 +2,7 @@ import "server-only";
 import { LOGO, SITE } from "@/config/site";
 import { absoluteUrl } from "@/lib/utils";
 
-const COLORS = { ink: "#0A1633", inkSoft: "#3A4766", muted: "#5A6788", line: "#E3E7F0", mist: "#F4F6FB", brand: "#1F4FE0", brandSoft: "#E7EEFF" };
+const COLORS = { ink: "#0F1F17", inkSoft: "#34443B", muted: "#66746B", line: "#E7E2D6", mist: "#FAF8F2", brand: "#0A7A43", brandSoft: "#E5F4EA" };
 
 function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -79,7 +79,7 @@ export function otpEmail({ name, code, minutes, kind }: { name: string; code: st
       </td></tr>
       <tr><td style="padding:20px 32px 8px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;color:${COLORS.inkSoft};">
         <p style="margin:0 0 12px;">This code expires in <strong style="color:${COLORS.ink};">${minutes} minutes</strong> and can be used once. Requesting a new code cancels this one.</p>
-        <p style="margin:0 0 12px;padding:12px 14px;border-left:3px solid #F2A900;background:#FFF8E6;color:${COLORS.ink};"><strong>Do not share this code</strong> with anyone. ${SITE.name} staff will never ask you for it.</p>
+        <p style="margin:0 0 12px;padding:12px 14px;border-left:3px solid #FFC21A;background:#FFF8E6;color:${COLORS.ink};"><strong>Do not share this code</strong> with anyone. ${SITE.name} staff will never ask you for it.</p>
         <p style="margin:0;">${copy.ignore}</p>
       </td></tr>
       <tr><td style="padding:24px 32px 28px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:${COLORS.muted};border-top:1px solid ${COLORS.line};">

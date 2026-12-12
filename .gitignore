@@ -12,10 +12,16 @@ next-env.d.ts
 # generated prisma client
 src/generated/
 
-# env & secrets
+# env & secrets (only .env.example, with placeholders, is tracked)
 .env
-.env.*
+.env*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+secrets/
 
 # runtime uploads & local data
 /storage/
@@ -28,10 +34,18 @@ playwright-report/
 coverage/
 blob-report/
 
-# misc
+# misc / editors / caches
 .DS_Store
 Thumbs.db
 *.log
+.eslintcache
+.turbo/
+/dist/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.tmp
 .vercel
 .claude/
 public/images/.tmp_*
@@ -44,7 +58,6 @@ public/images/.tmp_*
 
 # regenerated automatically by `next dev`
 /AGENTS.md
-.env*
 
 # owner reference documents (not part of the site)
 /VERIFICATION_RECOMMENDATIONS.pdf

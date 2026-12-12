@@ -26,6 +26,18 @@ const NEVER =
 const INSTRUMENT =
   "Photography: clinical premium studio photograph of a single polished stainless-steel surgical instrument lying diagonally (bottom-left to top-right) on a seamless warm light-grey surface (#EEEDE9), soft overhead diffused light with a long gentle highlight along the steel, faint natural shadow, satin-and-mirror steel finish with realistic reflections, razor-sharp detail of joints, serrations and ratchet teeth, 100mm macro lens, f/11. The whole instrument is visible with even margins.";
 
+
+/**
+ * Editorial / lifestyle scenes for banners and storytelling (text-to-image, no product reference). They are mood images
+ * only — never used as the photo of a specific product — so they must not show readable labels, logos or packaging.
+ */
+const EDITORIAL =
+  "Style: premium editorial magazine photography, bright and airy, natural daylight, warm ivory and soft neutral tones with deep emerald green and sunflower yellow accents, refined composition with generous negative space, realistic materials, high dynamic range, shot on a full-frame camera, 35mm lens. No text, no letters, no numbers, no logos, no brand names, no labels, no watermarks, no faces.";
+
+function editorial(id: string, placement: string, aspect: ImageJob["aspect"], subject: string): ImageJob {
+  return { id, for: [placement], model: "gemini-3.1-flash-image", aspect, size: "2K", refs: [], prompt: `${subject} ${EDITORIAL}` };
+}
+
 function product(id: string, slugs: string[], refs: string[], subject: string, extra = STUDIO): ImageJob {
   return { id, for: slugs, model: "gemini-3.1-flash-image", aspect: "4:5", size: "1K", refs, prompt: `Subject: ${subject}\n\n${extra}\n\n${NEVER}` };
 }
@@ -113,4 +125,23 @@ export const JOBS: ImageJob[] = [
   product("ga3-tablets", ["gibberellic-acid-tablet-10"], [RM("WhatsApp Image 2026-12-09 at 4.20.00 PM.jpeg")],
     "Two silver aluminium blister strips of round white effervescent tablets like those in the reference (square blister pockets, foil backing), one strip slightly overlapping the other, one tablet popped out and lying beside them. Completely plain foil with no printing, no box, no text.",
     `${STUDIO} Overhead 45° angle, crisp foil reflections.`),
+  // ── Editorial scenes (homepage hero, department banners, brand story) ──
+  editorial("ed-hero-still-life", "home hero", "4:5",
+    "Overhead flat-lay still life on a warm ivory linen tablecloth: a pair of polished stainless-steel surgical scissors, one black leather tassel loafer, a neatly folded stack of indigo denim, and a small potted green seedling, arranged in a balanced asymmetric composition with soft long shadows from morning window light."),
+  editorial("ed-surgical", "department: surgical instruments", "16:9",
+    "A row of mirror-polished stainless-steel surgical instruments (forceps, scissors, needle holders) laid neatly side by side on a pale sage-green surgical cloth, close-up, soft diffused light with long highlights on the steel."),
+  editorial("ed-footwear", "department: shoes & footwear", "16:9",
+    "A shoemaker's workbench in a bright atelier: polished black and brown leather formal shoes on wooden shoe lasts, rolled leather hides, an awl and thread, warm afternoon light from a tall window."),
+  editorial("ed-denim", "department: denim garments", "16:9",
+    "Neatly folded stacks of denim jeans in five different washes from dark indigo to light stone blue, on a pale oak table, soft daylight, close-up showing the twill texture and stitching."),
+  editorial("ed-agri", "department: chemicals / plant growth", "16:9",
+    "Bright greenhouse at sunrise with long rows of healthy young green plants, droplets of water on leaves, golden light streaming through the glass roof, shallow depth of field."),
+  editorial("ed-sports", "department: sports equipment", "16:9",
+    "An empty blue padel court at golden hour seen from a low angle, a padel racket and a yellow ball resting on the court surface near the net, glass walls reflecting warm light."),
+  editorial("ed-leather", "department: leather garments", "16:9",
+    "A tan leather jacket on a wooden hanger against a warm off-white plaster wall in a bright tailoring studio, leather swatches and a measuring tape on a table below."),
+  editorial("ed-craft", "brand story", "3:2",
+    "Close-up of a craftsman's hands in a workshop polishing a stainless-steel instrument on a cotton buffing wheel, fine spark-free sheen, warm tungsten and daylight mix, workbench tools softly blurred in the background."),
+  editorial("ed-export", "export / trade banner", "21:9",
+    "Wide view of a modern container port at dawn with stacked shipping containers in green, yellow and white, cranes silhouetted against a soft peach sky, calm water in the foreground."),
 ];

@@ -1,16 +1,32 @@
 import { Logo } from "@/components/brand/logo";
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
 import { SITE } from "@/config/site";
 import type { Settings } from "@/services/settings";
 import type { NavDepartment, NavDivision } from "./nav-types";
 
 export function Footer({ settings, divisions, departments }: { settings: Settings; divisions: NavDivision[]; departments: NavDepartment[] }) {
   const year = new Date().getFullYear();
-  const heading = "mb-4 font-mono text-[0.8125rem] text-white/55";
+  const heading = "mb-4 font-display text-xs font-semibold uppercase tracking-[0.14em] text-signal";
   const link = "text-sm text-white/75 transition-colors hover:text-white";
   return (
-    <footer className="relative mt-24 overflow-hidden bg-ink text-white">
+    <footer className="relative mt-24 overflow-hidden bg-brand-deep text-white">
+      {/* Quotation call to action */}
+      <div className="container-wide relative pt-12 sm:pt-16">
+        <div className="relative flex flex-col gap-6 overflow-hidden rounded-[var(--radius-xl)] bg-signal p-7 text-ink sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+          <span aria-hidden className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full bg-white/30 blur-2xl" />
+          <div className="relative max-w-2xl">
+            <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-ink/70">Bulk, export and private label</p>
+            <p className="mt-2 font-display text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-3xl">Need a quotation for larger quantities?</p>
+          </div>
+          <Link
+            href="/contact"
+            className="relative inline-flex h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-ink px-7 font-display font-semibold text-white transition-colors hover:bg-brand-deep lg:self-auto"
+          >
+            Request a quotation <ArrowRight className="size-5" aria-hidden />
+          </Link>
+        </div>
+      </div>
       <div className="container-wide relative grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.2fr_1.1fr]">
         <div>
           <Logo variant="dark" className="h-16" />
@@ -20,7 +36,7 @@ export function Footer({ settings, divisions, departments }: { settings: Setting
           <ul className="mt-6 space-y-3 text-sm text-white/80">
             {settings.contact.phones.length > 0 && (
               <li className="flex items-start gap-3">
-                <Phone className="mt-0.5 size-4 shrink-0 text-brand-light" aria-hidden />
+                <Phone className="mt-0.5 size-4 shrink-0 text-signal" aria-hidden />
                 <span>
                   {settings.contact.phones.map((p, i) => (
                     <span key={p}>
@@ -35,7 +51,7 @@ export function Footer({ settings, divisions, departments }: { settings: Setting
             )}
             {settings.contact.email && (
               <li className="flex items-start gap-3">
-                <Mail className="mt-0.5 size-4 shrink-0 text-brand-light" aria-hidden />
+                <Mail className="mt-0.5 size-4 shrink-0 text-signal" aria-hidden />
                 <a href={`mailto:${settings.contact.email}`} className="break-all hover:text-white">
                   {settings.contact.email}
                 </a>
@@ -43,7 +59,7 @@ export function Footer({ settings, divisions, departments }: { settings: Setting
             )}
             {settings.contact.offices.slice(0, 2).map((o) => (
               <li key={o.label} className="flex items-start gap-3">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-brand-light" aria-hidden />
+                <MapPin className="mt-0.5 size-4 shrink-0 text-signal" aria-hidden />
                 <span>
                   <span className="block font-medium text-white">{o.label}</span>
                   {o.address}
@@ -94,7 +110,7 @@ export function Footer({ settings, divisions, departments }: { settings: Setting
           </ul>
         </nav>
       </div>
-      <div className="relative border-t border-white/10">
+      <div className="relative border-t border-white/15">
         <div className="container-wide flex flex-col gap-2 py-6 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} {SITE.legalName}. All rights reserved.</p>
           <p>Prices in Pakistani Rupees (PKR). Orders are confirmed by our team before dispatch.</p>

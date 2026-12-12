@@ -20,7 +20,7 @@ import { MobileNav } from "./mobile-nav";
 import type { NavData } from "./nav-types";
 
 const triggerClass =
-  "group inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-[var(--radius-sm)] px-2.5 text-[0.9375rem] xl:px-3 font-medium text-ink transition-colors hover:bg-cloud data-[state=open]:bg-cloud";
+  "group inline-flex h-10 items-center gap-1 whitespace-nowrap rounded-full px-3 text-[0.9375rem] xl:px-3.5 font-display font-medium text-ink transition-colors hover:bg-cloud data-[state=open]:bg-cloud";
 
 export function Header({ nav, user }: { nav: NavData; user: { name: string } | null }) {
   const pathname = usePathname();
@@ -58,7 +58,7 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
     <header
       className={cn(
         "sticky top-0 z-[var(--z-header)] border-b bg-white/90 backdrop-blur-md transition-[box-shadow,border-color] duration-200 supports-[backdrop-filter]:bg-white/80",
-        scrolled ? "border-line shadow-[0_6px_24px_-18px_rgb(10_22_51/0.35)]" : "border-transparent",
+        scrolled ? "border-line shadow-[0_6px_24px_-18px_rgb(15_31_23/0.35)]" : "border-transparent",
       )}
     >
       <div className="container-wide flex h-[var(--header-h)] items-center gap-2 lg:gap-6">
@@ -109,8 +109,9 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
                     ))}
                   </div>
                   <NM.Link asChild>
-                    <Link href="/shop" className="group/all relative flex flex-col justify-end overflow-hidden rounded-[var(--radius-md)] bg-ink p-5 text-white">
-                      <span className="relative font-mono text-xs text-brand-light">Full catalogue</span>
+                    <Link href="/shop" className="group/all relative flex flex-col justify-end overflow-hidden rounded-[var(--radius-lg)] bg-brand-deep p-5 text-white">
+                      <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-signal/25 blur-2xl" />
+                      <span className="relative text-xs font-semibold uppercase tracking-[0.12em] text-signal">Full catalogue</span>
                       <span className="relative mt-2 font-display text-xl font-semibold leading-tight">Browse every product across the group</span>
                       <span className="relative mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white/90">
                         Shop all <ArrowRight className="size-4 transition-transform group-hover/all:translate-x-1" />
@@ -169,7 +170,7 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
         </NM.Root>
 
         <div className="flex items-center gap-1">
-          <Button variant="ghost" className="hidden h-10 gap-2 px-3 text-muted sm:inline-flex xl:w-48 xl:justify-start xl:border xl:border-line xl:bg-mist xl:hover:bg-cloud" onClick={() => setSearchOpen(true)} aria-label="Search products" aria-keyshortcuts="Control+K /">
+          <Button variant="ghost" className="hidden h-10 gap-2 px-3 text-muted sm:inline-flex xl:w-52 xl:justify-start xl:border xl:border-line xl:bg-mist xl:font-sans xl:hover:bg-cloud" onClick={() => setSearchOpen(true)} aria-label="Search products" aria-keyshortcuts="Control+K /">
             <Search />
             <span className="hidden text-sm font-normal xl:inline">Search products</span>
             <kbd className="ml-auto hidden rounded border border-line bg-white px-1.5 text-[0.6875rem] font-medium text-muted xl:inline">/</kbd>

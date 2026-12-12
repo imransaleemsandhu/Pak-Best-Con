@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Plus } from "lucide-react";
-import { useState } from "react";
+import { Check, Plus } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Badge, Price } from "@/components/ui/misc";
 import { useCart } from "@/features/cart/cart-context";
 import { FavouriteButton } from "@/features/favourites/favourites-context";
@@ -14,14 +14,22 @@ import { ProductImageFallback } from "./product-image-fallback";
 export function ProductCard({ product, priority, className }: { product: ProductCardView; priority?: boolean; className?: string }) {
   const { add } = useCart();
   const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
+  // Brief confirmation on the button itself (the cart drawer/toast remain the primary feedback).
+  useEffect(() => {
+    if (!added) return;
+    const t = setTimeout(() => setAdded(false), 1600);
+    return () => clearTimeout(t);
+  }, [added]);
   const href = `/product/${product.slug}`;
   const priceOnRequest = product.minPriceMinor === null;
 
   const quickAdd = async () => {
     if (!product.quickAddVariantId) return;
     setAdding(true);
-    await add(product.quickAddVariantId, 1, product.name);
+    const ok = await add(product.quickAddVariantId, 1, product.name);
     setAdding(false);
+    if (ok) setAdded(true);
   };
 
   // Line drawings on white (surgical catalogue plates) are fitted whole and blended into the backdrop;
@@ -30,7 +38,7 @@ export function ProductCard({ product, priority, className }: { product: Product
 
   return (
     <article className={cn("group relative flex flex-col", className)}>
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-lg)] bg-stone">
+      <div className="zoom-frame relative aspect-[4/5] overflow-hidden rounded-[var(--radius-lg)] bg-stone ring-1 ring-inset ring-ink/5">
         <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0">
           {product.image ? (
             <Image
@@ -40,7 +48,6 @@ export function ProductCard({ product, priority, className }: { product: Product
               priority={priority}
               sizes="(min-width: 1280px) 320px, (min-width: 768px) 33vw, 50vw"
               className={cn(
-                "transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none",
                 drawing ? "object-contain p-5 mix-blend-multiply" : "object-cover",
               )}
             />
@@ -56,8 +63,8 @@ export function ProductCard({ product, priority, className }: { product: Product
         <FavouriteButton productId={product.id} productName={product.name} className="absolute right-2.5 top-2.5" />
       </div>
       <div className="flex flex-1 flex-col pt-3">
-        <p className="truncate font-mono text-xs text-muted">{product.category.name}</p>
-        <h3 className="mt-1 line-clamp-2 text-[0.9375rem] font-medium leading-snug tracking-normal text-ink">
+        <p className="truncate text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-brand">{product.category.name}</p>
+        <h3 className="mt-1.5 line-clamp-2 font-display text-[0.9375rem] font-semibold leading-snug tracking-[-0.01em] text-ink">
           <Link href={href} className="after:absolute after:inset-0 after:content-[''] hover:text-brand focus-visible:outline-none">
             {product.name}
           </Link>
@@ -72,10 +79,14 @@ export function ProductCard({ product, priority, className }: { product: Product
               type="button"
               onClick={quickAdd}
               disabled={adding}
-              className="relative z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] border border-line-strong bg-white text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white disabled:opacity-60"
+              className={cn(
+                "relative z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-full border transition-[background-color,border-color,color,transform] duration-200 active:scale-95 disabled:opacity-60",
+                added ? "border-brand bg-brand text-white" : "border-line-strong bg-white text-ink hover:border-brand hover:bg-brand hover:text-white",
+              )}
               aria-label={`Add ${product.name} to cart`}
             >
-              <Plus className={cn("size-5", adding && "animate-spin")} />
+              {added ? <Check className="size-5" aria-hidden /> : <Plus className={cn("size-5", adding && "animate-spin")} aria-hidden />}
+              <span className="sr-only" aria-live="polite">{added ? "Added to cart" : ""}</span>
             </button>
           )}
         </div>

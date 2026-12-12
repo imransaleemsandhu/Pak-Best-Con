@@ -11,6 +11,8 @@
  *   pollinations (default, free tier): POLLINATIONS_API_KEY, model FLUX.1 Kontext Pro. References are passed by URL,
  *     so they must be files under public/ that are already deployed (REF_BASE_URL, default the live site).
  *   gemini (paid; free tier has no image quota): GEMINI_API_KEY.
+ *   hf (free, no key): FLUX.1-schnell (Apache-2.0, commercial use allowed) through its public Hugging Face Space.
+ *     Text-to-image only — used for editorial scenes, never for the photo of a specific product.
  */
 import { config } from "dotenv";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -145,22 +147,62 @@ async function generatePollinations(job: ImageJob, attempt: number, ledger: Ledg
   console.log(`✓ ${job.id} → ${entry.file} (ref: ${ref ?? "none"})`);
 }
 
+const HF_SPACE = "https://black-forest-labs-flux-1-schnell.hf.space/gradio_api";
+
+/** Free FLUX.1-schnell Space (Gradio queue API): submit, then read the completion event. */
+async function generateHf(job: ImageJob, attempt: number, ledger: LedgerEntry[]): Promise<void> {
+  const [width, height] = DIMENSIONS[job.aspect];
+  const entry: LedgerEntry = { at: new Date().toISOString(), provider: "hf", job: job.id, model: "FLUX.1-schnell", size: `${width}x${height}`, ok: false, promptTokens: 0, outputTokens: 0, costUsd: 0 };
+  const fail = (note: string) => {
+    entry.note = note;
+    ledger.push(entry);
+    writeFileSync(LEDGER, JSON.stringify(ledger, null, 2));
+    console.error(`✗ ${job.id}#${attempt}: ${note}`);
+  };
+  const submit = await fetch(`${HF_SPACE}/call/infer`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ data: [job.prompt, attempt * 101, false, width, height, 4] }),
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!submit.ok) return fail(`submit ${submit.status}`);
+  const { event_id } = (await submit.json()) as { event_id: string };
+  const stream = await (await fetch(`${HF_SPACE}/call/infer/${event_id}`, { signal: AbortSignal.timeout(300_000) })).text();
+  const done = stream.split("event: complete")[1];
+  if (!done) return fail(`no result: ${stream.slice(-200)}`);
+  const url = /"url":\s*"([^"]+)"/.exec(done)?.[1];
+  if (!url) return fail("no image url");
+  const img = await fetch(url, { signal: AbortSignal.timeout(120_000) });
+  if (!img.ok) return fail(`download ${img.status}`);
+  const dir = join(OUT, job.id);
+  mkdirSync(dir, { recursive: true });
+  let n = attempt;
+  while (existsSync(join(dir, `${n}.webp`))) n++;
+  const file = join(dir, `${n}.webp`);
+  writeFileSync(file, Buffer.from(await img.arrayBuffer()));
+  entry.ok = true;
+  entry.file = file.replace(/\\/g, "/");
+  ledger.push(entry);
+  writeFileSync(LEDGER, JSON.stringify(ledger, null, 2));
+  console.log(`✓ ${job.id} → ${entry.file} (FLUX.1-schnell, free)`);
+}
+
 async function main() {
   const [target = "", ...flags] = process.argv.slice(2);
   const provider = flags.find((f) => f.startsWith("--provider="))?.slice(11) ?? "pollinations";
   POLLINATIONS_MODEL = flags.find((f) => f.startsWith("--model="))?.slice(8) ?? POLLINATIONS_MODEL;
   const keyName = provider === "gemini" ? "GEMINI_API_KEY" : "POLLINATIONS_API_KEY";
-  if (!process.env[keyName]) throw new Error(`${keyName} is not set in .env.local`);
+  if (provider !== "hf" && !process.env[keyName]) throw new Error(`${keyName} is not set in .env.local`);
   const n = Number(flags.find((f) => f.startsWith("--n="))?.slice(4) ?? 1);
   mkdirSync(OUT, { recursive: true });
   const ledger = readLedger();
   const jobs =
     target === "all" ? JOBS : target === "pending" ? JOBS.filter((j) => !existsSync(join(OUT, j.id))) : JOBS.filter((j) => target.split(",").includes(j.id));
-  if (provider !== "gemini") for (const j of jobs) if (!j.refs.some((r) => r.startsWith("public/"))) console.warn(`! ${j.id}: no public reference — text-only generation`);
+  if (provider === "pollinations") for (const j of jobs) if (!j.refs.some((r) => r.startsWith("public/"))) console.warn(`! ${j.id}: no public reference — text-only generation`);
   if (!jobs.length) throw new Error(`No job matches "${target}". Known: ${JOBS.map((j) => j.id).join(", ")}`);
   for (const job of jobs) {
     for (const ref of job.refs) if (!existsSync(ref)) throw new Error(`${job.id}: missing reference ${ref}`);
-    for (let i = 1; i <= n; i++) await (provider === "gemini" ? generate(job, i, ledger) : generatePollinations(job, i, ledger));
+    for (let i = 1; i <= n; i++) await (provider === "gemini" ? generate(job, i, ledger) : provider === "hf" ? generateHf(job, i, ledger) : generatePollinations(job, i, ledger));
   }
   console.log(`Total spent: $${spent(ledger).toFixed(3)} of $${BUDGET_USD} (${ledger.filter((e) => e.ok).length} images).`);
 }

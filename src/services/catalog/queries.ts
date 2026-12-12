@@ -217,6 +217,17 @@ export async function getFeaturedProducts(limit = 8): Promise<ProductCardView[]>
   return rows.map(toCard);
 }
 
+/** Most recently added active products (homepage "New arrivals"), optionally skipping products already shown. */
+export async function getNewestProducts(limit = 8, excludeIds: string[] = []): Promise<ProductCardView[]> {
+  const rows = await db.product.findMany({
+    where: { status: "ACTIVE", ...(excludeIds.length ? { id: { notIn: excludeIds } } : {}) },
+    include: cardInclude,
+    orderBy: [{ createdAt: "desc" }, { name: "asc" }],
+    take: limit,
+  });
+  return rows.map(toCard);
+}
+
 export async function getProductsByIds(ids: string[]): Promise<ProductCardView[]> {
   if (!ids.length) return [];
   const rows = await db.product.findMany({ where: { id: { in: ids }, status: "ACTIVE" }, include: cardInclude });

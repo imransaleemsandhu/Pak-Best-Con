@@ -41,7 +41,7 @@ export function RevenueChart({ data }: { data: Point[] }) {
                 aria-label={`${fmtDay(d.day)}: ${formatPrice(d.revenueMinor)} paid, ${d.orders} order${d.orders === 1 ? "" : "s"} placed`}
               >
                 <span
-                  className={`block w-full rounded-t-[4px] transition-opacity ${d.revenueMinor === 0 ? "h-px bg-line-strong" : "bg-[#1f4fe0]"} ${active !== null && active !== i ? "opacity-45" : ""} group-focus-visible:ring-2 group-focus-visible:ring-ink`}
+                  className={`block w-full rounded-t-[4px] transition-opacity ${d.revenueMinor === 0 ? "h-px bg-line-strong" : "bg-[#0A7A43]"} ${active !== null && active !== i ? "opacity-45" : ""} group-focus-visible:ring-2 group-focus-visible:ring-ink`}
                   style={d.revenueMinor === 0 ? undefined : { height: h }}
                 />
               </button>

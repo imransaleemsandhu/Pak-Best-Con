@@ -154,7 +154,7 @@ export const divisionInputSchema = z.object({
   shortName: text(40).min(2),
   tagline: text(200).min(2),
   description: text(4000).min(10),
-  accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #1F4FE0"),
+  accentColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #0A7A43"),
   location: optional(240),
   heroImage: imagePathSchema,
   services: z.array(text(120).min(1)).max(12).default([]),
