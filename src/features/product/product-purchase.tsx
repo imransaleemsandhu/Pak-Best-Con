@@ -13,6 +13,8 @@ import { WhatsAppButton } from "@/features/whatsapp/whatsapp-button";
 import { formatPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { productEnquiryMessage } from "@/lib/whatsapp";
+import { formatShoeSize, isEuShoeSizing, parseEuSize } from "@/lib/sizing";
+import { ShoeSizeGuide, ShoeSystemSwitch, useShoeSizeSystem } from "./size-system";
 import type { ProductDetailView, VariantView } from "@/services/catalog/queries";
 
 /** Option groups derived from variant options, e.g. { Size: ["30","32"], Wash: ["Stone","Acid"] }. */
@@ -36,6 +38,8 @@ export function ProductPurchase({ product }: { product: ProductDetailView }) {
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
+  const [shoeSystem, setShoeSystem] = useShoeSizeSystem();
+  const euShoes = isEuShoeSizing(product.variantLabel);
   const variant = product.variants.find((v) => v.id === variantId) ?? initial;
 
   if (!variant) return <p className="text-sm text-muted">This product is currently unavailable.</p>;
@@ -106,11 +110,27 @@ export function ProductPurchase({ product }: { product: ProductDetailView }) {
       </div>
 
       {groups.length > 0
-        ? groups.map(([key, values]) => (
+        ? groups.map(([key, values]) => {
+            // Footwear stored in EU sizes: show the shopper's chosen system; the stored EU value still drives selection.
+            const shoe = euShoes && key === "size" && values.every((v) => parseEuSize(v) !== null);
+            const show = (val: string) => (shoe ? formatShoeSize(parseEuSize(val)!, shoeSystem).replace(/^\S+ /, "") : val);
+            return (
             <fieldset key={key}>
-              <legend className="mb-2.5 text-sm font-semibold text-ink">
-                <span className="capitalize">{key}</span>: <span className="font-normal text-ink-soft">{selected[key]}</span>
-              </legend>
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <legend className="text-sm font-semibold text-ink">
+                  <span className="capitalize">{key}</span>
+                  {shoe && <span className="font-normal text-muted"> ({shoeSystem})</span>}:{" "}
+                  <span className="font-normal text-ink-soft">
+                    {shoe && selected[key] ? `${formatShoeSize(parseEuSize(selected[key])!, shoeSystem)}${shoeSystem !== "EU" ? ` · EU ${selected[key]}` : ""}` : selected[key]}
+                  </span>
+                </legend>
+                {shoe && (
+                  <div className="flex items-center gap-3">
+                    <ShoeSystemSwitch value={shoeSystem} onChange={setShoeSystem} />
+                    <ShoeSizeGuide sizes={values.map((v) => parseEuSize(v)!)} />
+                  </div>
+                )}
+              </div>
               <div className="flex flex-wrap gap-2">
                 {values.map((val) => {
                   const active = selected[key] === val;
@@ -122,18 +142,19 @@ export function ProductPurchase({ product }: { product: ProductDetailView }) {
                       onClick={() => pick(key, val)}
                       aria-pressed={active}
                       className={cn(
-                        "min-h-11 min-w-11 rounded-[var(--radius-sm)] border px-3.5 text-sm font-medium transition-[border-color,background-color,box-shadow]",
-                        active ? "border-ink bg-ink text-white" : "border-line-strong bg-white text-ink hover:border-ink",
+                        "min-h-11 min-w-12 rounded-[var(--radius-md)] border px-3.5 font-display text-sm font-semibold transition-[border-color,background-color,box-shadow]",
+                        active ? "border-brand bg-brand text-white shadow-[var(--shadow-glow)]" : "border-line-strong bg-white text-ink hover:border-brand",
                         !avail && !active && "text-muted line-through decoration-muted/60",
                       )}
                     >
-                      {val}
+                      {show(val)}
                     </button>
                   );
                 })}
               </div>
             </fieldset>
-          ))
+            );
+          })
         : product.variants.length > 1 && (
             <fieldset>
               <legend className="mb-2.5 text-sm font-semibold text-ink">{product.variantLabel ?? "Option"}</legend>

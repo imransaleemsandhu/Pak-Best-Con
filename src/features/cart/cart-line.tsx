@@ -9,6 +9,7 @@ import { formatPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { CartLineView } from "@/services/cart";
 import { useCart } from "./cart-context";
+import { describeVariantLabel } from "@/lib/sizing";
 
 export function CartLine({ line, compact }: { line: CartLineView; compact?: boolean }) {
   const { setQuantity, changeVariant, remove, busyIds } = useCart();
@@ -35,12 +36,12 @@ export function CartLine({ line, compact }: { line: CartLineView; compact?: bool
             aria-label={`Option for ${line.productName}`}
             value={line.variantId}
             onValueChange={(v) => void changeVariant(line.id, v)}
-            options={line.variants.map((v) => ({ value: v.id, label: v.available || v.id === line.variantId ? v.label : `${v.label} — unavailable`, disabled: !v.available && v.id !== line.variantId }))}
+            options={line.variants.map((v) => ({ value: v.id, label: v.available || v.id === line.variantId ? describeVariantLabel(v.label) : `${describeVariantLabel(v.label)} — unavailable`, disabled: !v.available && v.id !== line.variantId }))}
             disabled={busy}
-            className="max-w-64"
+            className="max-w-72"
           />
         ) : (
-          line.variantLabel !== "Standard" && <p className="text-sm text-ink-soft">{line.variantLabel}</p>
+          line.variantLabel !== "Standard" && <p className="text-sm text-ink-soft">{describeVariantLabel(line.variantLabel)}</p>
         )}
         {line.issue === "UNAVAILABLE" && (
           <p className="flex items-center gap-1.5 text-xs font-medium text-danger">
