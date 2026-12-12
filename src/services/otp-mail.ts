@@ -5,8 +5,8 @@ import { AppError } from "@/lib/errors";
 import { OTP_POLICY } from "@/services/otp";
 
 /**
- * Delivery of one-time codes (kept apart from the code logic in services/otp.ts). With EMAIL_USER/EMAIL_PASS set,
- * this is the shared Nodemailer transporter (src/config/transport.ts) over Gmail SMTP, sent from EMAIL_USER.
+ * Delivery of one-time codes (kept apart from the code logic in services/otp.ts) through the configured provider
+ * (src/lib/email.ts): Resend when RESEND_API_KEY is set, otherwise Gmail SMTP when EMAIL_USER/EMAIL_PASS are set.
  * Messages are marked `sensitive`, so no provider ever logs the code.
  */
 export async function sendOtpEmail(input: { to: string; name: string; code: string; kind: OtpEmailKind }): Promise<boolean> {

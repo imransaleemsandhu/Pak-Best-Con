@@ -14,6 +14,7 @@ export async function sendOrderConfirmation(orderId: string, accessToken: string
     const lines = o.items.map((i) => `- ${i.productName}${i.variantLabel !== "Standard" ? ` (${i.variantLabel})` : ""} × ${i.quantity}: ${i.unitPriceMinor === null ? "price on request" : formatPrice(i.lineTotalMinor)}`);
     await emailProvider().send({
       to: o.email,
+      idempotencyKey: `order-confirmation/${o.id}`,
       subject: `PakBestCon order ${o.orderNumber} received`,
       text: [
         `Dear ${o.customerName},`,

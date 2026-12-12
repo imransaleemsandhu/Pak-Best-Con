@@ -24,7 +24,8 @@ const schema = z
     /**
      * console = print to the server log (development; nothing is delivered, sensitive bodies are redacted),
      * smtp = Nodemailer (Gmail by default), resend = Resend HTTP API, outbox = write JSON files for automated tests
-     * (refused in production). Unset: smtp when EMAIL_USER and EMAIL_PASS are set, otherwise console.
+     * (refused in production). Unset: resend when RESEND_API_KEY is set, else smtp when EMAIL_USER and EMAIL_PASS are
+     * set, otherwise console.
      */
     EMAIL_PROVIDER: z.preprocess(emptyToUndefined, z.enum(["console", "resend", "smtp", "outbox"]).optional()),
     RESEND_API_KEY: z.preprocess(emptyToUndefined, z.string().optional()),
@@ -78,7 +79,7 @@ export type EmailProviderName = "console" | "resend" | "smtp" | "outbox";
 /** The e-mail provider in effect (see EMAIL_PROVIDER). */
 export function emailProviderName(): EmailProviderName {
   const e = env();
-  return e.EMAIL_PROVIDER ?? (e.EMAIL_USER && e.EMAIL_PASS ? "smtp" : "console");
+  return e.EMAIL_PROVIDER ?? (e.RESEND_API_KEY ? "resend" : e.EMAIL_USER && e.EMAIL_PASS ? "smtp" : "console");
 }
 
 export function adminAllowedEmails(): string[] {

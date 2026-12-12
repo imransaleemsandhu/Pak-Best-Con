@@ -15,6 +15,11 @@ export interface EmailMessage {
    * error logs never include subjects or bodies.
    */
   sensitive?: boolean;
+  /**
+   * Stable key for one logical message (e.g. `order-confirmation/<orderId>`). Providers that support it (Resend)
+   * deliver at most once per key for 24 h, so a retried request cannot send a duplicate.
+   */
+  idempotencyKey?: string;
 }
 
 export interface EmailProvider {
@@ -28,7 +33,7 @@ const consoleProvider: EmailProvider = {
   async send(message) {
     if (message.sensitive) {
       // Subject and body contain a one-time code: never print them. The message is NOT delivered.
-      console.info(`[email:console] not delivered: a one-time-code e-mail to ${message.to} needs a real provider (set EMAIL_USER and EMAIL_PASS).`);
+      console.info(`[email:console] not delivered: a one-time-code e-mail to ${message.to} needs a real provider (set RESEND_API_KEY, or EMAIL_USER and EMAIL_PASS).`);
       return { delivered: false };
     }
     console.info(`\n[email:console] To: ${message.to}\nSubject: ${message.subject}\n\n${message.text}\n`);
@@ -36,20 +41,62 @@ const consoleProvider: EmailProvider = {
   },
 };
 
-/** Resend HTTP API (https://resend.com). Prepared — requires RESEND_API_KEY and a verified sender domain. */
+const RESEND_API = "https://api.resend.com";
+const RESEND_TIMEOUT_MS = 10_000;
+
+/** Resend's error class (e.g. validation_error) — never the message, which can contain addresses. */
+async function resendErrorName(res: Response): Promise<string> {
+  try {
+    const body = (await res.json()) as { name?: unknown };
+    return typeof body.name === "string" ? body.name : "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
+/**
+ * Resend HTTP API (https://resend.com). Needs RESEND_API_KEY; EMAIL_FROM must use a domain verified in Resend
+ * (until then only `onboarding@resend.dev`, which Resend delivers solely to the Resend account owner's address).
+ */
 const resendProvider: EmailProvider = {
   async send(message) {
     const { RESEND_API_KEY, EMAIL_FROM } = env();
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: EMAIL_FROM, to: [message.to], subject: message.subject, text: message.text, html: message.html }),
-    });
-    if (!res.ok) {
-      console.error("[email:resend] failed with status", res.status);
+    const headers: Record<string, string> = { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" };
+    if (message.idempotencyKey) headers["Idempotency-Key"] = message.idempotencyKey;
+    try {
+      const res = await fetch(`${RESEND_API}/emails`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ from: EMAIL_FROM, to: [message.to], subject: message.subject, text: message.text, html: message.html }),
+        signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
+      });
+      if (!res.ok) {
+        // 403 validation_error usually means the sender domain is not verified in Resend.
+        console.error(`[email:resend] delivery failed (${res.status} ${await resendErrorName(res)})`);
+        return { delivered: false };
+      }
+      return { delivered: true };
+    } catch (err) {
+      console.error(`[email:resend] request failed (${(err as Error).name})`);
       return { delivered: false };
     }
-    return { delivered: true };
+  },
+  async check() {
+    try {
+      const res = await fetch(`${RESEND_API}/domains`, {
+        headers: { Authorization: `Bearer ${env().RESEND_API_KEY}` },
+        signal: AbortSignal.timeout(RESEND_TIMEOUT_MS),
+      });
+      if (res.ok) return true;
+      // A sending-only key cannot list domains but is valid for sending.
+      const name = await resendErrorName(res);
+      if (name === "restricted_api_key") return true;
+      console.error(`[email:resend] connection check failed (${res.status} ${name})`);
+      return false;
+    } catch (err) {
+      console.error(`[email:resend] connection check failed (${(err as Error).name})`);
+      return false;
+    }
   },
 };
 
