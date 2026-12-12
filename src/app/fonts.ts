@@ -1,40 +1,36 @@
 import localFont from "next/font/local";
 
 /**
- * Typography: Sora (geometric display face) for headings, prices and navigation emphasis; IBM Plex Sans for body copy
- * and forms (excellent legibility at small sizes); IBM Plex Mono only for SKUs, order numbers and codes. Both SIL Open Font License, self-hosted
- * from @fontsource so builds never depend on a font CDN. Only the weights actually used are shipped.
+ * Typography (docs/design/DESIGN_DIRECTION.md), after the vercel/shop foundation (MIT):
+ * - Geist (variable) — UI, body copy and headings; tracking tightens as size grows.
+ * - Instrument Serif — editorial accent only (italic words in display headlines, pull quotes). Never for UI.
+ * - Geist Mono — SKUs, order numbers, codes and small technical labels.
+ * All SIL Open Font License, self-hosted from npm so builds never depend on a font CDN.
  */
-export const plexSans = localFont({
-  src: [
-    { path: "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "../../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2", weight: "600", style: "normal" },
-  ],
-  variable: "--font-plex-sans",
+export const geistSans = localFont({
+  src: "../../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2",
+  weight: "100 900",
+  variable: "--font-geist-sans",
   display: "swap",
   fallback: ["Segoe UI", "Helvetica Neue", "Arial", "sans-serif"],
   adjustFontFallback: "Arial",
 });
 
-export const sora = localFont({
+export const instrumentSerif = localFont({
   src: [
-    { path: "../../node_modules/@fontsource/sora/files/sora-latin-500-normal.woff2", weight: "500", style: "normal" },
-    { path: "../../node_modules/@fontsource/sora/files/sora-latin-600-normal.woff2", weight: "600", style: "normal" },
-    { path: "../../node_modules/@fontsource/sora/files/sora-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" },
   ],
-  variable: "--font-sora",
+  variable: "--font-instrument-serif",
   display: "swap",
-  fallback: ["Segoe UI", "Helvetica Neue", "Arial", "sans-serif"],
-  adjustFontFallback: "Arial",
+  fallback: ["Georgia", "Times New Roman", "serif"],
+  adjustFontFallback: "Times New Roman",
 });
 
-export const plexMono = localFont({
-  src: [
-    { path: "../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
-  ],
-  variable: "--font-plex-mono",
+export const geistMono = localFont({
+  src: "../../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2",
+  weight: "100 900",
+  variable: "--font-geist-mono",
   display: "swap",
   fallback: ["Consolas", "Menlo", "monospace"],
   preload: false,

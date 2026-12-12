@@ -4,7 +4,7 @@
 import "dotenv/config";
 import { chromium } from "@playwright/test";
 const [outDir, width, ...paths] = process.argv.slice(2);
-const base = "http://localhost:3100";
+const base = process.env.QA_BASE_URL ?? "http://localhost:3100";
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage({ viewport: { width: Number(width), height: 900 } });
 const errors = [];

@@ -4,16 +4,16 @@ import { absoluteUrl } from "@/lib/utils";
 
 /** Site palette for e-mail (inline styles only — e-mail clients ignore stylesheets). */
 export const EMAIL_COLORS = {
-  ink: "#0F1F17",
-  inkSoft: "#34443B",
-  muted: "#66746B",
-  line: "#E7E2D6",
-  mist: "#FAF8F2",
-  brand: "#0A7A43",
-  brandDeep: "#063D23",
-  brandSoft: "#E5F4EA",
-  signal: "#FFC21A",
-  signalSoft: "#FFF8E6",
+  ink: "#172033",
+  inkSoft: "#3A465B",
+  muted: "#5B6779",
+  line: "#E5EDF5",
+  mist: "#F7FAFC",
+  brand: "#1D63D8",
+  brandDeep: "#0B2A5B",
+  brandSoft: "#EAF5FF",
+  signal: "#9FD3FF",
+  signalSoft: "#EAF5FF",
 } as const;
 
 export function escapeHtml(s: string): string {

@@ -7,21 +7,22 @@ import type { NavDepartment, NavDivision } from "./nav-types";
 
 export function Footer({ settings, divisions, departments }: { settings: Settings; divisions: NavDivision[]; departments: NavDepartment[] }) {
   const year = new Date().getFullYear();
-  const heading = "mb-4 font-display text-xs font-semibold uppercase tracking-[0.14em] text-signal";
+  const heading = "mb-4 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.09em] text-signal";
   const link = "text-sm text-white/75 transition-colors hover:text-white";
   return (
     <footer className="relative mt-24 overflow-hidden bg-brand-deep text-white">
       {/* Quotation call to action */}
       <div className="container-wide relative pt-12 sm:pt-16">
-        <div className="relative flex flex-col gap-6 overflow-hidden rounded-[var(--radius-xl)] bg-signal p-7 text-ink sm:p-10 lg:flex-row lg:items-center lg:justify-between">
-          <span aria-hidden className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full bg-white/30 blur-2xl" />
-          <div className="relative max-w-2xl">
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-ink/70">Bulk, export and private label</p>
-            <p className="mt-2 font-display text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-3xl">Need a quotation for larger quantities?</p>
+        <div className="relative flex flex-col gap-6 border-b border-white/15 pb-12 sm:pb-16 lg:flex-row lg:items-end lg:justify-between">
+          <div className="relative max-w-3xl">
+            <p className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.09em] text-signal">Bulk, export and private label</p>
+            <p className="mt-3 text-[clamp(1.75rem,1.2rem+2.2vw,3.25rem)] font-semibold leading-[1.04] tracking-[-0.04em]">
+              Need a quotation for <span className="serif-accent text-signal">larger quantities?</span>
+            </p>
           </div>
           <Link
             href="/contact"
-            className="relative inline-flex h-12 shrink-0 items-center justify-center gap-2 self-start rounded-full bg-ink px-7 font-display font-semibold text-white transition-colors hover:bg-brand-deep lg:self-auto"
+            className="relative inline-flex h-12 shrink-0 items-center justify-center gap-2 self-start rounded-[var(--radius-md)] bg-white px-6 font-medium text-ink transition-colors hover:bg-brand-soft lg:self-auto"
           >
             Request a quotation <ArrowRight className="size-5" aria-hidden />
           </Link>

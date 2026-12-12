@@ -37,9 +37,9 @@ export function DivisionForm({ id, initial }: { id: string; initial: V }) {
       <Field label="Tagline" required error={errors.tagline}><Input value={v.tagline} onChange={(e) => set("tagline", e.target.value)} maxLength={200} /></Field>
       <Field label="Introduction" required error={errors.description} hint="Factual description only — no unverified certifications or registrations."><Textarea rows={5} value={v.description} onChange={(e) => set("description", e.target.value)} maxLength={4000} /></Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Accent colour" error={errors.accentColor} hint="Hex, e.g. #0A7A43">
+        <Field label="Accent colour" error={errors.accentColor} hint="Hex, e.g. #1D63D8">
           <div className="flex gap-2">
-            <input type="color" aria-label="Pick accent colour" value={/^#[0-9a-f]{6}$/i.test(v.accentColor) ? v.accentColor : "#0A7A43"} onChange={(e) => set("accentColor", e.target.value)} className="h-11 w-12 cursor-pointer rounded-[var(--radius-sm)] border border-line bg-white p-1" />
+            <input type="color" aria-label="Pick accent colour" value={/^#[0-9a-f]{6}$/i.test(v.accentColor) ? v.accentColor : "#1D63D8"} onChange={(e) => set("accentColor", e.target.value)} className="h-11 w-12 cursor-pointer rounded-[var(--radius-sm)] border border-line bg-white p-1" />
             <Input value={v.accentColor} onChange={(e) => set("accentColor", e.target.value)} maxLength={7} />
           </div>
         </Field>

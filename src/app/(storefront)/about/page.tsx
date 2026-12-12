@@ -21,15 +21,14 @@ export default async function AboutPage() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-mist">
-        <span aria-hidden className="pointer-events-none absolute -right-32 -top-32 -z-10 size-[30rem] rounded-full bg-signal/20 blur-3xl" />
         <div className="container-wide pb-16 pt-8 sm:pb-20">
           <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/about", label: "About the group" }]} />
           <div className="mt-10 grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <p className="eyebrow">
-                <span className="h-px w-6 bg-signal-strong" aria-hidden /> About the group
-              </p>
-              <h1 className="text-display rise mt-4 max-w-[15ch]">Specialist companies under one name</h1>
+              <p className="eyebrow">About the group</p>
+              <h1 className="text-display rise mt-4 max-w-[15ch]">
+                Specialist companies <span className="serif-accent text-brand-strong">under one name</span>
+              </h1>
               <p className="text-lead mt-6 max-w-[58ch]">
                 PakBestCon brings several specialist Pakistani businesses together. The group spans surgical instruments from Sialkot, plant growth regulators and technical chemicals from Lahore,
                 padel and boxing equipment, leather footwear and garments, and denim.
@@ -69,9 +68,7 @@ export default async function AboutPage() {
       <section className="container-wide pb-8" aria-labelledby="how-heading">
         <div className="grid gap-8 rounded-[var(--radius-2xl)] bg-brand-deep p-8 text-white sm:p-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="eyebrow !text-signal">
-              <span className="h-px w-6 bg-signal" aria-hidden /> How we work
-            </p>
+            <p className="eyebrow text-signal!">How we work</p>
             <h2 id="how-heading" className="text-h2 mt-4 !text-white">
               Reviewed by people, quoted when it matters
             </h2>

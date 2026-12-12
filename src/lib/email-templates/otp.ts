@@ -75,7 +75,7 @@ export function otpEmail({ name, code, minutes, kind }: { name: string; code: st
       </td></tr>
       <tr><td style="padding:20px 32px 8px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;color:${COLORS.inkSoft};">
         <p style="margin:0 0 12px;">This code expires in <strong style="color:${COLORS.ink};">${minutes} minutes</strong> and can be used once. Requesting a new code cancels this one.</p>
-        <p style="margin:0 0 12px;padding:12px 14px;border-left:3px solid #FFC21A;background:#FFF8E6;color:${COLORS.ink};"><strong>Do not share this code</strong> with anyone. ${SITE.name} staff will never ask you for it.</p>
+        <p style="margin:0 0 12px;padding:12px 14px;border-left:3px solid #9FD3FF;background:#EAF5FF;color:${COLORS.ink};"><strong>Do not share this code</strong> with anyone. ${SITE.name} staff will never ask you for it.</p>
         <p style="margin:0;">${copy.ignore}</p>
       </td></tr>
       <tr><td style="padding:24px 32px 28px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:${COLORS.muted};border-top:1px solid ${COLORS.line};">

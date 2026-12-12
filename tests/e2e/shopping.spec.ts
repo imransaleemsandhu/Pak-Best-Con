@@ -45,6 +45,8 @@ test.describe("customer shopping journey", () => {
     // Add a second product, then remove it from the cart page.
     await page.goto("/product/kidney-dish-stainless-steel");
     await page.getByRole("button", { name: "Add to cart" }).click();
+    // Wait until the server has added it (the drawer lists it) before leaving the page.
+    await expect(drawer.getByText(/Kidney Dish/)).toBeVisible();
     await page.keyboard.press("Escape");
     await page.goto("/cart");
     await page.getByRole("button", { name: /Remove Kidney Dish/ }).click();

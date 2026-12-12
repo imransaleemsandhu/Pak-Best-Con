@@ -301,10 +301,12 @@ test.describe.serial("admin management journeys", () => {
     await page.goto(`/admin/orders?q=${orderNumber}`);
     await page.getByRole("link", { name: orderNumber }).first().click();
     await expect(page.getByRole("heading", { name: `Order ${orderNumber}` })).toBeVisible();
-    for (const next of ["Confirmed", "Processing", "Shipped", "Delivered"]) {
-      await expect(page.getByLabel("Move to")).toHaveText(next);
+    const steps = ["Confirmed", "Processing", "Shipped", "Delivered", "Refunded"];
+    for (let i = 0; i < steps.length - 1; i++) {
+      await expect(page.getByLabel("Move to")).toHaveText(steps[i]!);
       await page.getByRole("button", { name: "Update status" }).click();
-      await expect(page.getByText("Order status updated.").first()).toBeVisible();
+      // The panel advances only once the server has saved the change (the toast may still be showing from the last step).
+      await expect(page.getByLabel("Move to")).toHaveText(steps[i + 1]!);
       await expect(page.getByText(/An order cannot move/)).toHaveCount(0);
     }
     // Persisted: survives a full reload, and the customer's order page shows it.

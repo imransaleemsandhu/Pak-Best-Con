@@ -10,7 +10,7 @@ const badgeTones = {
   success: "bg-success-soft text-success",
   warning: "bg-warning-soft text-warning",
   danger: "bg-danger-soft text-danger",
-  signal: "bg-signal-soft text-[#7a5300]",
+  signal: "bg-brand-soft text-brand-strong",
   dark: "bg-ink text-white",
 } as const;
 
@@ -53,7 +53,7 @@ export function EmptyState({ icon, title, children, action, className }: { icon?
 
 export function SampleNotice({ children, className }: { children?: ReactNode; className?: string }) {
   return (
-    <p className={cn("rounded-[var(--radius-sm)] border border-signal/40 bg-signal-soft px-3 py-2 text-xs font-medium text-[#6b4a00]", className)}>
+    <p className={cn("rounded-[var(--radius-sm)] border border-warning/25 bg-warning-soft px-3 py-2 text-xs font-medium text-warning", className)}>
       {children ?? "Sample information — pending business approval."}
     </p>
   );
@@ -118,10 +118,7 @@ export function SectionHeading({ eyebrow, title, description, action, className,
     <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", align === "center" && "items-center text-center sm:flex-col sm:items-center", className)}>
       <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
         {eyebrow && (
-          <p className="eyebrow mb-3">
-            <span className="h-px w-6 bg-signal-strong" aria-hidden />
-            {eyebrow}
-          </p>
+          <p className="eyebrow mb-3">{eyebrow}</p>
         )}
         <h2 className="text-h2">{title}</h2>
         {description && <p className="mt-3 text-base leading-relaxed text-ink-soft">{description}</p>}

@@ -110,8 +110,7 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
                   </div>
                   <NM.Link asChild>
                     <Link href="/shop" className="group/all relative flex flex-col justify-end overflow-hidden rounded-[var(--radius-lg)] bg-brand-deep p-5 text-white">
-                      <span aria-hidden className="absolute -right-10 -top-10 size-40 rounded-full bg-signal/25 blur-2xl" />
-                      <span className="relative text-xs font-semibold uppercase tracking-[0.12em] text-signal">Full catalogue</span>
+                      <span className="relative font-mono text-[0.6875rem] font-medium uppercase tracking-[0.09em] text-signal">Full catalogue</span>
                       <span className="relative mt-2 font-display text-xl font-semibold leading-tight">Browse every product across the group</span>
                       <span className="relative mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-white/90">
                         Shop all <ArrowRight className="size-4 transition-transform group-hover/all:translate-x-1" />

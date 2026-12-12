@@ -21,7 +21,7 @@ export function welcomeEmail({ name, shopUrl, accountUrl }: { name: string; shop
     content: `<h1 style="${S.h1}">Welcome, ${escapeHtml(name)}</h1>
 <p style="${S.p}">Your ${SITE.name} account is ready. You can now order online, follow your orders, save a wishlist and addresses, and request quotations faster — across every company in the group.</p>
 ${emailButton(shopUrl, "Browse the catalogue")}
-<p style="${S.small}">Manage your details any time from <a href="${escapeHtml(accountUrl)}" style="color:#0A7A43;">your account</a>.</p>`,
+<p style="${S.small}">Manage your details any time from <a href="${escapeHtml(accountUrl)}" style="color:#1D63D8;">your account</a>.</p>`,
   });
   return { subject, text, html };
 }

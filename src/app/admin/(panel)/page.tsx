@@ -44,10 +44,10 @@ export default async function AdminDashboard() {
             empty="No orders yet."
             mobileTitle={(o) => <Link href={`/admin/orders/${o.id}`} className="text-brand hover:underline">{o.orderNumber}</Link>}
             columns={[
-              { header: "Order", hideOnMobile: true, cell: (o) => <Link href={`/admin/orders/${o.id}`} className="font-semibold text-brand hover:underline">{o.orderNumber}</Link> },
+              { header: "Order", hideOnMobile: true, cell: (o) => <Link href={`/admin/orders/${o.id}`} className="whitespace-nowrap font-mono text-[0.8125rem] font-medium text-brand hover:underline">{o.orderNumber}</Link> },
               { header: "Customer", cell: (o) => o.customerName },
               { header: "Status", cell: (o) => <Badge tone={STATUS_TONE[o.status]}>{ORDER_STATUS_LABEL[o.status]}</Badge> },
-              { header: "Total", className: "text-right tabular", cell: (o) => formatPrice(o.totalMinor) },
+              { header: "Total", className: "whitespace-nowrap text-right tabular", cell: (o) => formatPrice(o.totalMinor) },
             ]}
           />
         </Panel>

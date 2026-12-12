@@ -38,7 +38,7 @@ export function ProductCard({ product, priority, className }: { product: Product
 
   return (
     <article className={cn("group relative flex flex-col", className)}>
-      <div className="zoom-frame relative aspect-[4/5] overflow-hidden rounded-[var(--radius-lg)] bg-stone ring-1 ring-inset ring-ink/5">
+      <div className="zoom-frame relative aspect-[4/5] overflow-hidden rounded-[var(--radius-md)] bg-stone">
         <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0">
           {product.image ? (
             <Image
@@ -63,8 +63,8 @@ export function ProductCard({ product, priority, className }: { product: Product
         <FavouriteButton productId={product.id} productName={product.name} className="absolute right-2.5 top-2.5" />
       </div>
       <div className="flex flex-1 flex-col pt-3">
-        <p className="truncate text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-brand">{product.category.name}</p>
-        <h3 className="mt-1.5 line-clamp-2 font-display text-[0.9375rem] font-semibold leading-snug tracking-[-0.01em] text-ink">
+        <p className="truncate font-mono text-[0.6875rem] uppercase tracking-[0.06em] text-muted">{product.category.name}</p>
+        <h3 className="mt-1.5 line-clamp-2 text-[0.9375rem] font-medium leading-snug tracking-[-0.015em] text-ink">
           <Link href={href} className="after:absolute after:inset-0 after:content-[''] hover:text-brand focus-visible:outline-none">
             {product.name}
           </Link>
@@ -80,7 +80,7 @@ export function ProductCard({ product, priority, className }: { product: Product
               onClick={quickAdd}
               disabled={adding}
               className={cn(
-                "relative z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-full border transition-[background-color,border-color,color,transform] duration-200 active:scale-95 disabled:opacity-60",
+                "relative z-10 inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] border transition-[background-color,border-color,color,transform] duration-200 active:scale-95 disabled:opacity-60",
                 added ? "border-brand bg-brand text-white" : "border-line-strong bg-white text-ink hover:border-brand hover:bg-brand hover:text-white",
               )}
               aria-label={`Add ${product.name} to cart`}

@@ -2,53 +2,56 @@
 
 /* ───────────────────────── Design tokens (docs/architecture/DESIGN_SYSTEM.md) ───────────────────────── */
 @theme {
-  --font-sans: var(--font-plex-sans), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-display: var(--font-sora), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: var(--font-plex-mono), Consolas, Menlo, monospace;
+  --font-sans: var(--font-geist-sans), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-geist-sans), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-geist-mono), Consolas, Menlo, monospace;
 
-  /* Palette from the official logo: Pakistan emerald, sunflower yellow, ink black — on warm ivory. */
-  --color-ink: #0f1f17;
-  --color-ink-soft: #34443b;
-  --color-muted: #66746b;
+  /* White & light-blue identity (docs/design/DESIGN_DIRECTION.md). Text colours keep >= 4.5:1 on white and mist;
+     the bright blue (#3b82f6) is decorative only — interactive blue is the deeper --color-brand. */
+  --color-ink: #172033;
+  --color-ink-soft: #3a465b;
+  --color-muted: #5b6779;
   --color-canvas: #ffffff;
-  --color-mist: #faf8f2;
-  --color-cloud: #f2eee3;
-  /* Warm neutral behind product photography (reads as a studio backdrop, not a UI panel). */
-  --color-stone: #f1f0ec;
-  --color-line: #e7e2d6;
-  --color-line-strong: #cfc7b5;
-  --color-brand: #0a7a43;
-  --color-brand-strong: #075c33;
-  --color-brand-deep: #063d23;
-  --color-brand-soft: #e5f4ea;
-  --color-brand-light: #3fb27a;
-  --color-signal: #ffc21a;
-  --color-signal-strong: #e2a500;
-  --color-signal-soft: #fff5d1;
-  --color-info: #1d5fc8;
-  --color-info-soft: #e7effc;
-  --color-success: #0f8a5f;
-  --color-success-soft: #e3f6ee;
-  --color-warning: #a86400;
-  --color-warning-soft: #fff1dc;
-  --color-danger: #c8283b;
-  --color-danger-strong: #a51f30;
-  --color-danger-soft: #fdeaec;
+  --color-mist: #f7fafc;
+  --color-cloud: #eef4fa;
+  /* Cool, faintly blue studio backdrop behind product photography. */
+  --color-stone: #f1f5f9;
+  --color-line: #e5edf5;
+  --color-line-strong: #c9d6e4;
+  --color-brand: #1d63d8;
+  --color-brand-strong: #174ea6;
+  --color-brand-deep: #0b2a5b;
+  --color-brand-soft: #eaf5ff;
+  --color-brand-light: #3b82f6;
+  /* "Signal" is the sky accent: highlights, rules and the secondary CTA. */
+  --color-signal: #9fd3ff;
+  --color-signal-strong: #5fb4f8;
+  --color-signal-soft: #eaf5ff;
+  --color-info: #1d63d8;
+  --color-info-soft: #eaf2fe;
+  --color-success: #0f7a55;
+  --color-success-soft: #e3f5ee;
+  --color-warning: #9a5b00;
+  --color-warning-soft: #fff3df;
+  --color-danger: #c42b3d;
+  --color-danger-strong: #a21f30;
+  --color-danger-soft: #fdecee;
   --color-whatsapp: #128c4a;
   --color-whatsapp-strong: #0d7039;
 
-  /* Soft, modern geometry: controls 10px, cards 16px, large panels 24px; pills for primary actions. */
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-2xl: 32px;
+  /* Restrained geometry from the foundation: controls 8px, cards 12px, panels 16-24px; pills for primary actions. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 18px;
+  --radius-2xl: 28px;
 
-  --shadow-xs: 0 1px 2px rgb(15 31 23 / 0.05);
-  --shadow-card: 0 1px 2px rgb(15 31 23 / 0.04), 0 2px 8px -2px rgb(15 31 23 / 0.06);
-  --shadow-lift: 0 2px 4px rgb(15 31 23 / 0.04), 0 18px 40px -18px rgb(15 31 23 / 0.28);
-  --shadow-pop: 0 20px 50px -12px rgb(15 31 23 / 0.28), 0 2px 6px rgb(15 31 23 / 0.06);
-  --shadow-glow: 0 10px 30px -10px rgb(10 122 67 / 0.55);
+  --shadow-xs: 0 1px 2px rgb(23 32 51 / 0.05);
+  --shadow-card: 0 1px 2px rgb(23 32 51 / 0.04), 0 4px 14px -6px rgb(23 32 51 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(23 32 51 / 0.03), 0 22px 44px -20px rgb(23 50 100 / 0.28);
+  --shadow-pop: 0 24px 60px -16px rgb(23 50 100 / 0.3), 0 2px 6px rgb(23 32 51 / 0.06);
+  --shadow-glow: 0 12px 32px -12px rgb(29 99 216 / 0.55);
 
   --breakpoint-3xl: 120rem;
 
@@ -62,6 +65,8 @@
   --animate-rise: rise 800ms var(--ease-out-soft) both;
   --animate-float: float 7s ease-in-out infinite;
   --animate-marquee: marquee 40s linear infinite;
+  --animate-scroll-in: scroll-in linear both;
+  --animate-drift: drift linear both;
 
   @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
   @keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.98) } to { opacity: 1; transform: none } }
@@ -71,6 +76,8 @@
   @keyframes rise { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none } }
   @keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
   @keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+  @keyframes scroll-in { from { opacity: 0; transform: translateY(48px) scale(0.98) } to { opacity: 1; transform: none } }
+  @keyframes drift { from { transform: translateY(var(--drift-from, 8%)) } to { transform: translateY(var(--drift-to, -8%)) } }
   @keyframes shimmer { from { background-position: -400px 0 } to { background-position: 400px 0 } }
 }
 
@@ -109,11 +116,11 @@
   h1, h2, h3, h4 {
     @apply font-display text-ink;
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
   p { text-wrap: pretty; }
-  ::selection { background: var(--color-brand-soft); color: var(--color-ink); }
+  ::selection { background: var(--color-signal); color: var(--color-ink); }
 
   /* Visible, consistent focus for keyboard users only. */
   :focus-visible {
@@ -130,7 +137,7 @@
   input[type="time"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
     opacity: 0.55;
-    filter: invert(22%) sepia(95%) saturate(2200%) hue-rotate(222deg);
+    filter: invert(29%) sepia(83%) saturate(2400%) hue-rotate(208deg);
   }
   input[type="search"]::-webkit-search-cancel-button { appearance: none; }
   input[type="number"]::-webkit-inner-spin-button,
@@ -162,15 +169,15 @@
   @media (width >= 40rem) { padding-inline: 1.5rem; }
   @media (width >= 64rem) { padding-inline: 2rem; }
 }
-/* Section label: small caps-style kicker in the display face with a short brand rule. */
+/* Section label: technical kicker in Geist Mono, uppercase, in brand blue. */
 @utility eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--font-display);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-family: var(--font-mono);
+  font-size: 0.71875rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--color-brand);
 }
@@ -179,38 +186,46 @@
   font-size: 0.875em;
   letter-spacing: 0;
 }
+/* Editorial accent: a word or phrase in Instrument Serif italic inside a Geist headline. */
+@utility serif-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
 @utility text-display {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(2.375rem, 1.4rem + 4vw, 4.75rem);
-  line-height: 1.02;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  font-size: clamp(2.5rem, 1.25rem + 4.8vw, 5.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
   color: var(--color-ink);
 }
 @utility text-h1 {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(1.875rem, 1.5rem + 1.5vw, 2.75rem);
-  line-height: 1.1;
-  letter-spacing: -0.022em;
+  font-size: clamp(2rem, 1.55rem + 1.8vw, 3.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
 }
 @utility text-h2 {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(1.625rem, 1.25rem + 1.5vw, 2.625rem);
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.75rem, 1.3rem + 1.8vw, 3rem);
+  line-height: 1.06;
+  letter-spacing: -0.04em;
 }
 @utility text-h3 {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem);
-  line-height: 1.3;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.125rem, 1.02rem + 0.4vw, 1.375rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 @utility text-lead {
   font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-  line-height: 1.6;
+  line-height: 1.55;
+  letter-spacing: -0.011em;
   color: var(--color-ink-soft);
 }
 @utility skeleton {
@@ -267,6 +282,19 @@
     .lift:hover { border-color: var(--color-line-strong); box-shadow: var(--shadow-lift); transform: translateY(-2px); }
   }
 }
+
+/* Scroll-driven motion (CSS scroll timelines: no JavaScript, no scroll hijacking). Browsers without support show
+   the final, static state. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-in { animation: var(--animate-scroll-in); animation-timeline: view(); animation-range: entry 0% cover 28%; }
+    .scroll-drift { animation: var(--animate-drift); animation-timeline: view(); animation-range: cover 0% cover 100%; }
+    .scroll-grow { animation: scroll-grow linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    .scroll-tint { animation: scroll-tint linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
+  }
+}
+@keyframes scroll-grow { from { clip-path: inset(6% 7% 6% 7% round var(--radius-2xl)); transform: scale(0.96) } to { clip-path: inset(0 0 0 0 round var(--radius-2xl)); transform: none } }
+@keyframes scroll-tint { from { background-color: var(--color-canvas) } to { background-color: var(--color-brand-soft) } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -68,7 +68,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                 <div className="min-w-0">
                   <Link href={`/admin/products/${p.id}`} className="font-semibold hover:text-brand hover:underline">{p.name}</Link>
                   <p className="flex items-center gap-1.5 text-xs text-muted">
-                    {p.isFeatured && <Star className="size-3 fill-signal text-signal" aria-label="Featured" />}
+                    {p.isFeatured && <Star className="size-3 fill-brand-light text-brand-light" aria-label="Featured" />}
                     {p.isSampleData && "Sample data · "}
                     {p.variants.length} variant{p.variants.length === 1 ? "" : "s"}
                   </p>

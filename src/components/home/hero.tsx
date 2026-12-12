@@ -1,61 +1,48 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export interface HeroDepartment {
   slug: string;
   name: string;
-  imagePath: string | null;
+}
+
+/** Sets the last two words of the (admin-editable) headline in the serif accent face. */
+function AccentedTitle({ title }: { title: string }) {
+  const words = title.trim().split(/\s+/);
+  if (words.length < 5) return <>{title}</>;
+  const tail = words.slice(-2).join(" ");
+  return (
+    <>
+      {words.slice(0, -2).join(" ")} <span className="serif-accent text-brand-strong">{tail}</span>
+    </>
+  );
 }
 
 /**
- * Homepage hero. Server-rendered, CSS-only motion (staggered rise + gentle float, disabled under reduced motion).
- * Editorial still life (AI-generated mood image, never presented as a specific product) with floating department cards
- * that use real product photography. Facts come only from verified data (division and product counts, 1979 founding of
- * IS Sandhu Surgical).
+ * Homepage hero: asymmetric editorial composition. Copy and department index on the left (7 columns), a tall
+ * captioned still life on the right (5 columns). Server-rendered; the only motion is a short staggered rise on load,
+ * removed under reduced motion. The still life is an AI-generated mood image and is never presented as a product.
  */
-export function Hero({
-  eyebrow,
-  title,
-  subtitle,
-  productCount,
-  divisionCount,
-  departments,
-}: {
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-  productCount: number;
-  divisionCount: number;
-  departments: HeroDepartment[];
-}) {
-  const facts: [string, string][] = [
-    [String(divisionCount), "specialist companies"],
-    [`${productCount}+`, "products online"],
-    ["1979", "Sialkot surgical heritage"],
-  ];
-  const [first, second] = departments.filter((d) => d.imagePath);
-
+export function Hero({ eyebrow, title, subtitle, departments }: { eyebrow: string; title: string; subtitle: string; departments: HeroDepartment[] }) {
   return (
-    <section className="relative isolate overflow-hidden bg-mist">
-      {/* Soft brand-colour light behind the composition */}
-      <span aria-hidden className="pointer-events-none absolute -left-40 -top-40 -z-10 size-[34rem] rounded-full bg-brand/10 blur-3xl" />
-      <span aria-hidden className="pointer-events-none absolute -bottom-48 right-[-10rem] -z-10 size-[38rem] rounded-full bg-signal/20 blur-3xl" />
-
-      <div className="container-wide grid items-center gap-12 pb-16 pt-10 sm:pt-14 lg:grid-cols-12 lg:gap-10 lg:pb-24 lg:pt-16">
-        <div className="lg:col-span-6 xl:col-span-6">
+    <section className="relative border-b border-line bg-[linear-gradient(180deg,#ffffff_55%,var(--color-brand-soft))]">
+      <div className="container-wide grid gap-10 pb-14 pt-10 sm:pt-14 lg:grid-cols-12 lg:gap-8 lg:pb-20 lg:pt-20">
+        <div className="flex flex-col lg:col-span-7 lg:pr-8">
           {eyebrow && (
-            <p className="rise inline-flex items-center gap-2 rounded-full border border-brand/20 bg-white/70 px-3.5 py-1.5 text-xs font-semibold text-brand-strong shadow-[var(--shadow-xs)] backdrop-blur">
-              <span className="size-1.5 rounded-full bg-signal-strong" aria-hidden />
+            <p className="eyebrow rise text-muted!">
               {eyebrow}
             </p>
           )}
-          <h1 className="text-display rise mt-6 max-w-[16ch]" style={{ "--rise-index": 1 } as React.CSSProperties}>
-            {title}
+          <h1
+            className="rise mt-6 max-w-[18ch] font-display text-[clamp(2.5rem,1.35rem+3.9vw,4.75rem)] font-semibold leading-[1] tracking-[-0.045em] text-ink"
+            style={{ "--rise-index": 1 } as React.CSSProperties}
+          >
+            <AccentedTitle title={title} />
           </h1>
           {subtitle && (
-            <p className="text-lead rise mt-6 max-w-[54ch]" style={{ "--rise-index": 2 } as React.CSSProperties}>
+            <p className="text-lead rise mt-7 max-w-[50ch]" style={{ "--rise-index": 2 } as React.CSSProperties}>
               {subtitle}
             </p>
           )}
@@ -69,64 +56,39 @@ export function Hero({
               <Link href="/contact">Request a quotation</Link>
             </Button>
           </div>
-          <dl className="rise mt-12 grid max-w-xl grid-cols-3 gap-4 border-t border-line-strong/70 pt-6" style={{ "--rise-index": 4 } as React.CSSProperties}>
-            {facts.map(([value, label]) => (
-              <div key={label} className="flex flex-col-reverse">
-                <dt className="mt-1 text-xs leading-snug text-muted sm:text-sm">{label}</dt>
-                <dd className="font-display text-2xl font-semibold tracking-[-0.03em] text-ink sm:text-[2rem]">{value}</dd>
-              </div>
-            ))}
-          </dl>
+
+          {departments.length > 0 && (
+            <nav aria-label="Departments" className="rise mt-auto pt-12" style={{ "--rise-index": 4 } as React.CSSProperties}>
+              <p className="eyebrow text-muted!">Departments</p>
+              <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[0.9375rem]">
+                {departments.map((d) => (
+                  <li key={d.slug}>
+                    <Link href={`/shop/${d.slug}`} className="inline-block py-1.5 font-medium text-ink underline decoration-line-strong decoration-1 underline-offset-[6px] transition-colors hover:text-brand hover:decoration-brand">
+                      {d.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
 
-        <div className="relative lg:col-span-6">
-          <div className="rise relative mx-auto aspect-[4/5] w-full max-w-[34rem] overflow-hidden rounded-[var(--radius-2xl)] bg-cloud shadow-[var(--shadow-pop)]" style={{ "--rise-index": 1 } as React.CSSProperties}>
+        <figure className="rise lg:col-span-5" style={{ "--rise-index": 1 } as React.CSSProperties}>
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-[32rem] overflow-hidden rounded-[var(--radius-xl)] bg-cloud lg:ml-auto lg:mr-0">
             <Image
               src="/images/editorial/hero-still-life.webp"
-              alt="Still life of surgical scissors, a leather loafer, folded denim and a young plant in morning light"
+              alt="Studio still life: a leather loafer, steel scissors, folded denim and a plant cutting"
               fill
               priority
-              fetchPriority="high"
-              sizes="(min-width: 1024px) 34rem, 92vw"
+              sizes="(min-width: 1024px) 34vw, 92vw"
               className="object-cover"
             />
-            <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent" />
           </div>
-
-          {first && (
-            <Link
-              href={`/shop/${first.slug}`}
-              className="float-soft group absolute -left-2 bottom-10 hidden w-56 items-center gap-3 rounded-[var(--radius-lg)] border border-white/70 bg-white/90 p-2.5 pr-4 shadow-[var(--shadow-lift)] backdrop-blur sm:flex lg:-left-8"
-            >
-              <span className="relative size-14 shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-stone">
-                <Image src={first.imagePath!} alt="" fill sizes="56px" className="object-cover" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-brand">Department</span>
-                <span className="block truncate font-display text-sm font-semibold text-ink group-hover:text-brand">{first.name}</span>
-              </span>
-            </Link>
-          )}
-          {second && (
-            <Link
-              href={`/shop/${second.slug}`}
-              className="float-soft group absolute -right-2 top-10 hidden w-52 items-center gap-3 rounded-[var(--radius-lg)] border border-white/70 bg-white/90 p-2.5 pr-4 shadow-[var(--shadow-lift)] backdrop-blur sm:flex lg:-right-4"
-              style={{ animationDelay: "-3.5s" }}
-            >
-              <span className="relative size-14 shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-stone">
-                <Image src={second.imagePath!} alt="" fill sizes="56px" className="object-cover" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-brand">Department</span>
-                <span className="block truncate font-display text-sm font-semibold text-ink group-hover:text-brand">{second.name}</span>
-              </span>
-              <ArrowUpRight className="ml-auto size-4 shrink-0 text-muted group-hover:text-brand" aria-hidden />
-            </Link>
-          )}
-          <div className="absolute bottom-[-1.25rem] right-6 rotate-[-4deg] rounded-full bg-signal px-5 py-3 font-display text-sm font-semibold text-ink shadow-[var(--shadow-lift)] sm:right-10">
-            Wholesale &amp; export welcome
-          </div>
-        </div>
+          <figcaption className="mx-auto mt-3 flex max-w-[32rem] justify-between gap-4 font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-muted lg:ml-auto lg:mr-0">
+            <span>Footwear · Instruments · Denim · Agriculture</span>
+            <span className="hidden sm:inline">Studio</span>
+          </figcaption>
+        </figure>
       </div>
     </section>
   );
