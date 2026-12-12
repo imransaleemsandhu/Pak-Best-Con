@@ -67,6 +67,18 @@ export const changePasswordSchema = z
   })
   .refine((v) => v.password === v.confirmPassword, { path: ["confirmPassword"], message: "Passwords do not match" });
 
+/**
+ * Admin password change: no minimum length or complexity (owner decision 2026-12-11 — the owner wants to choose any
+ * password, e.g. "admin"). Customer passwords keep `passwordSchema`.
+ */
+export const adminChangePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password"),
+    password: z.string().min(1, "Enter a new password").max(128, "Use 128 characters or fewer"),
+    confirmPassword: z.string(),
+  })
+  .refine((v) => v.password === v.confirmPassword, { path: ["confirmPassword"], message: "Passwords do not match" });
+
 export const profileSchema = z.object({
   name: nameSchema,
   phone: optionalPhoneSchema,

@@ -16,7 +16,7 @@ import { Select } from "@/components/ui/select";
 import { toast } from "@/components/ui/toast";
 import { PasswordInput } from "@/features/auth/auth-forms";
 import type { ActionResult } from "@/lib/errors";
-import { changePasswordSchema, profileSchema, type ChangePasswordInput, type ProfileInput } from "@/lib/validation/auth";
+import { adminChangePasswordSchema, changePasswordSchema, profileSchema, type ChangePasswordInput, type ProfileInput } from "@/lib/validation/auth";
 import { addressSchema, PROVINCES, type AddressInput } from "@/lib/validation/common";
 import { changePasswordAction, deleteAddressAction, saveAddressAction, setDefaultAddressAction, updateProfileAction } from "./actions";
 
@@ -219,9 +219,19 @@ export function AddressBook({ addresses }: { addresses: AddressView[] }) {
   );
 }
 
-export function ChangePasswordForm({ action = changePasswordAction }: { action?: (input: unknown) => Promise<ActionResult<null>> }) {
+export function ChangePasswordForm({
+  action = changePasswordAction,
+  admin = false,
+}: {
+  action?: (input: unknown) => Promise<ActionResult<null>>;
+  /** Admin accounts have no password-length rule (the server action enforces the same schema). */
+  admin?: boolean;
+}) {
   const [error, setError] = useState<string | null>(null);
-  const form = useForm<ChangePasswordInput>({ resolver: zodResolver(changePasswordSchema), defaultValues: { currentPassword: "", password: "", confirmPassword: "" } });
+  const form = useForm<ChangePasswordInput>({
+    resolver: zodResolver(admin ? adminChangePasswordSchema : changePasswordSchema),
+    defaultValues: { currentPassword: "", password: "", confirmPassword: "" },
+  });
   const e = form.formState.errors;
   const onSubmit = form.handleSubmit(async () => {
     setError(null);
@@ -240,7 +250,12 @@ export function ChangePasswordForm({ action = changePasswordAction }: { action?:
       <Field label="Current password" required error={e.currentPassword?.message}>
         <PasswordInput autoComplete="current-password" {...form.register("currentPassword")} />
       </Field>
-      <Field label="New password" required error={e.password?.message} hint="At least 10 characters, including a letter and a number.">
+      <Field
+        label="New password"
+        required
+        error={e.password?.message}
+        hint={admin ? undefined : "At least 10 characters, including a letter and a number."}
+      >
         <PasswordInput autoComplete="new-password" {...form.register("password")} />
       </Field>
       <Field label="Confirm new password" required error={e.confirmPassword?.message}>

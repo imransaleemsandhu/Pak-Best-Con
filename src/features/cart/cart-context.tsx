@@ -53,8 +53,8 @@ export function CartProvider({ initialCart, children }: { initialCart: CartView;
       return false;
     }
     startTransition(() => setCart(res.data.cart));
+    // Opening the drawer is the confirmation; a success toast would cover the drawer (full-width on phones).
     if (res.data.adjusted) toast.info("Quantity adjusted to available stock", { description: productName });
-    else toast.success("Added to cart", { description: productName });
     setOpen(true);
     return true;
   }, []);

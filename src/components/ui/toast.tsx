@@ -24,7 +24,7 @@ function push(tone: Tone, title: string, opts: Omit<ToastItem, "id" | "tone" | "
   emit();
 }
 
-/** Imperative toast API: toast.success("Added to cart"). Announced to screen readers via Radix live region. */
+/** Imperative toast API: toast.success("Profile saved."). Announced to screen readers via Radix live region. */
 export const toast = {
   success: (title: string, opts?: Omit<ToastItem, "id" | "tone" | "title">) => push("success", title, opts),
   error: (title: string, opts?: Omit<ToastItem, "id" | "tone" | "title">) => push("error", title, opts),
@@ -49,7 +49,7 @@ export function Toaster() {
     () => items,
   );
   return (
-    <T.Provider swipeDirection="right" duration={4500}>
+    <T.Provider swipeDirection="left" duration={4500}>
       {list.map((t) => {
         const Icon = icons[t.tone];
         return (
@@ -83,7 +83,9 @@ export function Toaster() {
           </T.Root>
         );
       })}
-      <T.Viewport className="pointer-events-none fixed bottom-0 right-0 z-[var(--z-toast)] flex w-full max-w-sm flex-col gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] outline-none" />
+      {/* Left side: the cart drawer (and its checkout button) and the WhatsApp button live on the right.
+          Phones: top of the screen, clear of the bottom action bars and the on-screen keyboard. */}
+      <T.Viewport className="pointer-events-none fixed left-0 top-0 z-[var(--z-toast)] flex w-full max-w-sm flex-col gap-2 p-4 pt-[max(1rem,env(safe-area-inset-top))] outline-none sm:bottom-0 sm:top-auto sm:flex-col-reverse sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:pt-4" />
     </T.Provider>
   );
 }

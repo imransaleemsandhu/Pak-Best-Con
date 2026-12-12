@@ -16,7 +16,7 @@ export default async function AdminProfilePage() {
       <AdminPageHeader title="Your profile" description={`${user.name} · ${user.email} · ${user.role.toLowerCase()}`} />
       <Panel title="Change password">
         <div className="max-w-md">
-          <ChangePasswordForm action={changeAdminPasswordAction} />
+          <ChangePasswordForm action={changeAdminPasswordAction} admin />
         </div>
       </Panel>
       <Panel title="Roles & permissions">

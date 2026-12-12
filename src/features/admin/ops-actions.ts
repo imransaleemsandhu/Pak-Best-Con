@@ -10,7 +10,7 @@ import { audit } from "@/services/audit";
 import { recordPayment, setQuotedTotal, updateOrderMeta, updateOrderStatus } from "@/services/orders/orders";
 import { ENQUIRY_STATUSES, updateEnquiry } from "@/services/enquiries";
 import { changePassword } from "@/services/auth";
-import { changePasswordSchema } from "@/lib/validation/auth";
+import { adminChangePasswordSchema } from "@/lib/validation/auth";
 import { normaliseWhatsAppNumber } from "@/lib/whatsapp";
 import { saveSetting, settingsSchemas, type SettingsKey } from "@/services/settings";
 
@@ -96,7 +96,7 @@ export async function saveSettingAction(key: SettingsKey, value: unknown): Promi
 export async function changeAdminPasswordAction(input: unknown): Promise<ActionResult<null>> {
   return runAction(async () => {
     const user = await requireStaff("dashboard:read");
-    const data = parseOrThrow(changePasswordSchema, input);
+    const data = parseOrThrow(adminChangePasswordSchema, input);
     await changePassword(user.id, data.currentPassword, data.password, user.sessionId);
     await audit(user.id, "admin.password.change", "User", user.id);
     return null;
