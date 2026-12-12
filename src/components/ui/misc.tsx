@@ -89,7 +89,7 @@ export function Pagination({ page, pageCount, hrefFor, className }: { page: numb
             key={p}
             href={hrefFor(p)}
             aria-current={p === page ? "page" : undefined}
-            className={cn(base, p === page ? "bg-ink text-white" : "text-ink hover:bg-cloud")}
+            className={cn(base, p === page ? "bg-brand text-white" : "text-ink hover:bg-cloud")}
             scroll={false}
           >
             {p}

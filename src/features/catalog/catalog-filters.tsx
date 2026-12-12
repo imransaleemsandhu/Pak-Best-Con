@@ -102,7 +102,7 @@ function FilterPanel({ params, categories, activeCategory, divisions, onApply }:
     const hi = max ? Number.parseInt(max, 10) : undefined;
     onApply({ min: lo, max: hi !== undefined && lo !== undefined && hi < lo ? lo : hi });
   };
-  const heading = "mb-3 font-mono text-[0.8125rem] text-muted";
+  const heading = "mb-3 font-display text-xs font-semibold uppercase tracking-[0.1em] text-ink";
   const hasFilters = params.q || params.min !== undefined || params.max !== undefined || params.inStock || params.division;
 
   return (

@@ -2,11 +2,7 @@ import "server-only";
 import { LOGO, SITE } from "@/config/site";
 import { absoluteUrl } from "@/lib/utils";
 
-const COLORS = { ink: "#0F1F17", inkSoft: "#34443B", muted: "#66746B", line: "#E7E2D6", mist: "#FAF8F2", brand: "#0A7A43", brandSoft: "#E5F4EA" };
-
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-}
+import { EMAIL_COLORS as COLORS, escapeHtml } from "./layout";
 
 export type OtpEmailKind = "verify" | "reset";
 

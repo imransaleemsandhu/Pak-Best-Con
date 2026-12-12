@@ -1,43 +1,42 @@
 import "server-only";
 import { emailProvider } from "@/lib/email";
+import { welcomeEmail } from "@/lib/email-templates/account";
+import { orderConfirmationEmail, orderStatusEmail } from "@/lib/email-templates/orders";
 import { formatPrice } from "@/lib/money";
+import { describeVariantLabel } from "@/lib/sizing";
 import { absoluteUrl } from "@/lib/utils";
 import { db } from "@/lib/db";
 import { DELIVERY_METHOD_LABEL, ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL } from "@/services/orders/status";
 import type { OrderStatus } from "@/generated/prisma/enums";
-import { describeVariantLabel } from "@/lib/sizing";
 
 /** Best-effort order confirmation e-mail. Failure never affects the order itself. */
 export async function sendOrderConfirmation(orderId: string, accessToken: string): Promise<void> {
   try {
     const o = await db.order.findUnique({ where: { id: orderId }, include: { items: true } });
     if (!o) return;
-    const link = absoluteUrl(`/order/${o.orderNumber}?t=${encodeURIComponent(accessToken)}`);
-    const lines = o.items.map((i) => `- ${i.productName}${i.variantLabel !== "Standard" ? ` (${describeVariantLabel(i.variantLabel)})` : ""} × ${i.quantity}: ${i.unitPriceMinor === null ? "price on request" : formatPrice(i.lineTotalMinor)}`);
-    await emailProvider().send({
-      to: o.email,
-      idempotencyKey: `order-confirmation/${o.id}`,
-      subject: `PakBestCon order ${o.orderNumber} received`,
-      text: [
-        `Dear ${o.customerName},`,
-        "",
-        `Thank you — we have received your order ${o.orderNumber}. Our team will contact you to confirm it before dispatch.`,
-        "",
-        ...lines,
-        "",
-        `Subtotal: ${formatPrice(o.subtotalMinor)}`,
-        `Delivery: ${o.deliveryMethod === "FREIGHT_QUOTE" ? "to be quoted" : formatPrice(o.deliveryFeeMinor)}`,
-        `Total: ${formatPrice(o.totalMinor)}${o.hasUnpricedItems ? " (final amount confirmed by quotation)" : ""}`,
-        `Payment: ${PAYMENT_METHOD_LABEL[o.paymentMethod]}`,
-        `Delivery method: ${DELIVERY_METHOD_LABEL[o.deliveryMethod]}`,
-        "",
-        `View your order: ${link}`,
-        "",
-        "PakBestCon",
-      ].join("\n"),
+    const message = orderConfirmationEmail({
+      customerName: o.customerName,
+      orderNumber: o.orderNumber,
+      lines: o.items.map((i) => ({
+        name: i.productName,
+        detail: i.variantLabel !== "Standard" ? describeVariantLabel(i.variantLabel) : undefined,
+        quantity: i.quantity,
+        amount: i.unitPriceMinor === null ? "Price on request" : formatPrice(i.lineTotalMinor),
+      })),
+      totals: [
+        { label: "Subtotal", value: formatPrice(o.subtotalMinor) },
+        { label: "Delivery", value: o.deliveryMethod === "FREIGHT_QUOTE" ? "To be quoted" : formatPrice(o.deliveryFeeMinor) },
+        { label: o.hasUnpricedItems ? "Total (confirmed by quotation)" : "Total", value: formatPrice(o.totalMinor), strong: true },
+      ],
+      meta: [
+        { label: "Payment", value: PAYMENT_METHOD_LABEL[o.paymentMethod] },
+        { label: "Delivery method", value: DELIVERY_METHOD_LABEL[o.deliveryMethod] },
+      ],
+      link: absoluteUrl(`/order/${o.orderNumber}?t=${encodeURIComponent(accessToken)}`),
     });
+    await emailProvider().send({ to: o.email, idempotencyKey: `order-confirmation/${o.id}`, ...message });
   } catch (e) {
-    console.error("[notifications] order confirmation failed", e);
+    console.error("[notifications] order confirmation failed", (e as Error).name);
   }
 }
 
@@ -58,23 +57,36 @@ export async function sendOrderStatusUpdate(orderId: string, historyId: string):
   try {
     const o = await db.order.findUnique({
       where: { id: orderId },
-      select: { email: true, customerName: true, orderNumber: true, status: true, userId: true, trackingCarrier: true, trackingNumber: true, statusHistory: { where: { id: historyId }, select: { toStatus: true, note: true } } },
+      select: { email: true, customerName: true, orderNumber: true, userId: true, trackingCarrier: true, trackingNumber: true, statusHistory: { where: { id: historyId }, select: { toStatus: true, note: true } } },
     });
     const change = o?.statusHistory[0];
     if (!o || !change) return;
-    const message = STATUS_MESSAGE[change.toStatus];
-    if (!message) return;
-    const where = o.userId
-      ? `Follow your order: ${absoluteUrl(`/account/orders/${o.orderNumber}`)}`
-      : "Follow your order with the link in your order confirmation e-mail.";
-    const tracking = change.toStatus === "SHIPPED" && o.trackingNumber ? [`Tracking: ${[o.trackingCarrier, o.trackingNumber].filter(Boolean).join(" ")}`, ""] : [];
-    await emailProvider().send({
-      to: o.email,
-      idempotencyKey: `order-status/${historyId}`,
-      subject: `PakBestCon order ${o.orderNumber}: ${ORDER_STATUS_LABEL[change.toStatus]}`,
-      text: [`Dear ${o.customerName},`, "", message, "", ...(change.note ? [`Note from our team: ${change.note}`, ""] : []), ...tracking, where, "", "PakBestCon"].join("\n"),
+    const text = STATUS_MESSAGE[change.toStatus];
+    if (!text) return;
+    const message = orderStatusEmail({
+      customerName: o.customerName,
+      orderNumber: o.orderNumber,
+      statusLabel: ORDER_STATUS_LABEL[change.toStatus],
+      message: text,
+      note: change.note,
+      tracking: change.toStatus === "SHIPPED" && o.trackingNumber ? [o.trackingCarrier, o.trackingNumber].filter(Boolean).join(" ") : null,
+      // Guests have no account page; their private link (token) is only in the confirmation e-mail.
+      link: o.userId ? absoluteUrl(`/account/orders/${o.orderNumber}`) : null,
     });
+    await emailProvider().send({ to: o.email, idempotencyKey: `order-status/${historyId}`, ...message });
   } catch (e) {
     console.error("[notifications] status update e-mail failed", (e as Error).name);
+  }
+}
+
+/** Best-effort welcome e-mail after a customer's first e-mail verification (at most once per account). */
+export async function sendWelcomeEmail(userId: string): Promise<void> {
+  try {
+    const u = await db.user.findUnique({ where: { id: userId }, select: { email: true, name: true } });
+    if (!u) return;
+    const message = welcomeEmail({ name: u.name, shopUrl: absoluteUrl("/shop"), accountUrl: absoluteUrl("/account") });
+    await emailProvider().send({ to: u.email, idempotencyKey: `welcome/${userId}`, ...message });
+  } catch (e) {
+    console.error("[notifications] welcome e-mail failed", (e as Error).name);
   }
 }

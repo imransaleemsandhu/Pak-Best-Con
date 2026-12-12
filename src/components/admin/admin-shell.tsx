@@ -36,7 +36,7 @@ function NavList({ permissions, onNavigate }: { permissions: Permission[]; onNav
     <nav aria-label="Admin" className="space-y-6">
       {groups.map((g) => (
         <div key={g}>
-          <p className="mb-1.5 px-3 font-mono text-xs text-white/45">{g}</p>
+          <p className="mb-1.5 px-3 font-display text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-white/45">{g}</p>
           <ul className="space-y-0.5">
             {items
               .filter((i) => i.group === g)
@@ -100,7 +100,7 @@ export function AdminShell({ user, permissions, children }: { user: { name: stri
   );
   return (
     <div className="min-h-dvh bg-mist lg:grid lg:grid-cols-[15.5rem_1fr]">
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto bg-ink p-4 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto bg-brand-deep p-4 lg:flex">
         <Brand />
         <div className="flex-1">
           <NavList permissions={permissions} />
@@ -115,7 +115,7 @@ export function AdminShell({ user, permissions, children }: { user: { name: stri
                 <Menu />
               </Button>
             </D.Trigger>
-            <SheetContent side="left" title="Admin menu" className="bg-ink text-white [&_h2]:text-white">
+            <SheetContent side="left" title="Admin menu" className="bg-brand-deep text-white [&_h2]:text-white">
               <div className="flex min-h-full flex-col gap-6 p-4">
                 <Brand />
                 <NavList permissions={permissions} onNavigate={() => setOpen(false)} />

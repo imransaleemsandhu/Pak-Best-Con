@@ -11,7 +11,7 @@ export function AuthShell({ title, description, children, footer }: { title: str
         <div className="mt-8 rounded-[var(--radius-lg)] border border-line bg-white p-6 shadow-card sm:p-8">{children}</div>
         {footer && <div className="mt-6 text-center text-sm text-ink-soft">{footer}</div>}
       </div>
-      <div className="relative hidden h-full min-h-[32rem] overflow-hidden rounded-[var(--radius-xl)] bg-ink lg:block">
+      <div className="relative hidden h-full min-h-[32rem] overflow-hidden rounded-[var(--radius-xl)] bg-brand-deep lg:block">
         <div className="absolute inset-x-10 bottom-10 text-white">
           <Logo variant="dark" className="h-16" />
           <p className="mt-6 font-display text-3xl font-semibold leading-tight">One account for every PakBestCon company.</p>

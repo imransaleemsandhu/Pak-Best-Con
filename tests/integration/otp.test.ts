@@ -283,6 +283,16 @@ describe.skipIf(!hasDb)("e-mail one-time codes", async () => {
       expect(await ev.confirmEmailVerification(otpId, "CUSTOMER", mail.code, ip())).toEqual({ userId: u.id, redirectTo: "/account" });
       expect((await db.user.findUniqueOrThrow({ where: { id: u.id } })).emailVerifiedAt).toBeInstanceOf(Date);
       await expect(ev.confirmEmailVerification(otpId, "CUSTOMER", mail.code, ip())).rejects.toThrow(/already been used/);
+      // Exactly one welcome e-mail, sent after the code e-mail, with the idempotency key of this account.
+      const files = mails(u.email);
+      const welcome = files.map((f) => JSON.parse(readFileSync(path.join(OUTBOX, f), "utf8")) as { subject: string; idempotencyKey?: string }).filter((m) => m.subject === "Welcome to PakBestCon");
+      expect(welcome).toHaveLength(1);
+      expect(welcome[0]!.idempotencyKey).toBe(`welcome/${u.id}`);
+      // Verifying again later (e.g. a new sign-in code) never sends a second welcome.
+      await skipCooldown(u.email);
+      const again = await ev.startEmailVerification({ userId: u.id, area: "CUSTOMER", redirectTo: "/account", ip: ip() });
+      await ev.confirmEmailVerification(again, "CUSTOMER", lastMail(u.email).code, ip());
+      expect(mails(u.email).map((f) => JSON.parse(readFileSync(path.join(OUTBOX, f), "utf8")) as { subject: string }).filter((m) => m.subject === "Welcome to PakBestCon")).toHaveLength(1);
     });
 
     it("binds a code to its area; admin verification needs a staff account", async () => {

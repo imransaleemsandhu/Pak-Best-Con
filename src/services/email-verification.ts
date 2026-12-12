@@ -6,6 +6,7 @@ import type { SessionKind } from "@/generated/prisma/enums";
 import { audit } from "@/services/audit";
 import { createOtp, getOtpChallenge, invalidateOtp, requireOpenOtp, verifyOtpCode } from "@/services/otp";
 import { assertOtpDeliveryAvailable, EMAIL_SEND_FAILED, sendOtpEmail } from "@/services/otp-mail";
+import { sendWelcomeEmail } from "@/services/notifications";
 
 /**
  * E-mail verification with a one-time code. Mandatory: an account gets its first session only after it has proved
@@ -48,7 +49,9 @@ export async function confirmEmailVerification(otpId: string | undefined, area: 
   const user = await db.user.findUniqueOrThrow({ where: { id: otp.userId }, select: { status: true, role: true, emailVerifiedAt: true } });
   if (user.status !== "ACTIVE") throw new AppError("FORBIDDEN", "This account has been disabled. Please contact us.");
   if (area === "ADMIN" && !isStaffRole(user.role)) throw new AppError("FORBIDDEN", "You do not have access to the admin area.");
-  if (!user.emailVerifiedAt) await db.user.update({ where: { id: otp.userId }, data: { emailVerifiedAt: new Date() } });
+  // Conditional update: exactly one confirmation marks the address verified (and triggers the welcome e-mail).
+  const firstVerification = !user.emailVerifiedAt && (await db.user.updateMany({ where: { id: otp.userId, emailVerifiedAt: null }, data: { emailVerifiedAt: new Date() } })).count === 1;
   await audit(otp.userId, "auth.email.verified", "User", otp.userId, { area });
+  if (firstVerification && user.role === "CUSTOMER") await sendWelcomeEmail(otp.userId);
   return { userId: otp.userId, redirectTo: otp.redirectTo ?? (area === "ADMIN" ? "/admin" : "/account") };
 }

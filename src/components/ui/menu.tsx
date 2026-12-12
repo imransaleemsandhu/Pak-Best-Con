@@ -30,7 +30,7 @@ export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof 
 }
 
 export function DropdownMenuLabel({ className, ...props }: ComponentProps<typeof DM.Label>) {
-  return <DM.Label className={cn("px-3 py-2 font-mono text-xs text-muted", className)} {...props} />;
+  return <DM.Label className={cn("px-3 py-2 font-display text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-muted", className)} {...props} />;
 }
 
 export function DropdownMenuSeparator() {

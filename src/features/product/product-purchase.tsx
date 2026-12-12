@@ -170,7 +170,7 @@ export function ProductPurchase({ product }: { product: ProductDetailView }) {
                     aria-pressed={v.id === variant.id}
                     className={cn(
                       "min-h-11 rounded-[var(--radius-sm)] border px-3.5 text-sm font-medium transition-colors",
-                      v.id === variant.id ? "border-ink bg-ink text-white" : "border-line-strong bg-white text-ink hover:border-ink",
+                      v.id === variant.id ? "border-brand bg-brand text-white" : "border-line-strong bg-white text-ink hover:border-brand",
                       !v.available && v.id !== variant.id && "text-muted",
                     )}
                   >

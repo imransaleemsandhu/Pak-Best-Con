@@ -17,7 +17,7 @@ export default async function AdminVerifyPage() {
   const challenge = await getEmailVerificationChallenge(await readOtpCookie("ADMIN"), "ADMIN");
   if (!challenge) redirect("/admin/login");
   return (
-    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-ink p-4">
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-brand-deep p-4">
       <div className="relative w-full max-w-sm">
         <div className="mb-6 flex justify-center">
           <Logo variant="dark" priority className="h-20" />

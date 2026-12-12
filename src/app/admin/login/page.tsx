@@ -11,7 +11,7 @@ export default async function AdminLoginPage() {
   const user = await getAdminSession();
   if (user && isStaffRole(user.role)) redirect("/admin");
   return (
-    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-ink p-4">
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-brand-deep p-4">
       <div className="relative w-full max-w-sm">
         <div className="mb-6 flex justify-center">
           <Logo variant="dark" priority className="h-20" />
