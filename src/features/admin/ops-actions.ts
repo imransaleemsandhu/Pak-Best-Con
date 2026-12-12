@@ -7,6 +7,7 @@ import { AppError, parseOrThrow, runAction, type ActionResult } from "@/lib/erro
 import { rupeesSchema, orderMetaSchema, orderStatusSchema } from "@/lib/validation/admin";
 import { setCustomerStatus } from "@/services/admin/customers";
 import { audit } from "@/services/audit";
+import { sendOrderStatusUpdate } from "@/services/notifications";
 import { recordPayment, setQuotedTotal, updateOrderMeta, updateOrderStatus } from "@/services/orders/orders";
 import { ENQUIRY_STATUSES, updateEnquiry } from "@/services/enquiries";
 import { changePassword } from "@/services/auth";
@@ -20,7 +21,9 @@ export async function updateOrderStatusAction(input: unknown): Promise<ActionRes
   return runAction(async () => {
     const user = await requireStaff("orders:write");
     const d = parseOrThrow(orderStatusSchema, input);
-    await updateOrderStatus(d.orderId, d.status, user.id, d.note ?? undefined);
+    const { historyId } = await updateOrderStatus(d.orderId, d.status, user.id, d.note ?? undefined);
+    // After the commit: a failed e-mail never undoes a status change.
+    await sendOrderStatusUpdate(d.orderId, historyId);
     revalidatePath("/admin/orders");
     return null;
   }, "Order status updated.");

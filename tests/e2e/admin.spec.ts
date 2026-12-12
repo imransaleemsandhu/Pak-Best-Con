@@ -29,6 +29,31 @@ async function pickSelect(page: Page, label: string | RegExp, option: string | R
   await expect(page.getByRole("listbox")).toBeHidden();
 }
 
+/** Guest checkout (cash on delivery) of the E2E test product in a separate browser context. */
+async function placeGuestOrder(page: Page): Promise<{ orderNumber: string; orderUrl: string }> {
+  const shop = await (await page.context().browser()!.newContext()).newPage();
+  await shop.goto(`/product/e2e-test-product-${RUN.toLowerCase()}`);
+  await shop.waitForLoadState("networkidle");
+  await shop.getByRole("button", { name: /add to cart/i }).click();
+  await shop.getByRole("dialog").getByRole("link", { name: "Checkout" }).click();
+  await expect(shop).toHaveURL(/\/checkout/);
+  await shop.waitForLoadState("networkidle");
+  await shop.getByLabel(/^Full name/).fill("E2E Order Customer");
+  await shop.getByLabel(/^E-mail/).fill("e2e-order@example.com");
+  await shop.getByLabel(/^Mobile number/).fill("03001234567");
+  await shop.getByLabel(/^Street address/).fill("1 Test Street");
+  await shop.getByLabel(/^City/).fill("Lahore");
+  await shop.getByRole("combobox", { name: /Province/ }).click();
+  await shop.getByRole("option", { name: "Punjab" }).click();
+  await shop.getByRole("radio", { name: /Cash on delivery/ }).check();
+  await shop.getByRole("button", { name: /place order/i }).click();
+  await expect(shop).toHaveURL(/\/order\/PBC-/);
+  const orderUrl = new URL(shop.url()).pathname + new URL(shop.url()).search;
+  const orderNumber = (shop.url().match(/PBC-[A-Z0-9-]+/) ?? [""])[0];
+  await shop.context().close();
+  return { orderNumber, orderUrl };
+}
+
 test.describe("admin authorisation", () => {
   test("development username 'admin' signs in as the authorised administrator", async ({ page }) => {
     await page.goto("/admin/login");
@@ -247,25 +272,7 @@ test.describe.serial("admin management journeys", () => {
 
   test("orders: list, filter, open, update status with audit trail", async () => {
     // Place a guest order for the test product so this test is self-contained.
-    const shop = await (await page.context().browser()!.newContext()).newPage();
-    await shop.goto(`/product/e2e-test-product-${RUN.toLowerCase()}`);
-    await shop.waitForLoadState("networkidle");
-    await shop.getByRole("button", { name: /add to cart/i }).click();
-    await shop.getByRole("dialog").getByRole("link", { name: "Checkout" }).click();
-    await expect(shop).toHaveURL(/\/checkout/);
-    await shop.waitForLoadState("networkidle");
-    await shop.getByLabel(/^Full name/).fill("E2E Order Customer");
-    await shop.getByLabel(/^E-mail/).fill("e2e-order@example.com");
-    await shop.getByLabel(/^Mobile number/).fill("03001234567");
-    await shop.getByLabel(/^Street address/).fill("1 Test Street");
-    await shop.getByLabel(/^City/).fill("Lahore");
-    await shop.getByRole("combobox", { name: /Province/ }).click();
-    await shop.getByRole("option", { name: "Punjab" }).click();
-    await shop.getByRole("radio", { name: /Cash on delivery/ }).check();
-    await shop.getByRole("button", { name: /place order/i }).click();
-    await expect(shop).toHaveURL(/\/order\/PBC-/);
-    const orderNumber = (shop.url().match(/PBC-[A-Z0-9-]+/) ?? [""])[0];
-    await shop.context().close();
+    const { orderNumber } = await placeGuestOrder(page);
 
     await page.goto(`/admin/orders?q=${orderNumber}`);
 
@@ -286,6 +293,27 @@ test.describe.serial("admin management journeys", () => {
     const csv = await page.request.get(`/api/admin/orders/export?q=${orderNumber}`);
     expect(csv.status()).toBe(200);
     expect(await csv.text()).toContain(orderNumber);
+  });
+
+  test("orders: consecutive status changes with the default next status persist and reach the customer", async () => {
+    // Regression: the panel kept the previous target after a change, so every second update was rejected.
+    const { orderNumber, orderUrl } = await placeGuestOrder(page);
+    await page.goto(`/admin/orders?q=${orderNumber}`);
+    await page.getByRole("link", { name: orderNumber }).first().click();
+    await expect(page.getByRole("heading", { name: `Order ${orderNumber}` })).toBeVisible();
+    for (const next of ["Confirmed", "Processing", "Shipped", "Delivered"]) {
+      await expect(page.getByLabel("Move to")).toHaveText(next);
+      await page.getByRole("button", { name: "Update status" }).click();
+      await expect(page.getByText("Order status updated.").first()).toBeVisible();
+      await expect(page.getByText(/An order cannot move/)).toHaveCount(0);
+    }
+    // Persisted: survives a full reload, and the customer's order page shows it.
+    await page.reload();
+    await expect(page.getByLabel("Move to")).toHaveText("Refunded");
+    const customer = await (await page.context().browser()!.newContext()).newPage();
+    await customer.goto(orderUrl);
+    await expect(customer.getByText("Delivered").first()).toBeVisible();
+    await customer.context().close();
   });
 
   test("customers and enquiries are viewable", async () => {

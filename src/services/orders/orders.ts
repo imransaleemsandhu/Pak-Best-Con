@@ -88,9 +88,13 @@ export function getAdminOrder(id: string): Promise<OrderDetail | null> {
   return db.order.findUnique({ where: { id }, include: detailInclude });
 }
 
-export async function updateOrderStatus(orderId: string, to: OrderStatus, actorId: string, note?: string): Promise<void> {
+/** Restocking runs one query per item; on a remote database (Neon) that can exceed Prisma's 5 s default. */
+const TX_LONG = { maxWait: 10_000, timeout: 20_000 };
+
+/** Returns the id of the new status-history row (used as the idempotency key of the customer notification). */
+export async function updateOrderStatus(orderId: string, to: OrderStatus, actorId: string, note?: string): Promise<{ historyId: string }> {
   const touched = new Set<string>();
-  await db.$transaction(async (tx) => {
+  return db.$transaction(async (tx) => {
     const order = await tx.order.findUnique({ where: { id: orderId }, include: { items: true, payments: true } });
     if (!order) throw new AppError("NOT_FOUND", "Order not found.");
     if (!canTransition(order.status, to)) {
@@ -125,10 +129,11 @@ export async function updateOrderStatus(orderId: string, to: OrderStatus, actorI
       // Cash on delivery is collected on delivery.
       await tx.payment.updateMany({ where: { orderId, status: "PENDING", method: "COD" }, data: { status: "PAID", paidAt: new Date() } });
     }
-    await tx.orderStatusHistory.create({ data: { orderId, fromStatus: order.status, toStatus: to, note: note || null, actorId } });
+    const history = await tx.orderStatusHistory.create({ data: { orderId, fromStatus: order.status, toStatus: to, note: note || null, actorId } });
     for (const p of touched) await refreshProductAggregates(p, tx);
     await audit(actorId, "order.status", "Order", orderId, { from: order.status, to, note: note ?? null }, tx);
-  });
+    return { historyId: history.id };
+  }, TX_LONG);
 }
 
 export async function recordPayment(orderId: string, actorId: string, reference?: string): Promise<void> {

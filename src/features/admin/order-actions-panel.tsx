@@ -34,7 +34,9 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 export function OrderActionsPanel(p: Props) {
   const { run, pending } = useAdminAction();
   const next = ORDER_TRANSITIONS[p.status];
-  const [to, setTo] = useState<OrderStatus | "">(next[0] ?? "");
+  const [selected, setTo] = useState<OrderStatus | "">(next[0] ?? "");
+  // Only ever submit a status that is valid from the current one (defence in depth alongside the remount key).
+  const to: OrderStatus | "" = selected && next.includes(selected) ? selected : (next[0] ?? "");
   const [note, setNote] = useState("");
   const [reference, setReference] = useState("");
   const [quote, setQuote] = useState("");

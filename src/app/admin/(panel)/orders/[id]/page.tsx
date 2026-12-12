@@ -69,6 +69,8 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
         </div>
         <div className="xl:sticky xl:top-6 xl:self-start">
           <OrderActionsPanel
+            // Remount on every status change so the form never keeps a target that belonged to the previous status.
+            key={order.status}
             orderId={order.id}
             status={order.status}
             canWrite={can(user.role, "orders:write")}
