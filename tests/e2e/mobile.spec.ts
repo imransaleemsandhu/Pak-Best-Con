@@ -17,8 +17,9 @@ test.describe("mobile", () => {
     await page.getByRole("button", { name: "Open menu" }).tap();
     const drawer = page.getByRole("dialog");
     await expect(drawer).toBeVisible();
-    await drawer.getByRole("button", { name: "Padel Rackets" }).tap();
-    await drawer.getByRole("link", { name: "All Padel Rackets" }).tap();
+    // Padel Rackets is a sub-category of Sports Equipment.
+    await drawer.getByRole("button", { name: "Sports Equipment" }).tap();
+    await drawer.getByRole("link", { name: "Padel Rackets" }).tap();
     await expect(page).toHaveURL(/\/shop\/padel/);
     await expect(page.getByRole("dialog")).toHaveCount(0);
   });
