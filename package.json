@@ -2,7 +2,7 @@
   "name": "pakbestcon",
   "version": "1.0.0",
   "private": true,
-  "description": "PakBestCon.com — corporate multi-division e-commerce platform",
+  "description": "PakBestCon.com \u2014 corporate multi-division e-commerce platform",
   "engines": {
     "node": ">=22"
   },
@@ -72,5 +72,13 @@
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@vercel/cli-config": {
+      "zod": "$zod"
+    },
+    "@prisma/config": {
+      "effect": "^3.22.6"
+    }
   }
 }

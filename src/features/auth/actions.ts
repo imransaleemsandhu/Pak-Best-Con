@@ -19,12 +19,10 @@ import { authenticate, completeVerifiedSignIn, discardUnverifiedRegistration, re
 import { audit } from "@/services/audit";
 import { CART_COOKIE, mergeGuestCart } from "@/services/cart";
 import { confirmEmailVerification, resendEmailVerification, startEmailVerification } from "@/services/email-verification";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 
 /** Only allow same-site relative redirects (prevents open-redirect abuse of ?next=). */
-function safeNext(next: string | undefined, fallback: string): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
-  return next;
-}
+const safeNext = safeRedirectPath;
 
 const VERIFY_PAGE = { CUSTOMER: "/verify-email", ADMIN: "/admin/verify" } as const;
 

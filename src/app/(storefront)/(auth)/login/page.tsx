@@ -6,13 +6,14 @@ import { FormMessage } from "@/components/ui/field";
 import { LoginForm } from "@/features/auth/auth-forms";
 import { getCustomerSession } from "@/lib/auth/session";
 import { firstParam } from "@/lib/utils";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const next = firstParam(sp.next);
-  if (await getCustomerSession()) redirect(next && /^\/(?![/\\])/.test(next) ? next : "/account");
+  if (await getCustomerSession()) redirect(safeRedirectPath(next, "/account"));
   return (
     <AuthShell
       title="Sign in"
