@@ -3,7 +3,7 @@ import { randomBytes, randomInt } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
-import { LIMITS, rateLimit } from "@/lib/rate-limit";
+import { LIMITS, rateLimitShared } from "@/lib/rate-limit";
 import type { OtpPurpose, SessionKind } from "@/generated/prisma/enums";
 
 /**
@@ -55,8 +55,8 @@ export interface VerifiedOtp {
   redirectTo: string | null;
 }
 
-export function limitOrThrow(key: string, policy: { limit: number; windowMs: number }) {
-  const r = rateLimit(key, policy.limit, policy.windowMs);
+export async function limitOrThrow(key: string, policy: { limit: number; windowMs: number }) {
+  const r = await rateLimitShared(key, policy.limit, policy.windowMs);
   if (!r.allowed) throw new AppError("RATE_LIMITED", `Too many attempts. Please try again in ${Math.ceil(r.retryAfterSeconds / 60)} minute(s).`);
 }
 
@@ -87,7 +87,7 @@ export async function purgeStaleOtps(now = new Date()): Promise<number> {
  * random secret, so no code can match; it obeys exactly the same limits.
  */
 export async function createOtp(input: OtpTarget & { email: string; userId: string | null; redirectTo?: string; ip: string }) {
-  limitOrThrow(`otp:send:ip:${input.ip}`, LIMITS.otpSend);
+  await limitOrThrow(`otp:send:ip:${input.ip}`, LIMITS.otpSend);
   await purgeStaleOtps();
   const now = Date.now();
   const recent = await db.otp.findMany({
@@ -157,7 +157,7 @@ export async function requireOpenOtp(otpId: string | undefined, target: OtpTarge
 
 /** Check a code for one purpose. On success the record is marked verified (single use). */
 export async function verifyOtpCode(otpId: string | undefined, target: OtpTarget, code: string, ip: string): Promise<VerifiedOtp> {
-  limitOrThrow(`otp:verify:ip:${ip}`, LIMITS.otpVerify);
+  await limitOrThrow(`otp:verify:ip:${ip}`, LIMITS.otpVerify);
   const used = `This code has already been used. ${START_OVER[target.purpose]}`;
   const row = otpId ? await db.otp.findUnique({ where: { id: otpId } }) : null;
   if (!row || row.purpose !== target.purpose || row.area !== target.area) {

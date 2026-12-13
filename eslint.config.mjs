@@ -7,6 +7,8 @@ const config = [
   {
     ignores: [
       ".next/**",
+      // Extra build dirs from NEXT_DIST_DIR (parallel E2E / build servers).
+      ".next-*/**",
       "node_modules/**",
       "src/generated/**",
       "public/**",

@@ -5,7 +5,7 @@ import { AppError } from "@/lib/errors";
 import { dummyVerify, hashPassword, verifyPassword } from "@/lib/auth/password";
 import { createSession } from "@/lib/auth/session";
 import { isStaffRole } from "@/lib/permissions";
-import { LIMITS, rateLimit } from "@/lib/rate-limit";
+import { LIMITS, rateLimitShared } from "@/lib/rate-limit";
 import type { registerSchema } from "@/lib/validation/auth";
 import { audit } from "@/services/audit";
 import { needsEmailVerification } from "@/services/email-verification";
@@ -15,8 +15,8 @@ const MAX_FAILURES = 8;
 const LOCK_MINUTES = 15;
 const GENERIC_LOGIN_ERROR = "Incorrect e-mail or password.";
 
-function limitOrThrow(key: string, policy: { limit: number; windowMs: number }) {
-  const r = rateLimit(key, policy.limit, policy.windowMs);
+async function limitOrThrow(key: string, policy: { limit: number; windowMs: number }) {
+  const r = await rateLimitShared(key, policy.limit, policy.windowMs);
   if (!r.allowed) throw new AppError("RATE_LIMITED", `Too many attempts. Please try again in ${Math.ceil(r.retryAfterSeconds / 60)} minute(s).`);
 }
 
@@ -27,8 +27,8 @@ function limitOrThrow(key: string, policy: { limit: number; windowMs: number }) 
  * the caller starts an e-mail OTP and the session is created by `completeVerifiedSignIn`.
  */
 export async function authenticate(email: string, password: string, area: "CUSTOMER" | "ADMIN", ip: string) {
-  limitOrThrow(`login:ip:${ip}`, LIMITS.login);
-  limitOrThrow(`login:email:${email}`, LIMITS.login);
+  await limitOrThrow(`login:ip:${ip}`, LIMITS.login);
+  await limitOrThrow(`login:email:${email}`, LIMITS.login);
 
   const user = await db.user.findUnique({ where: { email } });
   if (!user) {
@@ -79,7 +79,7 @@ export async function completeVerifiedSignIn(userId: string, area: "CUSTOMER" | 
  * verification and the session follows a correct code (services/email-verification.ts).
  */
 export async function registerCustomer(input: z.output<typeof registerSchema>, ip: string): Promise<{ id: string }> {
-  limitOrThrow(`register:ip:${ip}`, LIMITS.register);
+  await limitOrThrow(`register:ip:${ip}`, LIMITS.register);
   assertOtpDeliveryAvailable();
   const exists = await db.user.findUnique({ where: { email: input.email }, select: { id: true, emailVerifiedAt: true } });
   if (exists && !exists.emailVerifiedAt) {

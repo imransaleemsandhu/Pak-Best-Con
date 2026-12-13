@@ -586,3 +586,12 @@ model AuditLog {
   @@index([entity, entityId])
   @@index([createdAt])
 }
+
+/// Shared fixed-window rate-limit counters (src/lib/rate-limit.ts). One row per key; expired rows are pruned lazily.
+model RateLimitBucket {
+  key     String   @id
+  count   Int
+  resetAt DateTime @db.Timestamptz(3)
+
+  @@index([resetAt])
+}

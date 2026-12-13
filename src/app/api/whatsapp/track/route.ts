@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCustomerSession } from "@/lib/auth/session";
 import { clientIp, isSameOrigin, jsonError } from "@/lib/http";
-import { LIMITS, rateLimit } from "@/lib/rate-limit";
+import { LIMITS, rateLimitLocal } from "@/lib/rate-limit";
 import { recordWhatsAppEnquiry } from "@/services/enquiries";
 
 const bodySchema = z.object({
@@ -15,7 +15,7 @@ const bodySchema = z.object({
 /** Records that a visitor opened a WhatsApp chat (sendBeacon). Best-effort; never claims a message was sent. */
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return jsonError(403, "Forbidden");
-  if (!rateLimit(`wa:${clientIp(request)}`, LIMITS.whatsappTrack.limit, LIMITS.whatsappTrack.windowMs).allowed) return new NextResponse(null, { status: 204 });
+  if (!rateLimitLocal(`wa:${clientIp(request)}`, LIMITS.whatsappTrack.limit, LIMITS.whatsappTrack.windowMs).allowed) return new NextResponse(null, { status: 204 });
   const text = await request.text();
   if (text.length > 8000) return jsonError(413, "Too large");
   let json: unknown;

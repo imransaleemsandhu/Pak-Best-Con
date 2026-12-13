@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { can, isStaffRole, PERMISSIONS } from "@/lib/permissions";
-import { rateLimit, resetRateLimits } from "@/lib/rate-limit";
+import { rateLimitLocal as rateLimit, resetRateLimits } from "@/lib/rate-limit";
 import { canTransition, ORDER_TRANSITIONS, restocksOn } from "@/services/orders/status";
 
 describe("order status machine", () => {

@@ -37,8 +37,8 @@ export interface GeneratedOtp {
 /** Step 1. Same response whether or not the address has an account. Throws when the e-mail could not be sent. */
 export async function generatePasswordResetOtp(email: string, ip: string): Promise<GeneratedOtp> {
   assertOtpDeliveryAvailable();
-  limitOrThrow(`reset:ip:${ip}`, LIMITS.passwordReset);
-  limitOrThrow(`reset:email:${email}`, LIMITS.passwordReset);
+  await limitOrThrow(`reset:ip:${ip}`, LIMITS.passwordReset);
+  await limitOrThrow(`reset:email:${email}`, LIMITS.passwordReset);
   const user = await db.user.findUnique({ where: { email }, select: { id: true, name: true, status: true } });
   const account = user && user.status === "ACTIVE" ? user : null;
   const otp = await createOtp({ ...TARGET, email, userId: account?.id ?? null, ip });
@@ -77,7 +77,7 @@ function sameHash(a: string, b: string): boolean {
 
 /** Step 3. Set the new password. The authorization must be verified, unexpired, unused and for this e-mail. */
 export async function resetPasswordWithOtp(input: { email: string; otpId: string; resetToken: string; password: string; ip: string }): Promise<void> {
-  limitOrThrow(`reset:submit:ip:${input.ip}`, LIMITS.otpVerify);
+  await limitOrThrow(`reset:submit:ip:${input.ip}`, LIMITS.otpVerify);
   const now = new Date();
   const row = await db.otp.findUnique({ where: { id: input.otpId }, include: { user: { select: { id: true, status: true, emailVerifiedAt: true } } } });
   // One generic message for every mismatch: it must not reveal which part was wrong (or whose record it is).

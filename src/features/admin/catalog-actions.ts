@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireStaff } from "@/lib/auth/guards";
 import { AppError, parseOrThrow, runAction, type ActionResult } from "@/lib/errors";
-import { LIMITS, rateLimit } from "@/lib/rate-limit";
+import { LIMITS, rateLimitShared } from "@/lib/rate-limit";
 import { brandInputSchema, categoryInputSchema, divisionInputSchema, productInputSchema, stockAdjustmentSchema } from "@/lib/validation/admin";
 import { adjustStock } from "@/services/admin/inventory";
 import { addProductImages, deleteMedia, storeImage, removeProductImage, reorderProductImages, replaceProductImage, updateImageAlt } from "@/services/admin/media";
@@ -70,7 +70,7 @@ async function filesFrom(form: FormData, field: string): Promise<{ buf: Buffer; 
 export async function uploadProductImagesAction(productId: string, form: FormData): Promise<ActionResult<null>> {
   return runAction(async () => {
     const user = await requireStaff("media:write");
-    if (!rateLimit(`upload:${user.id}`, LIMITS.upload.limit, LIMITS.upload.windowMs).allowed) throw new AppError("RATE_LIMITED", "Too many uploads. Please wait a few minutes.");
+    if (!(await rateLimitShared(`upload:${user.id}`, LIMITS.upload.limit, LIMITS.upload.windowMs)).allowed) throw new AppError("RATE_LIMITED", "Too many uploads. Please wait a few minutes.");
     await addProductImages(parseOrThrow(id, productId), await filesFrom(form, "files"), user.id);
     revalidateCatalog();
     return null;
@@ -195,7 +195,7 @@ export async function updateDivisionAction(divisionId: string, input: unknown): 
 export async function uploadStandaloneImageAction(folder: "categories" | "content", form: FormData): Promise<ActionResult<{ url: string }>> {
   return runAction(async () => {
     const user = await requireStaff("media:write");
-    if (!rateLimit(`upload:${user.id}`, LIMITS.upload.limit, LIMITS.upload.windowMs).allowed) throw new AppError("RATE_LIMITED", "Too many uploads. Please wait a few minutes.");
+    if (!(await rateLimitShared(`upload:${user.id}`, LIMITS.upload.limit, LIMITS.upload.windowMs)).allowed) throw new AppError("RATE_LIMITED", "Too many uploads. Please wait a few minutes.");
     const [file] = await filesFrom(form, "file");
     const media = await storeImage(file!.buf, parseOrThrow(z.enum(["categories", "content"]), folder), file!.alt || null, user.id);
     return { url: media.url };

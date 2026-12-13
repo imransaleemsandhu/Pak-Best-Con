@@ -2,7 +2,7 @@
 
 import { clientMeta, getCustomerSession } from "@/lib/auth/session";
 import { AppError, parseOrThrow, runAction, type ActionResult } from "@/lib/errors";
-import { LIMITS, rateLimit } from "@/lib/rate-limit";
+import { LIMITS, rateLimitShared } from "@/lib/rate-limit";
 import { checkoutSchema } from "@/lib/validation/commerce";
 import { currentCartId } from "@/services/cart";
 import { placeOrder } from "@/services/checkout";
@@ -16,7 +16,7 @@ import { getSettings } from "@/services/settings";
 export async function placeOrderAction(input: unknown): Promise<ActionResult<{ redirectTo: string }>> {
   return runAction(async () => {
     const { ip } = await clientMeta();
-    if (!rateLimit(`checkout:${ip}`, LIMITS.checkout.limit, LIMITS.checkout.windowMs).allowed) {
+    if (!(await rateLimitShared(`checkout:${ip}`, LIMITS.checkout.limit, LIMITS.checkout.windowMs)).allowed) {
       throw new AppError("RATE_LIMITED", "Too many attempts. Please wait a few minutes and try again.");
     }
     const data = parseOrThrow(checkoutSchema, input);
