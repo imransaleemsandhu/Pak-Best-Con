@@ -2,6 +2,11 @@
 
 Project: corporate multi-division e-commerce platform for PakBestCon (Next.js 16, TypeScript strict, Tailwind 4,
 Prisma 7 / PostgreSQL). Architecture docs: `docs/architecture/`. Visual identity: `docs/visual/`.
+Production: Vercel project `imransaleemsandhu/pak-best-con` (https://pak-best-con.vercel.app, functions in `hnd1`),
+Supabase Postgres (Tokyo), Vercel Blob, Resend, Cloudflare Turnstile — see `docs/DEPLOYMENT.md`.
+
+Work at principal-engineer level across architecture, security, design and testing: think independently, find the
+missing requirement, challenge weak decisions, implement the better solution and verify it. No weak shortcuts.
 
 ## Working method
 1. **Architect before implementing.** Update the relevant doc in `docs/architecture/` before structural changes.
@@ -15,13 +20,23 @@ Prisma 7 / PostgreSQL). Architecture docs: `docs/architecture/`. Visual identity
 8. **When an integration is blocked**, finish all independent work and document the blocker precisely.
 9. **Verify before claiming completion.** Never mark untested functionality as complete. Report honestly.
 10. **Fix defects when discovered.** Do not repeat already verified work without a reason.
+11. **Continuous verification** after every major phase: run the relevant tests, read server/browser logs, verify
+    database effects, responsive layouts and security, and fix regressions before continuing.
+12. **Functional completeness:** no dead buttons, fake functionality, hardcoded production metrics or success messages
+    the server did not confirm. If a metric cannot be computed from real data, omit it or label it unavailable.
 
 ## Resources & processes
 - Check running Node/browser processes, listening ports and free memory before builds, servers or tests.
 - Reuse a healthy dev server; never start duplicates; never kill processes you did not start.
 - Run heavy jobs (build, e2e) one at a time; close browsers/test runners you started.
 - The project database is a dedicated local cluster (see `docs/DEPLOYMENT.md#local-development`); do not touch
-  other PostgreSQL instances on the machine.
+  other PostgreSQL instances on the machine. Start it DETACHED; it dies with the launching shell otherwise.
+- Local `DATABASE_URL` always points at the local cluster, never at production. Production values live in
+  `.env.vercel` (paste-into-Vercel file) and `SUPABASE_*` entries in `.env`.
+- E2E: run against an isolated server (port 3200, `NEXT_DIST_DIR=.next-e2e`, `EMAIL_PROVIDER=outbox`,
+  `E2E_RELAX_RATE_LIMITS=1`, Turnstile keys empty); Turnstile spec with `E2E_TURNSTILE=1` and Cloudflare test keys.
+  Run `npm run test:e2e:cleanup` afterwards. Delete `.next-*` build dirs and revert `tsconfig.json` edits Next makes.
+- Edit CRLF files with the Edit tool or a Node script that preserves line endings — `sed -i` in Git Bash rewrites them.
 
 ## Engineering principles
 - SOLID, DRY, KISS, YAGNI; separation of concerns: UI → actions → services → Prisma. Components never import Prisma.
@@ -31,13 +46,35 @@ Prisma 7 / PostgreSQL). Architecture docs: `docs/architecture/`. Visual identity
 - Money in integer minor units only. Server recalculates every price. Never trust client totals or roles.
 - Database integrity: migrations for every schema change, FK constraints, archive instead of deleting referenced rows.
 - Security first: every admin page, server action and route calls a guard; test authorization and customer isolation.
-- Measure performance (build output, Lighthouse/trace) before claiming improvements.
+- Measure performance (build output, Lighthouse/trace) before claiming improvements. Avoid N+1 queries, unbounded
+  fetches (paginate on the server), oversized images and unnecessary client JavaScript.
+- Use transactions when several writes must succeed together; add constraints and indexes with the schema change;
+  never run destructive database operations without checking their impact (and environment) first.
+
+## Security rules
+- Never expose secrets (DB passwords, Supabase/Cloudflare tokens, Resend key, Turnstile secret, Blob token) in client
+  bundles, `NEXT_PUBLIC_*`, HTML, API responses, error messages, logs or Git. Only the Turnstile *site* key is public.
+- Never trust client-side authorization, prices, roles or CAPTCHA state; validate every sensitive operation on the server.
+- Supabase: the app uses Prisma as table owner, never the Data API. Every `public` table keeps RLS enabled and the
+  `anon`/`authenticated` roles have no privileges; `public` is not exposed through PostgREST. Every new table's
+  migration must `ENABLE ROW LEVEL SECURITY`. Re-check after schema changes.
+- Security-relevant rate limits use `rateLimitShared` (Postgres, works across serverless instances); in-memory
+  `rateLimitLocal` only for low-risk endpoints.
+- Public forms that create accounts, sessions, codes or messages verify a Turnstile token server-side
+  (`src/lib/turnstile.ts`). Production refuses requests without a real secret — never disable it silently.
+- Development conveniences (test accounts, `admin` username shortcuts, relaxed limits, outbox mail) must never be
+  active in production; keep development and production configuration separate.
 
 ## UI quality gates (every UI change)
 - Every interactive control follows the theme — selects, menus, popovers, dialogs, calendars, checkboxes, radios,
   sliders, file inputs, scrollbars, toasts, tables, pagination — in open and closed states.
 - Keyboard: Tab order, visible focus, Escape, outside click; touch targets ≥ 44px.
 - Check 320, 360, 390, 430, 768, 1024, 1280, 1440, 1920, 2560 px: spacing, alignment, overflow, grids, images.
+- One design system: tokens (type scale, colours, spacing, radius, shadows, motion, z-index) are central; never add
+  ad-hoc font sizes, colours or shadows. Test small components functionally (open, close, select, keyboard, outside
+  click, focus, positioning, overflow), not only by screenshot.
+- Test critical flows in Chrome, Edge and Firefox (Safari/WebKit where available); semantic HTML, labels, contrast
+  (WCAG 2.2 AA), visible focus, dialog focus management.
 - Check images visually; a product only shows images of that product.
 - Respect `prefers-reduced-motion`.
 - Re-test every affected customer and admin journey.
