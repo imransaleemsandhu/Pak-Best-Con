@@ -20,6 +20,7 @@ import { audit } from "@/services/audit";
 import { CART_COOKIE, mergeGuestCart } from "@/services/cart";
 import { confirmEmailVerification, resendEmailVerification, startEmailVerification } from "@/services/email-verification";
 import { safeRedirectPath } from "@/lib/safe-redirect";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 /** Only allow same-site relative redirects (prevents open-redirect abuse of ?next=). */
 const safeNext = safeRedirectPath;
@@ -33,10 +34,11 @@ async function startVerification(userId: string, area: "CUSTOMER" | "ADMIN", red
   return VERIFY_PAGE[area];
 }
 
-export async function loginAction(input: LoginInput, next?: string): Promise<ActionResult<{ redirectTo: string }>> {
+export async function loginAction(input: LoginInput, next?: string, turnstileToken?: string | null): Promise<ActionResult<{ redirectTo: string }>> {
   return runAction(async () => {
     const data = parseOrThrow(loginSchema, input);
     const { ip } = await clientMeta();
+    await verifyTurnstile(turnstileToken, ip, "login");
     const target = safeNext(next, "/account");
     const user = await authenticate(data.email, data.password, "CUSTOMER", ip);
     if (user.pendingVerification) return { redirectTo: await startVerification(user.id, "CUSTOMER", target, ip) };
@@ -45,10 +47,11 @@ export async function loginAction(input: LoginInput, next?: string): Promise<Act
   });
 }
 
-export async function registerAction(input: RegisterInput, next?: string): Promise<ActionResult<{ redirectTo: string }>> {
+export async function registerAction(input: RegisterInput, next?: string, turnstileToken?: string | null): Promise<ActionResult<{ redirectTo: string }>> {
   return runAction(async () => {
     const data = parseOrThrow(registerSchema, input);
     const { ip } = await clientMeta();
+    await verifyTurnstile(turnstileToken, ip, "register");
     const target = safeNext(next, "/account");
     const user = await registerCustomer(data, ip);
     // Mandatory e-mail verification: no session until the e-mailed code is entered.
@@ -102,10 +105,11 @@ export async function resendOtpAction(area: "CUSTOMER" | "ADMIN"): Promise<Actio
 
 // ───────────── Admin ─────────────
 
-export async function adminLoginAction(input: LoginInput): Promise<ActionResult<{ redirectTo: string }>> {
+export async function adminLoginAction(input: LoginInput, turnstileToken?: string | null): Promise<ActionResult<{ redirectTo: string }>> {
   return runAction(async () => {
     const data = parseOrThrow(adminLoginSchema, input);
     const { ip } = await clientMeta();
+    await verifyTurnstile(turnstileToken, ip, "admin-login");
     // "admin" signs in as the authorised administrator (owner decision, also in production).
     const email = data.email === ADMIN_USERNAME ? (adminAllowedEmails()[0] ?? data.email) : data.email;
     const user = await authenticate(email, data.password, "ADMIN", ip);

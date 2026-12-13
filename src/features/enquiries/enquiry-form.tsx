@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
+import { Turnstile, TURNSTILE_PENDING, useTurnstileGate } from "@/components/ui/turnstile";
 import { enquirySchema, type EnquiryData, type EnquiryInput } from "@/lib/validation/commerce";
 import { submitEnquiryAction } from "./actions";
 
@@ -32,10 +33,15 @@ export function EnquiryForm({ type, productId, divisionId, defaultSubject, defau
   const { register, handleSubmit, formState } = form;
   const err = (k: keyof EnquiryInput) => formState.errors[k]?.message as string | undefined;
 
+  const gate = useTurnstileGate();
+
   const onSubmit = handleSubmit(async () => {
     setServerError(null);
+    const token = await gate.take();
+    if (token === false) return void setServerError(TURNSTILE_PENDING);
     const values = form.getValues();
-    const res = await submitEnquiryAction(values);
+    const res = await submitEnquiryAction(values, token);
+    gate.reset();
     if (!res.ok) {
       setServerError(res.error);
       for (const [k, v] of Object.entries(res.fieldErrors ?? {})) form.setError(k as keyof EnquiryInput, { message: v[0] });
@@ -99,6 +105,7 @@ export function EnquiryForm({ type, productId, divisionId, defaultSubject, defau
           <input tabIndex={-1} autoComplete="off" {...register("website")} />
         </label>
       </div>
+      <Turnstile action="enquiry" {...gate.widget} className="sm:col-span-2" />
       <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs text-muted">We use your details only to reply to this enquiry.</p>
         <Button type="submit" loading={formState.isSubmitting}>

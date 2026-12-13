@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Field, FormMessage } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Turnstile, TURNSTILE_PENDING, useTurnstileGate } from "@/components/ui/turnstile";
 import { generateOtpSchema, newPasswordSchema, otpCodeSchema, type NewPasswordInput, type OtpCodeInput } from "@/lib/validation/auth";
 import { PasswordInput } from "./auth-forms";
 
@@ -53,10 +54,14 @@ export function ForgotPasswordFlow() {
   const [resetToken, setResetToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const form = useForm<{ email: string }>({ resolver: zodResolver(generateOtpSchema), defaultValues: { email: "" } });
+  const gate = useTurnstileGate();
 
   const onSubmit = form.handleSubmit(async ({ email }) => {
     setError(null);
-    const res = await postJson("/api/auth/generate-otp", { email });
+    const turnstileToken = await gate.take();
+    if (turnstileToken === false) return void setError(TURNSTILE_PENDING);
+    const res = await postJson("/api/auth/generate-otp", { email, turnstileToken });
+    gate.reset();
     if (!res.success) {
       applyFieldErrors(res, form.setError, { email: "email" });
       return void setError(res.message);
@@ -72,6 +77,7 @@ export function ForgotPasswordFlow() {
         <Field label="E-mail" required error={form.formState.errors.email?.message}>
           <Input type="email" inputMode="email" autoComplete="email" autoFocus {...form.register("email")} />
         </Field>
+        <Turnstile action="password-reset" {...gate.widget} />
         <Button type="submit" size="lg" block loading={form.formState.isSubmitting}>
           Send verification code
         </Button>
@@ -127,6 +133,7 @@ function VerifyOtpStep({ challenge, onResent, onVerified }: { challenge: Challen
   const [secondsLeft, setSecondsLeft] = useState(RESEND_SECONDS);
   const [resending, setResending] = useState(false);
   const form = useForm<OtpCodeInput>({ resolver: zodResolver(otpCodeSchema), defaultValues: { code: "" } });
+  const gate = useTurnstileGate();
 
   // Resend cooldown (the server enforces it too). Counts down to a deadline, so it stays correct in throttled
   // background tabs; the interval stops at zero and is cleared when the dialog closes or the code is resent.
@@ -155,8 +162,11 @@ function VerifyOtpStep({ challenge, onResent, onVerified }: { challenge: Challen
   async function resend() {
     setError(null);
     setNotice(null);
+    const turnstileToken = await gate.take();
+    if (turnstileToken === false) return void setError(TURNSTILE_PENDING);
     setResending(true);
-    const res = await postJson("/api/auth/generate-otp", { email: challenge.email });
+    const res = await postJson("/api/auth/generate-otp", { email: challenge.email, turnstileToken });
+    gate.reset();
     setResending(false);
     if (!res.success) return void setError(res.message);
     onResent({ ...challenge, otpId: String(res.otpId), expiresInMinutes: Number(res.expiresInMinutes) });
@@ -188,6 +198,7 @@ function VerifyOtpStep({ challenge, onResent, onVerified }: { challenge: Challen
           {...form.register("code")}
         />
       </Field>
+      <Turnstile action="password-reset" {...gate.widget} />
       <Button type="submit" size="lg" block loading={form.formState.isSubmitting}>
         Verify OTP
       </Button>

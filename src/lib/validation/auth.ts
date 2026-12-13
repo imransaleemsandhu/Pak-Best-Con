@@ -40,7 +40,8 @@ const otpDigits = z
   .pipe(z.string().regex(/^\d{6}$/, "Enter all 6 digits of the code."));
 const otpIdSchema = z.uuid("This code ID is not valid. Please request a new code.");
 
-export const generateOtpSchema = z.object({ email: emailSchema });
+/** Forgot password: the Turnstile token travels in the JSON body and is verified by the route. */
+export const generateOtpSchema = z.object({ email: emailSchema, turnstileToken: z.string().max(2048).nullish() });
 
 export const verifyOtpSchema = z.object({ otpId: otpIdSchema, otp: otpDigits });
 

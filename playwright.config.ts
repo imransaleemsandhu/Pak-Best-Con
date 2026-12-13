@@ -27,7 +27,14 @@ export default defineConfig({
         ]
       : []),
   ],
-  webServer: { command: "npm run dev", url: baseURL, reuseExistingServer: true, timeout: 180_000, env: { E2E_RELAX_RATE_LIMITS: "1" } },
+  webServer: { command: "npm run dev", url: baseURL, reuseExistingServer: true, timeout: 180_000, env: {
+      E2E_RELAX_RATE_LIMITS: "1",
+      // Turnstile: off for the regular suite (its iframe keeps `networkidle` from settling); with E2E_TURNSTILE=1 the
+      // server gets Cloudflare's official always-pass test keys (refused in production) for tests/e2e/turnstile.spec.ts.
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.E2E_TURNSTILE === "1" ? "1x00000000000000000000AA" : "",
+      TURNSTILE_SECRET_KEY: process.env.E2E_TURNSTILE === "1" ? "1x0000000000000000000000000000000AA" : "",
+    },
+  },
   // Outside the project: artefacts written inside it trigger dev-server recompiles (and 404 reload loops).
   outputDir: join(tmpdir(), "pakbestcon-playwright"),
 });

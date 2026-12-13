@@ -16,4 +16,6 @@ process.env.SESSION_SECRET ??= "test-session-secret-test-session-secret-0000";
 // Tests never deliver real e-mail: drop provider credentials loaded from .env and write to the test outbox instead.
 // Suites that exercise a specific provider set EMAIL_PROVIDER themselves.
 for (const key of ["RESEND_API_KEY", "EMAIL_USER", "EMAIL_PASS"]) delete process.env[key];
+// Never call Cloudflare from unit/integration tests (tests/unit/turnstile.test.ts stubs the secret itself).
+delete process.env.TURNSTILE_SECRET_KEY;
 process.env.EMAIL_PROVIDER = "outbox";

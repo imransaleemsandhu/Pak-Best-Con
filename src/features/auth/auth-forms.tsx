@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Turnstile, TURNSTILE_PENDING, useTurnstileGate } from "@/components/ui/turnstile";
 import { adminLoginSchema, loginSchema, registerSchema, type LoginInput, type RegisterInput } from "@/lib/validation/auth";
 import type { ActionResult } from "@/lib/errors";
 import { adminLoginAction, loginAction, registerAction } from "./actions";
@@ -41,10 +42,14 @@ export function LoginForm({ next, area = "CUSTOMER" }: { next?: string; area?: "
   const [error, setError] = useState<string | null>(null);
   const form = useForm<LoginInput>({ resolver: zodResolver(area === "ADMIN" ? adminLoginSchema : loginSchema), defaultValues: { email: "", password: "" } });
   const { register, handleSubmit, formState } = form;
+  const gate = useTurnstileGate();
   const onSubmit = handleSubmit(async () => {
     setError(null);
+    const token = await gate.take();
+    if (token === false) return void setError(TURNSTILE_PENDING);
     const values = form.getValues();
-    const res = area === "ADMIN" ? await adminLoginAction(values) : await loginAction(values, next);
+    const res = area === "ADMIN" ? await adminLoginAction(values, token) : await loginAction(values, next, token);
+    gate.reset();
     if (!res.ok) {
       setError(applyErrors(res, form.setError as never));
       form.resetField("password");
@@ -73,6 +78,7 @@ export function LoginForm({ next, area = "CUSTOMER" }: { next?: string; area?: "
           </Link>
         </div>
       )}
+      <Turnstile action={area === "ADMIN" ? "admin-login" : "login"} {...gate.widget} />
       <Button type="submit" size="lg" block loading={formState.isSubmitting}>
         Sign in
       </Button>
@@ -86,9 +92,13 @@ export function RegisterForm({ next }: { next?: string }) {
   const form = useForm<RegisterInput>({ resolver: zodResolver(registerSchema), defaultValues: { name: "", email: "", phone: "", password: "", confirmPassword: "" } });
   const { register, handleSubmit, formState } = form;
   const e = formState.errors;
+  const gate = useTurnstileGate();
   const onSubmit = handleSubmit(async () => {
     setError(null);
-    const res = await registerAction(form.getValues(), next);
+    const token = await gate.take();
+    if (token === false) return void setError(TURNSTILE_PENDING);
+    const res = await registerAction(form.getValues(), next, token);
+    gate.reset();
     if (!res.ok) return void setError(applyErrors(res, form.setError as never));
     router.replace(res.data.redirectTo);
     router.refresh();
@@ -111,6 +121,7 @@ export function RegisterForm({ next }: { next?: string }) {
       <Field label="Confirm password" required error={e.confirmPassword?.message}>
         <PasswordInput autoComplete="new-password" {...register("confirmPassword")} />
       </Field>
+      <Turnstile action="register" {...gate.widget} />
       <Button type="submit" size="lg" block loading={formState.isSubmitting}>
         Create account
       </Button>

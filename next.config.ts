@@ -9,13 +9,16 @@ const BLOB_HOST = "*.public.blob.vercel-storage.com";
  * Content Security Policy. Next.js injects inline bootstrap scripts, so 'unsafe-inline' is required for
  * script-src unless every page is rendered dynamically with nonces (documented trade-off in SECURITY_MODEL.md).
  */
+const TURNSTILE = "https://challenges.cloudflare.com";
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' ${TURNSTILE}${isDev ? " 'unsafe-eval'" : ""}`,
+  `frame-src ${TURNSTILE}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: https://${BLOB_HOST}${s3Public ? ` ${s3Public.origin}` : ""}`,
   "font-src 'self'",
-  `connect-src 'self'${isDev ? " ws:" : ""}`,
+  `connect-src 'self' ${TURNSTILE}${isDev ? " ws:" : ""}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
