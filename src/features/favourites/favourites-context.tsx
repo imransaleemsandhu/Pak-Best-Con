@@ -169,8 +169,8 @@ export function FavouriteButton({ productId, productName, className, withLabel }
       aria-pressed={on}
       aria-label={on ? `Remove ${productName} from wishlist` : `Save ${productName} to wishlist`}
       className={cn(
-        "relative z-10 inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] transition-[color,background-color,transform] active:scale-90 motion-reduce:active:scale-100",
-        withLabel ? "h-11 border border-line-strong bg-white px-4 text-sm font-medium text-ink hover:bg-mist" : "size-11 bg-white/85 text-ink shadow-sm hover:bg-white",
+        "relative z-10 inline-flex items-center justify-center gap-2 transition-[color,background-color,transform] active:scale-90 motion-reduce:active:scale-100",
+        withLabel ? "h-11 rounded-[var(--radius-md)] border border-line-strong bg-white px-4 text-sm font-medium text-ink hover:bg-mist" : "size-11 rounded-full bg-white/90 text-ink hover:bg-white",
         className,
       )}
     >

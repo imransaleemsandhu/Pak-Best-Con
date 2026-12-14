@@ -11,7 +11,7 @@ import { Accordion } from "@/components/ui/choice";
 import type { NavData } from "./nav-types";
 
 /** Mobile/tablet navigation drawer — designed for touch, not a shrunken desktop menu. */
-export function MobileNav({ nav, user, onSearch }: { nav: NavData; user: { name: string } | null; onSearch: () => void }) {
+export function MobileNav({ nav, user, onSearch, className }: { nav: NavData; user: { name: string } | null; onSearch: () => void; className?: string }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const [lastPath, setLastPath] = useState(pathname);
@@ -24,7 +24,7 @@ export function MobileNav({ nav, user, onSearch }: { nav: NavData; user: { name:
   return (
     <D.Root open={open} onOpenChange={setOpen}>
       <D.Trigger asChild>
-        <Button variant="ghost" size="icon" className="-ml-2 lg:hidden" aria-label="Open menu">
+        <Button variant="ghost" size="icon" className={`-ml-2 lg:hidden ${className ?? ""}`} aria-label="Open menu">
           <Menu />
         </Button>
       </D.Trigger>
@@ -98,7 +98,6 @@ export function MobileNav({ nav, user, onSearch }: { nav: NavData; user: { name:
               <li key={d.slug}>
                 <Link href={`/divisions/${d.slug}`} className={link}>
                   <span className="flex items-center gap-3">
-                    <span className="h-5 w-1 rounded-full" style={{ background: d.accentColor }} aria-hidden />
                     {d.name}
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-muted" />

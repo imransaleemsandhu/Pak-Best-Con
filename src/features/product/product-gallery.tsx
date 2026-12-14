@@ -26,14 +26,14 @@ export function ProductGallery({ images, name, accent, categoryName }: { images:
 
   return (
     <div
-      className={cn("flex min-w-0 flex-col gap-3", count > 1 && "md:grid md:grid-cols-[5rem_minmax(0,1fr)] md:items-start")}
+      className={cn("flex min-w-0 flex-col gap-3", count > 1 && "md:grid md:grid-cols-[6rem_minmax(0,1fr)] md:items-start md:gap-4")}
       onKeyDown={(e) => {
         if (count < 2) return;
         if (e.key === "ArrowRight") step(1);
         if (e.key === "ArrowLeft") step(-1);
       }}
     >
-      <div className="group relative aspect-square w-full overflow-hidden md:order-2 md:col-start-2 md:row-start-1 rounded-[var(--radius-lg)] bg-stone">
+      <div className="group relative aspect-square w-full overflow-hidden md:order-2 md:col-start-2 md:row-start-1 rounded-[var(--radius-lg)] bg-tile">
         {images.map((img, i) => (
           <Image
             key={img.url}
@@ -72,7 +72,7 @@ export function ProductGallery({ images, name, accent, categoryName }: { images:
                 onClick={() => setIndex(i)}
                 aria-label={`Show image ${i + 1}`}
                 aria-current={i === index}
-                className={cn("relative block size-16 overflow-hidden rounded-[var(--radius-sm)] border-2 bg-stone transition-colors md:size-20", i === index ? "border-brand" : "border-transparent hover:border-line-strong")}
+                className={cn("relative block size-16 overflow-hidden rounded-[var(--radius-md)] border-2 bg-tile transition-colors md:size-24", i === index ? "border-ink" : "border-transparent hover:border-line-strong")}
               >
                 <Image src={img.url} alt="" fill sizes="80px" className="object-contain p-1" />
               </button>
@@ -82,7 +82,7 @@ export function ProductGallery({ images, name, accent, categoryName }: { images:
       )}
       <Dialog open={zoom} onOpenChange={setZoom}>
         <DialogContent title={name} hideTitle size="lg" className="p-2 sm:p-3">
-          <div className="relative aspect-square w-full overflow-hidden rounded-[var(--radius-md)] bg-stone">
+          <div className="relative aspect-square w-full overflow-hidden rounded-[var(--radius-md)] bg-tile">
             <Image src={current.url} alt={current.alt} fill sizes="(min-width: 768px) 720px, 100vw" className="object-contain" />
           </div>
         </DialogContent>

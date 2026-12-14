@@ -40,7 +40,7 @@ export function CatalogToolbar({ params, categories, activeCategory, divisions, 
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <p className="mr-auto flex items-center gap-2 text-sm text-muted" aria-live="polite">
+      <p className="mr-auto flex items-center gap-2 text-xs font-medium uppercase tracking-[0.06em] text-muted" aria-live="polite">
         {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
         <span>
           <strong className="font-semibold text-ink tabular">{total}</strong> product{total === 1 ? "" : "s"}
@@ -102,21 +102,25 @@ function FilterPanel({ params, categories, activeCategory, divisions, onApply }:
     const hi = max ? Number.parseInt(max, 10) : undefined;
     onApply({ min: lo, max: hi !== undefined && lo !== undefined && hi < lo ? lo : hi });
   };
-  const heading = "mb-3 font-display text-xs font-semibold uppercase tracking-[0.1em] text-ink";
+  const heading = "mb-4 font-display text-lg font-bold text-ink";
   const hasFilters = params.q || params.min !== undefined || params.max !== undefined || params.inStock || params.division;
 
   return (
     <div className="space-y-8">
-      <form onSubmit={submitSearch} role="search">
-        <p className={heading}>Search</p>
-        <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, SKU, category…" leading={<Search />} aria-label="Search within products" maxLength={80} />
+      <form onSubmit={submitSearch} role="search" className="flex items-center gap-1.5 rounded-[var(--radius-md)] border border-line bg-white p-1.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/25">
+        <div className="min-w-0 flex-1">
+          <Input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products…" leading={<Search />} aria-label="Search within products" maxLength={80} className="h-10 border-0 bg-transparent shadow-none focus-visible:ring-0 focus-visible:outline-none" />
+        </div>
+        <Button type="submit" variant="ghost" size="sm" className="h-10 shrink-0 bg-tile px-4 hover:bg-ink hover:text-white">
+          Search
+        </Button>
       </form>
 
       <nav aria-label="Categories">
         <p className={heading}>Category</p>
         <ul className="space-y-0.5">
           <li>
-            <Link href={catalogHref("/shop", { ...params, page: 1 })} className={cn("flex min-h-9 items-center rounded-md px-2 text-sm hover:bg-mist", !activeCategory ? "font-semibold text-brand" : "text-ink-soft")} aria-current={!activeCategory ? "page" : undefined}>
+            <Link href={catalogHref("/shop", { ...params, page: 1 })} className={cn("flex min-h-9 items-center rounded-md px-2 text-[0.9375rem] hover:bg-mist", !activeCategory ? "font-semibold text-brand" : "text-ink-soft")} aria-current={!activeCategory ? "page" : undefined}>
               All products
             </Link>
           </li>
@@ -125,7 +129,7 @@ function FilterPanel({ params, categories, activeCategory, divisions, onApply }:
               <Link
                 href={catalogHref(`/shop/${c.slug}`, { ...params, page: 1 })}
                 aria-current={activeCategory === c.slug ? "page" : undefined}
-                className={cn("flex min-h-9 items-center justify-between gap-2 rounded-md px-2 text-sm hover:bg-mist", c.depth > 0 && "pl-5", activeCategory === c.slug ? "font-semibold text-brand" : c.depth === 0 ? "font-medium text-ink" : "text-ink-soft")}
+                className={cn("flex min-h-9 items-center justify-between gap-2 rounded-md px-2 text-[0.9375rem] hover:bg-mist", c.depth > 0 && "pl-5", activeCategory === c.slug ? "font-semibold text-brand" : c.depth === 0 ? "font-medium text-ink" : "text-ink-soft")}
               >
                 {c.name}
                 {c.count !== undefined && <span className="text-xs text-muted tabular">{c.count}</span>}

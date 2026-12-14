@@ -79,6 +79,24 @@ missing requirement, challenge weak decisions, implement the better solution and
 - Respect `prefers-reduced-motion`.
 - Re-test every affected customer and admin journey.
 
+## Storefront design standards (see `docs/architecture/DESIGN_SYSTEM.md` → Storefront)
+- The storefront should read as a calm, human-designed trade store; refine, do not decorate. The admin keeps its own
+  denser Geist-based style — never force storefront layouts onto it.
+- One typeface: Plus Jakarta Sans (self-hosted, `--font-jakarta`), scoped by `data-storefront`. Headings weight 600
+  via `text-display`/`text-h1`–`text-h3`; no ad-hoc font sizes, no 700 headings, no uppercase or mono labels.
+- Colours only from tokens: ink/white/`tile`/`night`, brand blue for primary actions and links, `sale` red only for
+  sale prices. Company accent colours are not used as storefront decoration.
+- No gradients (except a photo scrim for legible text), no glass/blur, no shadows on content (overlays only), no
+  icons in tinted squares, no floating cards over images. Radii from tokens (images/panels lg, controls md).
+- One primary button per view; WhatsApp and other secondary actions are outlined (`WhatsAppButton` defaults to it).
+- Vary sections (image-led, product-led, list, split) instead of repeating card grids; use hairline rows for lists.
+- Product cards follow the documented anatomy (one badge, quick-add only for one available priced variant, no button
+  row). Missing photos use `ProductImageFallback` — never an unrelated or generated image.
+- Copy states supportable facts from settings/data: no invented reviews, promises, metrics or superlatives.
+- Motion is short (≤250ms UI, ≤600ms reveals), transform/opacity only, off under `prefers-reduced-motion`; no tilt,
+  parallax, marquee or floating effects.
+- Verify visually: screenshot changed pages at 1440 and 390 (plus the 10-width overflow sweep) and look at them.
+
 ## Content rules
 - Never invent certifications, regulatory approvals, chemical properties/SDS, manufacturer identities, phone numbers,
   addresses or company registrations. Sample data is flagged (`isSampleData`) and labelled in the UI.

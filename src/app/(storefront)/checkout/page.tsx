@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { PageBanner } from "@/components/layout/page-banner";
 import { CheckoutForm } from "@/features/checkout/checkout-form";
 import { getCustomerSession } from "@/lib/auth/session";
 import { getDefaultAddress, getProfile } from "@/services/account";
@@ -16,22 +17,23 @@ export default async function CheckoutPage() {
   const c = settings.commerce;
 
   return (
-    <div className="container-wide py-8 sm:py-12">
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="eyebrow mb-2">Secure checkout</p>
-          <h1 className="text-h1">Checkout</h1>
-        </div>
-        {!user && (
-          <p className="text-sm text-ink-soft">
+    <>
+    <PageBanner
+      title="Checkout"
+      crumbs={[{ href: "/", label: "Home" }, { href: "/cart", label: "Cart" }, { href: "/checkout", label: "Checkout" }]}
+      intro={
+        user ? undefined : (
+          <>
             Have an account?{" "}
-            <Link href="/login?next=/checkout" className="font-semibold text-brand hover:underline">
+            <Link href="/login?next=/checkout" className="font-semibold text-brand underline-offset-4 hover:underline">
               Sign in
             </Link>{" "}
             — or continue as a guest.
-          </p>
-        )}
-      </div>
+          </>
+        )
+      }
+    />
+    <div className="container-wide py-10 sm:py-14">
       <CheckoutForm
         signedIn={Boolean(user)}
         options={{
@@ -56,5 +58,6 @@ export default async function CheckoutPage() {
         }}
       />
     </div>
+    </>
   );
 }

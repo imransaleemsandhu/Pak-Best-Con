@@ -1,43 +1,43 @@
 import { Logo } from "@/components/brand/logo";
 import Link from "next/link";
-import { ArrowRight, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { ArrowLink } from "@/components/ui/arrow-link";
 import { SITE } from "@/config/site";
 import type { Settings } from "@/services/settings";
 import type { NavDepartment, NavDivision } from "./nav-types";
 
+/**
+ * Night footer: one line inviting quotations (the store has no newsletter, so none is offered), then brand and
+ * contact details plus three link columns. Every link points at a real page; contact data comes from settings.
+ */
 export function Footer({ settings, divisions, departments }: { settings: Settings; divisions: NavDivision[]; departments: NavDepartment[] }) {
   const year = new Date().getFullYear();
-  const heading = "mb-4 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.09em] text-signal";
-  const link = "text-sm text-white/75 transition-colors hover:text-white";
+  const heading = "mb-4 text-sm font-semibold text-white";
+  const link = "inline-flex min-h-7 items-center text-[0.9375rem] text-night-muted transition-colors hover:text-white";
   return (
-    <footer className="relative mt-24 overflow-hidden bg-brand-deep text-white">
-      {/* Quotation call to action */}
-      <div className="container-wide relative pt-12 sm:pt-16">
-        <div className="relative flex flex-col gap-6 border-b border-white/15 pb-12 sm:pb-16 lg:flex-row lg:items-end lg:justify-between">
-          <div className="relative max-w-3xl">
-            <p className="font-mono text-[0.6875rem] font-medium uppercase tracking-[0.09em] text-signal">Bulk, export and private label</p>
-            <p className="mt-3 text-[clamp(1.75rem,1.2rem+2.2vw,3.25rem)] font-semibold leading-[1.04] tracking-[-0.04em]">
-              Need a quotation for <span className="serif-accent text-signal">larger quantities?</span>
-            </p>
-          </div>
-          <Link
-            href="/contact"
-            className="relative inline-flex h-12 shrink-0 items-center justify-center gap-2 self-start rounded-[var(--radius-md)] bg-white px-6 font-medium text-ink transition-colors hover:bg-brand-soft lg:self-auto"
-          >
-            Request a quotation <ArrowRight className="size-5" aria-hidden />
-          </Link>
+    <footer className="mt-20 bg-night text-white sm:mt-24">
+      <div className="border-b border-night-line">
+        <div className="container-wide flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-lg font-semibold text-white">
+            Bulk, export or private-label quantities?
+            <span className="mt-1 block text-[0.9375rem] font-normal text-night-muted">Send the products, quantities and destination; the company that makes them replies with a quotation.</span>
+          </p>
+          <ArrowLink href="/contact" tone="light" className="shrink-0">
+            Request a quotation
+          </ArrowLink>
         </div>
       </div>
-      <div className="container-wide relative grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.2fr_1.1fr]">
+
+      <div className="container-wide grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-10">
         <div>
-          <Logo variant="dark" className="h-16" />
-          <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/70">
+          <Logo variant="dark" className="h-14" />
+          <p className="mt-5 max-w-sm text-[0.9375rem] leading-relaxed text-night-muted">
             A Pakistani group of companies manufacturing, supplying and exporting chemicals, sports equipment, footwear, garments and surgical instruments.
           </p>
-          <ul className="mt-6 space-y-3 text-sm text-white/80">
+          <ul className="mt-6 space-y-3 text-[0.9375rem] text-night-muted">
             {settings.contact.phones.length > 0 && (
               <li className="flex items-start gap-3">
-                <Phone className="mt-0.5 size-4 shrink-0 text-signal" aria-hidden />
+                <Phone className="mt-1 size-4 shrink-0 text-white/60" aria-hidden />
                 <span>
                   {settings.contact.phones.map((p, i) => (
                     <span key={p}>
@@ -52,7 +52,7 @@ export function Footer({ settings, divisions, departments }: { settings: Setting
             )}
             {settings.contact.email && (
               <li className="flex items-start gap-3">
-                <Mail className="mt-0.5 size-4 shrink-0 text-signal" aria-hidden />
+                <Mail className="mt-1 size-4 shrink-0 text-white/60" aria-hidden />
                 <a href={`mailto:${settings.contact.email}`} className="break-all hover:text-white">
                   {settings.contact.email}
                 </a>
@@ -60,7 +60,7 @@ export function Footer({ settings, divisions, departments }: { settings: Setting
             )}
             {settings.contact.offices.slice(0, 2).map((o) => (
               <li key={o.label} className="flex items-start gap-3">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-signal" aria-hidden />
+                <MapPin className="mt-1 size-4 shrink-0 text-white/60" aria-hidden />
                 <span>
                   <span className="block font-medium text-white">{o.label}</span>
                   {o.address}
@@ -71,7 +71,7 @@ export function Footer({ settings, divisions, departments }: { settings: Setting
         </div>
         <nav aria-label="Shop">
           <p className={heading}>Shop</p>
-          <ul className="space-y-2.5">
+          <ul className="space-y-1.5">
             <li>
               <Link href="/shop" className={link}>
                 All products
@@ -88,7 +88,7 @@ export function Footer({ settings, divisions, departments }: { settings: Setting
         </nav>
         <nav aria-label="Our companies">
           <p className={heading}>Our companies</p>
-          <ul className="space-y-2.5">
+          <ul className="space-y-1.5">
             {divisions.map((d) => (
               <li key={d.slug}>
                 <Link href={`/divisions/${d.slug}`} className={link}>
@@ -98,12 +98,13 @@ export function Footer({ settings, divisions, departments }: { settings: Setting
             ))}
           </ul>
         </nav>
-        <nav aria-label="Help">
+        <nav aria-label="Customer care">
           <p className={heading}>Customer care</p>
-          <ul className="space-y-2.5">
+          <ul className="space-y-1.5">
             <li><Link href="/contact" className={link}>Contact & quotations</Link></li>
             <li><Link href="/account" className={link}>My account</Link></li>
             <li><Link href="/account/orders" className={link}>Track an order</Link></li>
+            <li><Link href="/wishlist" className={link}>Wishlist</Link></li>
             <li><Link href="/cart" className={link}>Cart</Link></li>
             <li><Link href="/about" className={link}>About the group</Link></li>
             <li><Link href="/privacy" className={link}>Privacy policy</Link></li>
@@ -111,8 +112,8 @@ export function Footer({ settings, divisions, departments }: { settings: Setting
           </ul>
         </nav>
       </div>
-      <div className="relative border-t border-white/15">
-        <div className="container-wide flex flex-col gap-2 py-6 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
+      <div className="border-t border-night-line">
+        <div className="container-wide flex flex-col gap-2 py-6 text-sm text-night-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} {SITE.legalName}. All rights reserved.</p>
           <p>Prices in Pakistani Rupees (PKR). Orders are confirmed by our team before dispatch.</p>
         </div>

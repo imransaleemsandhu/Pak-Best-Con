@@ -13,7 +13,7 @@ export default function NotFound() {
           </Link>
         </div>
       </header>
-      <main>
+      <main data-storefront>
         <NotFoundContent />
       </main>
     </>

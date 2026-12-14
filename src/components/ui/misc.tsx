@@ -23,17 +23,21 @@ export function Skeleton({ className }: { className?: string }) {
 }
 
 export function Price({ minor, compareAt, from, size = "md", className }: { minor: number | null; compareAt?: number | null; from?: boolean; size?: "sm" | "md" | "lg"; className?: string }) {
-  const sizes = { sm: "text-[0.9375rem]", md: "text-lg", lg: "text-[1.75rem]" };
+  const sizes = { sm: "text-[0.9375rem]", md: "text-base", lg: "text-[1.625rem]" };
   if (minor === null) return <span className={cn("font-semibold text-ink", size === "lg" ? "text-xl" : "text-[0.9375rem]", className)}>Price on request</span>;
   const off = discountPercent(minor, compareAt);
+  // On sale: the current price in the sale red, the earlier price struck through (the % badge only at large size).
   return (
     <span className={cn("inline-flex flex-wrap items-baseline gap-x-2 tabular", className)}>
       {from && <span className="text-xs font-medium text-muted">From</span>}
-      <span className={cn("font-display font-semibold text-ink", sizes[size])}>{formatPrice(minor)}</span>
+      <span className={cn("font-display font-semibold", off !== null ? "text-sale" : "text-ink", sizes[size])}>{formatPrice(minor)}</span>
       {off !== null && compareAt && (
         <>
-          <span className="text-sm text-muted line-through">{formatPrice(compareAt)}</span>
-          <Badge tone="danger">−{off}%</Badge>
+          <span className="text-sm text-muted line-through">
+            <span className="sr-only">was </span>
+            {formatPrice(compareAt)}
+          </span>
+          {size === "lg" && <Badge tone="danger">−{off}%</Badge>}
         </>
       )}
     </span>

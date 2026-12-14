@@ -1,8 +1,7 @@
 "use client";
 
 import type { CSSProperties, ElementType, ReactNode } from "react";
-import { useReveal, useTilt } from "@/hooks/use-motion";
-import { cn } from "@/lib/utils";
+import { useReveal } from "@/hooks/use-motion";
 
 /** Section/card reveal. Content is always rendered and visible without JS. */
 export function Reveal({ children, className, index = 0, as: Tag = "div" }: { children: ReactNode; className?: string; index?: number; as?: ElementType }) {
@@ -14,12 +13,3 @@ export function Reveal({ children, className, index = 0, as: Tag = "div" }: { ch
   );
 }
 
-/** Subtle pointer tilt wrapper (desktop pointers only; static elsewhere). */
-export function TiltCard({ children, className, maxDeg }: { children: ReactNode; className?: string; maxDeg?: number }) {
-  const ref = useTilt<HTMLDivElement>(maxDeg);
-  return (
-    <div ref={ref} className={cn("tilt-surface", className)}>
-      {children}
-    </div>
-  );
-}

@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 export function AnnouncementBar({ text, linkLabel, linkHref }: { text: string; linkLabel: string; linkHref: string }) {
   const safeHref = /^\/(?![/\\])/.test(linkHref) ? linkHref : null; // only internal links from settings
   return (
-    <div className="bg-brand-deep text-white">
+    <div className="border-b border-night-line bg-night text-white">
       <div className="container-wide flex min-h-9 flex-wrap items-center justify-center gap-x-3 gap-y-0.5 py-1.5 text-center text-[0.8125rem]">
         <span className="text-white/85">{text}</span>
         {safeHref && linkLabel && (

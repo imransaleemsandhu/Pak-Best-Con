@@ -22,7 +22,7 @@ export function AccountNav() {
       {LINKS.map(({ href, label, icon: Icon }) => {
         const active = href === "/account" ? pathname === href : pathname.startsWith(href);
         return (
-          <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn(item, active ? "bg-brand text-white" : "text-ink hover:bg-cloud")}>
+          <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn(item, active ? "bg-tile font-semibold text-ink" : "text-ink-soft hover:bg-tile hover:text-ink")}>
             <Icon className="size-4" aria-hidden /> {label}
           </Link>
         );

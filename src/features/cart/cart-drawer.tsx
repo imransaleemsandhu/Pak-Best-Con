@@ -42,7 +42,7 @@ export function CartDrawer() {
                   <Link href="/checkout">Checkout</Link>
                 </Button>
               </div>
-              <WhatsAppButton message={message} label="Send cart on WhatsApp" enquiryType="QUOTE" variant="whatsapp" size="sm" block className="w-full" />
+              <WhatsAppButton message={message} label="Send cart on WhatsApp" enquiryType="QUOTE" variant="secondary" size="sm" block className="w-full" />
             </div>
           )
         }

@@ -44,7 +44,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
         </a>
         {settings.announcement.enabled && settings.announcement.text && <AnnouncementBar {...settings.announcement} />}
         <Header nav={nav} user={user ? { name: user.name } : null} />
-        <main id="main" className="min-h-[60vh]">
+        <main id="main" data-storefront className="min-h-[60vh]">
           {children}
         </main>
         <Footer settings={settings} divisions={nav.divisions} departments={nav.departments} />

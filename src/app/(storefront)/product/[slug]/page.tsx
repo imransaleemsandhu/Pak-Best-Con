@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Building2, FileText } from "lucide-react";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ProductGrid } from "@/components/products/product-card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/choice";
 import { SampleNotice, SectionHeading } from "@/components/ui/misc";
 import { ProductGallery } from "@/features/product/product-gallery";
 import { ProductPurchase } from "@/features/product/product-purchase";
@@ -63,15 +64,15 @@ export default async function ProductPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <div className="container-wide py-6 sm:py-8">
+      <div className="container-wide py-8 sm:py-12">
         <Breadcrumbs items={crumbs} />
-        <div className="mt-6 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+        <div className="mt-8 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
           <ProductGallery images={product.images} name={product.name} accent={product.division.accentColor} categoryName={product.category.name} />
           <div className="lg:pt-2">
-            <Link href={`/divisions/${product.division.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold hover:underline" style={{ color: product.division.accentColor }}>
+            <Link href={`/divisions/${product.division.slug}`} className="inline-flex min-h-8 items-center gap-2 text-sm font-medium text-muted hover:text-brand">
               <Building2 className="size-4" aria-hidden /> {product.division.name}
             </Link>
-            <h1 className="text-h1 mt-2">{product.name}</h1>
+            <h1 className="mt-2 text-[clamp(1.75rem,1.35rem+1.6vw,2.5rem)] leading-[1.12]">{product.name}</h1>
             {product.shortDescription && <p className="mt-3 text-base leading-relaxed text-ink-soft">{product.shortDescription}</p>}
             {product.isSampleData && <SampleNotice className="mt-4">Sample listing — description and details are pending business approval.</SampleNotice>}
             <div className="mt-6 border-t border-line pt-6">
@@ -80,18 +81,19 @@ export default async function ProductPage({ params }: Props) {
           </div>
         </div>
 
-        <div className="mt-14 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
-          <section aria-labelledby="desc-heading">
-            <h2 id="desc-heading" className="font-display text-xl font-semibold">
-              Description
-            </h2>
-            <div className="mt-4 space-y-4 whitespace-pre-line leading-relaxed text-ink-soft">{product.description || product.shortDescription}</div>
-          </section>
-          <section aria-labelledby="spec-heading">
-            <h2 id="spec-heading" className="font-display text-xl font-semibold">
-              Specifications
-            </h2>
-            <dl className="mt-4 divide-y divide-line overflow-hidden rounded-[var(--radius-md)] border border-line">
+        {/* Both panels are server-rendered (forceMount) so the full text is in the HTML for search engines. */}
+        <Tabs defaultValue="description" className="mt-16 sm:mt-20">
+          <TabsList className="justify-start gap-0 sm:justify-center" aria-label="Product information">
+            <TabsTrigger value="description" className="h-12 px-5 text-sm uppercase tracking-[0.05em]">Description</TabsTrigger>
+            <TabsTrigger value="specifications" className="h-12 px-5 text-sm uppercase tracking-[0.05em]">Specifications</TabsTrigger>
+          </TabsList>
+          <TabsContent value="description" forceMount className="mx-auto max-w-3xl pt-8 data-[state=inactive]:hidden">
+            <h2 className="sr-only">Description</h2>
+            <div className="space-y-4 whitespace-pre-line text-[1.0625rem] leading-relaxed text-ink-soft">{product.description || product.shortDescription}</div>
+          </TabsContent>
+          <TabsContent value="specifications" forceMount className="mx-auto max-w-3xl pt-8 data-[state=inactive]:hidden">
+            <h2 className="sr-only">Specifications</h2>
+            <dl className="divide-y divide-line overflow-hidden rounded-[var(--radius-md)] border border-line">
               {[
                 { label: "SKU", value: product.variants.length > 1 ? `${product.variants[0]!.sku} (+${product.variants.length - 1} options)` : (product.variants[0]?.sku ?? "—") },
                 { label: "Category", value: product.category.name },
@@ -111,13 +113,13 @@ export default async function ProductPage({ params }: Props) {
                 Technical data sheets and safety data sheets are provided on request. Always follow the label and your local agricultural adviser&apos;s guidance.
               </p>
             ) : null}
-          </section>
-        </div>
+          </TabsContent>
+        </Tabs>
 
         {related.length > 0 && (
-          <section className="mt-20" aria-labelledby="related-heading">
-            <SectionHeading title={<span id="related-heading">You may also need</span>} />
-            <ProductGrid products={related} className="mt-8" />
+          <section className="mt-20 sm:mt-24" aria-labelledby="related-heading">
+            <SectionHeading title={<span id="related-heading">Related products</span>} />
+            <ProductGrid products={related} className="mt-10" />
           </section>
         )}
       </div>

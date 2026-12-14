@@ -1,7 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { PackageSearch } from "lucide-react";
-import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { PageBanner } from "@/components/layout/page-banner";
 import { ProductGrid } from "@/components/products/product-card";
 import { Button } from "@/components/ui/button";
 import { EmptyState, Pagination } from "@/components/ui/misc";
@@ -50,33 +49,21 @@ export async function CatalogView({ params, category, parent, descendantIds }: C
 
   return (
     <>
-      <section className="border-b border-line bg-mist">
-        <div className="container-wide grid items-center gap-6 py-8 sm:py-10 md:grid-cols-[1fr_auto]">
-          <div>
-            <Breadcrumbs items={crumbs} />
-            <h1 className="text-h1 mt-3">{title}</h1>
-            {category?.description && <p className="mt-3 max-w-2xl text-ink-soft">{category.description}</p>}
-            {children.length > 0 && (
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {children.map((c) => (
-                  <li key={c.id}>
-                    <Link href={`/shop/${c.slug}`} className="inline-flex min-h-9 items-center rounded-[var(--radius-sm)] border border-line bg-white px-3.5 text-sm font-medium text-ink hover:border-brand hover:text-brand">
-                      {c.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-          {category?.imagePath && (
-            <div className="relative hidden aspect-[4/3] w-64 overflow-hidden rounded-[var(--radius-lg)] border border-line bg-white shadow-card md:block lg:w-80">
-              <Image src={category.imagePath} alt="" fill sizes="320px" className="object-cover" priority />
-            </div>
-          )}
-        </div>
-      </section>
+      <PageBanner title={title} crumbs={crumbs} intro={category?.description ?? undefined}>
+        {children.length > 0 && (
+          <ul className="flex flex-wrap gap-2" aria-label="Sub-categories">
+            {children.map((c) => (
+              <li key={c.id}>
+                <Link href={`/shop/${c.slug}`} className="inline-flex min-h-10 items-center rounded-full border border-line-strong px-4 text-sm font-medium text-ink transition-colors hover:border-ink">
+                  {c.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </PageBanner>
 
-      <div className="container-wide grid gap-8 py-8 lg:grid-cols-[15.5rem_1fr] lg:gap-10 lg:py-10">
+      <div className="container-wide grid gap-8 py-10 lg:grid-cols-[17rem_1fr] lg:gap-12 lg:py-14">
         <aside className="hidden lg:block" aria-label="Product filters">
           <div className="sticky top-[calc(var(--header-h)+1.5rem)]">
             <FilterSidebar params={params} categories={filterCategories} activeCategory={category?.slug ?? null} divisions={relevantDivisions} />

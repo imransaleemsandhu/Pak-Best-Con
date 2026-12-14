@@ -260,7 +260,7 @@ export function ProductPurchase({ product, countryHint = null }: { product: Prod
         )}
       </div>
 
-      <WhatsAppButton message={message} label="Enquire on WhatsApp" enquiryType="PRODUCT" productId={product.id} size="lg" className="w-full [&>a]:w-full" showDisclaimer />
+      <WhatsAppButton message={message} label="Enquire on WhatsApp" enquiryType="PRODUCT" productId={product.id} size="lg" variant="secondary" className="w-full [&>a]:w-full" showDisclaimer />
 
       <div className="flex items-center gap-2">
         <FavouriteButton productId={product.id} productName={product.name} withLabel />

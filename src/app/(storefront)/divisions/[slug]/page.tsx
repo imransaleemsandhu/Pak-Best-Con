@@ -34,24 +34,22 @@ export default async function DivisionPage({ params }: Props) {
   const groupProducts = own.length < 4 ? await getRelatedGroupProducts(division.id, categories.map((c) => c.id), 8 - own.length) : [];
   const services = Array.isArray(division.services) ? (division.services as string[]) : [];
   const others = all.filter((d) => d.id !== division.id);
-  const accent = division.accentColor;
 
   return (
     <>
-      <section className="relative overflow-hidden border-b border-line bg-mist" style={{ ["--accent" as string]: accent }}>
-        <div className="container-wide relative grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1.1fr_1fr]">
+      <section className="border-b border-line">
+        <div className="container-wide grid items-center gap-10 pb-12 pt-6 sm:pb-16 sm:pt-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div>
             <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/divisions", label: "Our companies" }, { href: `/divisions/${division.slug}`, label: division.shortName }]} />
-            <span className="mt-6 block h-1.5 w-14 rounded-full" style={{ background: accent }} aria-hidden />
-            <h1 className="text-h1 mt-4">{division.name}</h1>
-            <p className="mt-4 text-lg text-ink-soft">{division.tagline}</p>
+            <h1 className="text-h1 mt-6">{division.name}</h1>
+            <p className="mt-3 text-[1.0625rem] text-ink-soft">{division.tagline}</p>
             {division.location && (
               <p className="mt-4 flex items-start gap-2 text-sm text-muted">
                 <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden /> {division.location}
               </p>
             )}
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" style={{ background: accent }}>
+              <Button asChild size="lg">
                 <a href="#enquire">
                   Send an enquiry <ArrowRight />
                 </a>
@@ -59,18 +57,18 @@ export default async function DivisionPage({ params }: Props) {
               <WhatsAppButton message={`Hello PakBestCon, I have an enquiry for ${division.name}.`} enquiryType="GENERAL" size="lg" variant="secondary" label="Chat on WhatsApp" />
             </div>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-xl)] border border-line bg-white shadow-lift">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-lg)] bg-tile">
             {division.heroImage ? (
               <Image src={division.heroImage} alt={`${division.name} products`} fill priority sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="relative font-display text-5xl font-semibold sm:text-6xl" style={{ color: accent }}>
+                <span className="relative font-display text-4xl font-semibold text-ink-soft sm:text-5xl">
                   {division.shortName}
                 </span>
               </div>
             )}
             {division.logoPath && (
-              <div className="absolute bottom-4 left-4 rounded-[var(--radius-sm)] bg-white/95 px-3 py-2 shadow-card">
+              <div className="absolute bottom-4 left-4 rounded-[var(--radius-sm)] bg-white px-3 py-2">
                 <Image src={division.logoPath} alt={`${division.name} logo`} width={140} height={40} className="h-8 w-auto" />
               </div>
             )}
@@ -90,9 +88,7 @@ export default async function DivisionPage({ params }: Props) {
             <ul className="space-y-3">
               {services.map((s) => (
                 <li key={s} className="flex gap-3">
-                  <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-white" style={{ background: accent }}>
-                    <Check className="size-3.5" aria-hidden />
-                  </span>
+                  <Check className="mt-1 size-4 shrink-0 text-ink" aria-hidden />
                   <span className="text-ink">{s}</span>
                 </li>
               ))}
@@ -107,9 +103,9 @@ export default async function DivisionPage({ params }: Props) {
           <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-5">
             {categories.map((c) => (
               <li key={c.id}>
-                <Link href={`/shop/${c.slug}`} className="group lift flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-line bg-white">
-                  <span className="relative aspect-[4/3] bg-mist">{c.imagePath && <Image src={c.imagePath} alt="" fill sizes="(min-width: 1024px) 20vw, 50vw" className="object-cover" />}</span>
-                  <span className="p-4 text-sm font-semibold text-ink group-hover:text-brand">{c.name}</span>
+                <Link href={`/shop/${c.slug}`} className="group block">
+                  <span className="zoom-frame relative block aspect-[4/3] overflow-hidden rounded-[var(--radius-md)] bg-tile">{c.imagePath && <Image src={c.imagePath} alt="" fill sizes="(min-width: 1024px) 20vw, 50vw" className="object-cover" />}</span>
+                  <span className="mt-3 block text-[0.9375rem] font-medium text-ink underline-offset-4 group-hover:underline">{c.name}</span>
                 </Link>
               </li>
             ))}
@@ -138,7 +134,7 @@ export default async function DivisionPage({ params }: Props) {
       )}
 
       <section id="enquire" className="container-wide pb-16">
-        <div className="grid gap-10 rounded-[var(--radius-xl)] border border-line bg-white p-6 shadow-card sm:p-10 lg:grid-cols-[1fr_1.4fr]">
+        <div className="grid gap-10 rounded-[var(--radius-lg)] bg-tile p-6 sm:p-10 lg:grid-cols-[1fr_1.4fr]">
           <div>
             <p className="eyebrow mb-3">Enquiries</p>
             <h2 className="text-h2">Contact {division.shortName}</h2>
@@ -148,16 +144,15 @@ export default async function DivisionPage({ params }: Props) {
         </div>
       </section>
 
-      <section className="border-t border-line bg-mist py-16">
+      <section className="border-t border-line py-16">
         <div className="container-wide">
           <SectionHeading eyebrow="The PakBestCon group" title="Related companies" />
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 grid border-t border-line sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3">
             {others.map((d) => (
               <li key={d.id}>
-                <Link href={`/divisions/${d.slug}`} className="group flex h-full items-start gap-4 rounded-[var(--radius-md)] border border-line bg-white p-4 hover:border-brand/40">
-                  <span className="mt-1 h-10 w-1 shrink-0 rounded-full" style={{ background: d.accentColor }} aria-hidden />
+                <Link href={`/divisions/${d.slug}`} className="group flex h-full items-start gap-4 border-b border-line py-4">
                   <span className="min-w-0">
-                    <span className="block font-semibold text-ink group-hover:text-brand">{d.name}</span>
+                    <span className="block font-semibold text-ink underline-offset-4 group-hover:underline">{d.name}</span>
                     <span className="mt-0.5 line-clamp-2 block text-sm text-muted">{d.tagline}</span>
                   </span>
                 </Link>

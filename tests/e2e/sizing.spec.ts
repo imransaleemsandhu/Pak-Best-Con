@@ -20,7 +20,8 @@ async function gotoSettled(page: Page, url: string) {
       await page.goto(url);
       return;
     } catch (e) {
-      if (attempt >= 3 || !String(e).includes("NS_BINDING_ABORTED")) throw e;
+      // A late router refresh can cancel the navigation: Firefox reports NS_BINDING_ABORTED, WebKit "interrupted by".
+      if (attempt >= 3 || !/NS_BINDING_ABORTED|interrupted by another navigation/.test(String(e))) throw e;
     }
   }
 }

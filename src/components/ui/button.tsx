@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-md)] font-display font-medium tracking-[-0.011em] transition-[background-color,color,box-shadow,transform,border-color] duration-150 ease-out active:translate-y-px disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:shrink-0",
+  "relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-md)] font-display font-[var(--button-weight,500)] tracking-[-0.011em] transition-[background-color,color,box-shadow,transform,border-color] duration-150 ease-out active:translate-y-px disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -15,6 +15,10 @@ export const buttonVariants = cva(
         subtle: "bg-brand-soft text-brand-strong hover:bg-brand/15",
         accent: "bg-brand-soft text-brand-strong ring-1 ring-inset ring-brand/15 hover:bg-signal/60",
         dark: "bg-ink text-white hover:bg-brand-deep",
+        /** On night surfaces: white button, ink text. */
+        inverse: "bg-white text-ink hover:bg-brand-soft",
+        /** Secondary action that should not compete: neutral grey fill. */
+        quiet: "bg-tile text-ink hover:bg-ink hover:text-white",
         whatsapp: "bg-whatsapp text-white hover:bg-whatsapp-strong",
         danger: "bg-danger text-white hover:bg-danger-strong",
         link: "h-auto px-0 text-brand underline-offset-4 hover:underline",

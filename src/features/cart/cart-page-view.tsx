@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageBanner } from "@/components/layout/page-banner";
 import { EmptyState } from "@/components/ui/misc";
 import { useSite } from "@/features/site/site-context";
 import { WhatsAppButton } from "@/features/whatsapp/whatsapp-button";
@@ -11,12 +12,19 @@ import { cartEnquiryMessage } from "@/lib/whatsapp";
 import { useCart } from "./cart-context";
 import { CartLine } from "./cart-line";
 
+const CRUMBS = [
+  { href: "/", label: "Home" },
+  { href: "/cart", label: "Cart" },
+];
+
 /** Full cart page. Reads the same server-calculated cart state as the drawer. */
 export function CartPageView() {
   const { cart } = useCart();
   const site = useSite();
   if (cart.lines.length === 0) {
     return (
+      <>
+      <PageBanner title="Your cart" crumbs={CRUMBS} />
       <div className="container-page py-16">
         <EmptyState
           icon={<ShoppingBag />}
@@ -32,6 +40,7 @@ export function CartPageView() {
           Add products to order online, or collect items for a quotation request.
         </EmptyState>
       </div>
+      </>
     );
   }
   const blocked = cart.lines.some((l) => l.issue === "UNAVAILABLE" || l.issue === "INSUFFICIENT_STOCK");
@@ -41,9 +50,10 @@ export function CartPageView() {
     cart.subtotalMinor > 0 ? formatPrice(cart.subtotalMinor) : undefined,
   );
   return (
-    <div className="container-wide py-8 sm:py-12">
-      <h1 className="text-h1">Your cart</h1>
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_24rem] lg:gap-12">
+    <>
+    <PageBanner title="Your cart" crumbs={CRUMBS} />
+    <div className="container-wide py-10 sm:py-14">
+      <div className="grid gap-8 lg:grid-cols-[1fr_24rem] lg:gap-12">
         <ul className="divide-y divide-line border-y border-line">
           {cart.lines.map((l) => (
             <CartLine key={l.id} line={l} />
@@ -73,7 +83,7 @@ export function CartPageView() {
               </Button>
             )}
             <div className="mt-3">
-              <WhatsAppButton message={message} label="Send cart on WhatsApp" enquiryType="QUOTE" className="w-full [&>a]:w-full" block showDisclaimer />
+              <WhatsAppButton message={message} label="Send cart on WhatsApp" enquiryType="QUOTE" variant="secondary" className="w-full [&>a]:w-full" block showDisclaimer />
             </div>
             <Link href="/shop" className="mt-4 block text-center text-sm font-semibold text-brand hover:underline">
               Continue shopping
@@ -82,5 +92,6 @@ export function CartPageView() {
         </aside>
       </div>
     </div>
+    </>
   );
 }

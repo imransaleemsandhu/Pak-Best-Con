@@ -31,7 +31,7 @@ interface WhatsAppButtonProps extends Omit<ButtonProps, "onClick" | "children"> 
  * Opens WhatsApp click-to-chat with a prefilled message. When no WhatsApp number is configured the same
  * button opens the web enquiry form instead — never a dead button and never an invented number.
  */
-export function WhatsAppButton({ message, label = "Enquire on WhatsApp", enquiryType = "GENERAL", productId, orderNumber, showDisclaimer, className, variant = "whatsapp", ...props }: WhatsAppButtonProps) {
+export function WhatsAppButton({ message, label = "Enquire on WhatsApp", enquiryType = "GENERAL", productId, orderNumber, showDisclaimer, className, variant = "secondary", ...props }: WhatsAppButtonProps) {
   const site = useSite();
   const [open, setOpen] = useState(false);
 
@@ -64,7 +64,7 @@ export function WhatsAppButton({ message, label = "Enquire on WhatsApp", enquiry
     <div className={cn("flex flex-col gap-1.5", className)}>
       <Button asChild variant={variant} {...props}>
         <a href={href} target="_blank" rel="noopener noreferrer" onClick={track}>
-          <WhatsAppIcon />
+          <WhatsAppIcon className={variant === "whatsapp" ? undefined : "text-whatsapp"} />
           {label}
         </a>
       </Button>

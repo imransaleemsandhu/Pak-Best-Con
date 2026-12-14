@@ -4,8 +4,6 @@ export const MOTION = {
   durationBase: 200,
   durationSlow: 320,
   ease: "cubic-bezier(0.2, 0.8, 0.2, 1)",
-  /** Max tilt (degrees) for pointer-driven 3D cards. Kept small on purpose. */
-  tiltMaxDeg: 5,
   revealThreshold: 0.12,
 } as const;
 

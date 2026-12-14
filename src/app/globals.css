@@ -4,7 +4,6 @@
 @theme {
   --font-sans: var(--font-geist-sans), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-display: var(--font-geist-sans), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-serif: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-geist-mono), Consolas, Menlo, monospace;
 
   /* White & light-blue identity (docs/design/DESIGN_DIRECTION.md). Text colours keep >= 4.5:1 on white and mist;
@@ -37,6 +36,14 @@
   --color-danger: #c42b3d;
   --color-danger-strong: #a21f30;
   --color-danger-soft: #fdecee;
+  /* Storefront (2026-12-14 redesign): near-black "night" surfaces for hero, banners, newsletter band and footer;
+     a neutral grey "tile" behind product photography; sale prices in the accessible danger red. */
+  --color-night: #111518;
+  --color-night-raised: #1b2026;
+  --color-night-line: #2a3038;
+  --color-night-muted: #a3adb8;
+  --color-tile: #f4f5f6;
+  --color-sale: #c42b3d;
   --color-whatsapp: #128c4a;
   --color-whatsapp-strong: #0d7039;
 
@@ -62,23 +69,48 @@
   --animate-slide-in-left: slide-in-left 320ms var(--ease-out-soft) both;
   --animate-slide-down: slide-down 200ms var(--ease-out-soft) both;
   --animate-shimmer: shimmer 1.4s linear infinite;
-  --animate-rise: rise 800ms var(--ease-out-soft) both;
-  --animate-float: float 7s ease-in-out infinite;
-  --animate-marquee: marquee 40s linear infinite;
-  --animate-scroll-in: scroll-in linear both;
-  --animate-drift: drift linear both;
+  --animate-rise: rise 500ms var(--ease-out-soft) both;
 
   @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
   @keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.98) } to { opacity: 1; transform: none } }
   @keyframes slide-in-right { from { transform: translateX(100%) } to { transform: none } }
   @keyframes slide-in-left { from { transform: translateX(-100%) } to { transform: none } }
   @keyframes slide-down { from { opacity: 0; transform: translateY(-6px) } to { opacity: 1; transform: none } }
-  @keyframes rise { from { opacity: 0; transform: translateY(24px) } to { opacity: 1; transform: none } }
-  @keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
-  @keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
-  @keyframes scroll-in { from { opacity: 0; transform: translateY(48px) scale(0.98) } to { opacity: 1; transform: none } }
-  @keyframes drift { from { transform: translateY(var(--drift-from, 8%)) } to { transform: translateY(var(--drift-to, -8%)) } }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
   @keyframes shimmer { from { background-position: -400px 0 } to { background-position: 400px 0 } }
+}
+
+/* Storefront design language (docs/architecture/DESIGN_SYSTEM.md "Storefront"). Scoped with :has() so portals
+   (dialogs, drawers, menus, toasts) rendered at <body> level get it too; the admin keeps its own, denser values.
+   - Type: Plus Jakarta Sans; headings semibold (never 700+), modest sizes, gentle negative tracking.
+   - Geometry: small radii (4–10px) and neutral, low shadows: surfaces are separated by space and hairlines, not by
+     floating cards. */
+:root:has([data-storefront]) {
+  --font-sans: var(--font-jakarta), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-jakarta), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --heading-weight: 600;
+  --heading-tracking: -0.018em;
+  --display-tracking: -0.028em;
+  --type-display: clamp(2.25rem, 1.65rem + 2.4vw, 3.5rem);
+  --type-display-lh: 1.08;
+  --type-h1: clamp(1.875rem, 1.55rem + 1.3vw, 2.625rem);
+  --type-h1-lh: 1.12;
+  --type-h2: clamp(1.5rem, 1.3rem + 0.85vw, 2.125rem);
+  --type-h2-lh: 1.16;
+  --type-h3: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-2xl: 14px;
+  --shadow-card: 0 1px 2px rgb(17 21 24 / 0.05);
+  --shadow-lift: 0 8px 24px -12px rgb(17 21 24 / 0.18);
+  --shadow-pop: 0 18px 48px -16px rgb(17 21 24 / 0.22), 0 2px 6px rgb(17 21 24 / 0.05);
+  --button-weight: 600;
+  --eyebrow-font: var(--font-jakarta), sans-serif;
+  --eyebrow-tracking: 0.08em;
+  --eyebrow-color: var(--color-muted);
+  --header-h: 4.5rem;
 }
 
 :root {
@@ -115,8 +147,8 @@
   }
   h1, h2, h3, h4 {
     @apply font-display text-ink;
-    font-weight: 600;
-    letter-spacing: -0.025em;
+    font-weight: var(--heading-weight, 600);
+    letter-spacing: var(--heading-tracking, -0.025em);
     text-wrap: balance;
   }
   p { text-wrap: pretty; }
@@ -169,58 +201,51 @@
   @media (width >= 40rem) { padding-inline: 1.5rem; }
   @media (width >= 64rem) { padding-inline: 2rem; }
 }
-/* Section label: technical kicker in Geist Mono, uppercase, in brand blue. */
+/* Section label: a small uppercase kicker. Admin: Geist Mono in brand blue. Storefront: the body face in muted ink. */
 @utility eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--font-mono);
-  font-size: 0.71875rem;
-  font-weight: 500;
-  letter-spacing: 0.09em;
+  font-family: var(--eyebrow-font, var(--font-mono));
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: var(--eyebrow-tracking, 0.09em);
   text-transform: uppercase;
-  color: var(--color-brand);
+  color: var(--eyebrow-color, var(--color-brand));
 }
 @utility mono-code {
   font-family: var(--font-mono);
   font-size: 0.875em;
   letter-spacing: 0;
 }
-/* Editorial accent: a word or phrase in Instrument Serif italic inside a Geist headline. */
-@utility serif-accent {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
 @utility text-display {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(2.5rem, 1.25rem + 4.8vw, 5.75rem);
-  line-height: 0.98;
-  letter-spacing: -0.05em;
+  font-weight: var(--heading-weight, 600);
+  font-size: var(--type-display, clamp(2.5rem, 1.25rem + 4.8vw, 5.75rem));
+  line-height: var(--type-display-lh, 0.98);
+  letter-spacing: var(--display-tracking, -0.05em);
   color: var(--color-ink);
 }
 @utility text-h1 {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(2rem, 1.55rem + 1.8vw, 3.25rem);
-  line-height: 1.04;
-  letter-spacing: -0.04em;
+  font-weight: var(--heading-weight, 600);
+  font-size: var(--type-h1, clamp(2rem, 1.55rem + 1.8vw, 3.25rem));
+  line-height: var(--type-h1-lh, 1.04);
+  letter-spacing: var(--display-tracking, -0.04em);
 }
 @utility text-h2 {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(1.75rem, 1.3rem + 1.8vw, 3rem);
-  line-height: 1.06;
-  letter-spacing: -0.04em;
+  font-weight: var(--heading-weight, 600);
+  font-size: var(--type-h2, clamp(1.75rem, 1.3rem + 1.8vw, 3rem));
+  line-height: var(--type-h2-lh, 1.06);
+  letter-spacing: var(--display-tracking, -0.04em);
 }
 @utility text-h3 {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(1.125rem, 1.02rem + 0.4vw, 1.375rem);
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  font-weight: var(--heading-weight, 600);
+  font-size: var(--type-h3, clamp(1.125rem, 1.02rem + 0.4vw, 1.375rem));
+  line-height: 1.3;
+  letter-spacing: var(--display-tracking, -0.02em);
 }
 @utility text-lead {
   font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
@@ -251,28 +276,12 @@
     transition-delay: calc(var(--reveal-index, 0) * 60ms);
   }
 
-  /* 3D depth: pointer-driven tilt (set via --tilt-x/--tilt-y from useTilt); hover-capable devices only. */
-  .tilt-surface {
-    transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateZ(0);
-    transition: transform var(--duration-slow) var(--ease-out-soft), box-shadow var(--duration-slow) var(--ease-out-soft);
-    transform-style: preserve-3d;
-    will-change: transform;
-  }
-  /* Depth layers only where pointer tilt is active; touch layouts stay flat and inside their grid. */
-  @media (hover: hover) and (pointer: fine) {
-    .depth-1 { transform: translateZ(14px); }
-    .depth-2 { transform: translateZ(28px); }
-  }
-
   /* Hero entrance: staggered rise (above the fold, so CSS-only and never hidden without JS for long). */
-  .rise { animation: var(--animate-rise); animation-delay: calc(var(--rise-index, 0) * 90ms); }
-  .float-soft { animation: var(--animate-float); }
-  .marquee-track { animation: var(--animate-marquee); }
-  @media (hover: hover) { .marquee:hover .marquee-track { animation-play-state: paused; } }
+  .rise { animation: var(--animate-rise); animation-delay: calc(var(--rise-index, 0) * 60ms); }
 
   /* Image zoom inside a clipped frame (cards, banners). */
-  .zoom-frame img { transition: transform 900ms var(--ease-out-soft); }
-  @media (hover: hover) { .group:hover .zoom-frame img, .zoom-frame:hover img { transform: scale(1.05); } }
+  .zoom-frame img { transition: transform 600ms var(--ease-out-soft); }
+  @media (hover: hover) { .group:hover .zoom-frame img, .zoom-frame:hover img { transform: scale(1.03); } }
 
   .lift {
     transition: transform var(--duration-base) var(--ease-out-soft), box-shadow var(--duration-base) var(--ease-out-soft), border-color var(--duration-base);
@@ -283,18 +292,6 @@
   }
 }
 
-/* Scroll-driven motion (CSS scroll timelines: no JavaScript, no scroll hijacking). Browsers without support show
-   the final, static state. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .scroll-in { animation: var(--animate-scroll-in); animation-timeline: view(); animation-range: entry 0% cover 28%; }
-    .scroll-drift { animation: var(--animate-drift); animation-timeline: view(); animation-range: cover 0% cover 100%; }
-    .scroll-grow { animation: scroll-grow linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
-    .scroll-tint { animation: scroll-tint linear both; animation-timeline: view(); animation-range: entry 10% cover 40%; }
-  }
-}
-@keyframes scroll-grow { from { clip-path: inset(6% 7% 6% 7% round var(--radius-2xl)); transform: scale(0.96) } to { clip-path: inset(0 0 0 0 round var(--radius-2xl)); transform: none } }
-@keyframes scroll-tint { from { background-color: var(--color-canvas) } to { background-color: var(--color-brand-soft) } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -304,9 +301,8 @@
     scroll-behavior: auto !important;
   }
   .reveal-pending { opacity: 1 !important; transform: none !important; }
-  .rise, .float-soft, .marquee-track { animation: none !important; }
+  .rise { animation: none !important; }
   .zoom-frame img { transform: none !important; }
-  .tilt-surface { transform: none !important; }
   .skeleton { animation: none; }
 }
 

@@ -1,43 +1,64 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { Hero } from "@/components/home/hero";
-import { ProductOrbit } from "@/components/home/product-orbit";
-import { ProductRail } from "@/components/home/product-rail";
-import { Reveal } from "@/components/motion/reveal";
+import { Hero, ServiceBar, type HeroBenefit } from "@/components/home/hero";
 import { ProductCard } from "@/components/products/product-card";
+import { ArrowLink } from "@/components/ui/arrow-link";
 import { Button } from "@/components/ui/button";
 import { LOGO, SITE } from "@/config/site";
-import { EnquiryForm } from "@/features/enquiries/enquiry-form";
-import { countActiveProducts, getCategoryTree, getDivisions, getFeaturedProducts, getNewestProducts } from "@/services/catalog/queries";
-import { getSettings } from "@/services/settings";
+import { formatPrice } from "@/lib/money";
+import { cn } from "@/lib/utils";
+import { getCategoryProductCounts, getCategoryTree, getDivisions, getFeaturedProducts } from "@/services/catalog/queries";
+import { getSettings, type Settings } from "@/services/settings";
 
 export const revalidate = 300;
 
-/** Factual description of how ordering works (payment methods and review step exist in the checkout and admin). */
-const PROCESS = [
-  { title: "Order online", text: "Add products to your cart and pay cash on delivery or by bank transfer. The delivery charge is shown before you confirm." },
-  { title: "Or ask for a quotation", text: "Bulk quantities, private label, made-to-order or export — the company that makes the product replies with a price." },
-  { title: "Checked before dispatch", text: "Our team reviews every order before it leaves. Signed-in customers follow its status from their account." },
-  { title: "Freight quoted separately", text: "Delivery for retail orders is charged at checkout; freight for bulk and export orders is quoted with the price." },
-];
+/** Ordering facts for the service bar, derived from the live commerce settings (nothing the store does not do). */
+function benefitsFrom(commerce: Settings["commerce"]): HeroBenefit[] {
+  const pay = [commerce.codEnabled && "cash on delivery", commerce.bankTransferEnabled && "bank transfer"].filter(Boolean) as string[];
+  const list: HeroBenefit[] = [];
+  if (pay.length) list.push({ icon: "wallet", title: "Pay your way", text: pay.join(" or ").replace(/^./, (c) => c.toUpperCase()) });
+  list.push(
+    commerce.freeDeliveryThresholdMinor !== null
+      ? { icon: "truck", title: `Free delivery over ${formatPrice(commerce.freeDeliveryThresholdMinor)}`, text: "Otherwise shown before you confirm" }
+      : { icon: "truck", title: "Delivery charge upfront", text: "Shown before you confirm the order" },
+  );
+  list.push({ icon: "check", title: "Checked before dispatch", text: "Our team reviews every order" });
+  if (commerce.quoteEnabled) list.push({ icon: "quote", title: "Bulk and export quotes", text: "Priced by the company that makes it" });
+  return list;
+}
 
-const NUMBER_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
-const inWords = (n: number) => NUMBER_WORDS[n] ?? String(n);
-
-const textLink = "inline-flex items-center gap-1.5 py-2 text-sm font-medium text-ink underline decoration-line-strong underline-offset-[6px] transition-colors hover:text-brand hover:decoration-brand";
+function SectionHead({ id, title, intro, href, cta }: { id: string; title: string; intro?: string; href?: string; cta?: string }) {
+  return (
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
+      <div className="max-w-2xl">
+        <h2 id={id} className="text-h2">
+          {title}
+        </h2>
+        {intro && <p className="mt-2 text-ink-soft">{intro}</p>}
+      </div>
+      {href && cta && (
+        <ArrowLink href={href} className="-mb-2 shrink-0 self-start sm:self-auto">
+          {cta}
+        </ArrowLink>
+      )}
+    </div>
+  );
+}
 
 export default async function HomePage() {
-  const [settings, divisions, tree, featured, productCount] = await Promise.all([getSettings(), getDivisions(), getCategoryTree(), getFeaturedProducts(10), countActiveProducts()]);
-  const newest = await getNewestProducts(4, featured.map((p) => p.id));
-  const departments = tree.roots.slice(0, 7);
+  const [settings, divisions, tree, featured, direct] = await Promise.all([getSettings(), getDivisions(), getCategoryTree(), getFeaturedProducts(10), getCategoryProductCounts()]);
+
+  // Departments with their product counts rolled up from sub-categories (only departments that have products).
+  const departments = tree.roots
+    .map((r) => ({ ...r, count: (direct.get(r.id) ?? 0) + r.children.reduce((s, c) => s + (direct.get(c.id) ?? 0), 0) }))
+    .filter((d) => d.count > 0);
+  // Promotion: the first featured product genuinely on sale (a lower price than its compare-at price) with a photo.
+  const offer = featured.find((p) => p.image && p.minPriceMinor !== null && p.compareAtMinor !== null && p.compareAtMinor > p.minPriceMinor) ?? null;
   const surgical = divisions.find((d) => d.slug === "is-sandhu-surgical");
   const surgicalRoot = tree.roots.find((c) => c.slug === "surgical-instruments");
-  // Photographed products only (line drawings read poorly at an angle in the 3D ring).
-  const orbitImages = [...featured, ...newest]
-    .filter((p) => p.image && !p.image.url.includes("/images/surgical/"))
-    .slice(0, 12)
-    .map((p) => ({ src: p.image!.url, alt: p.name }));
+  const companies = divisions.filter((d) => d.heroImage && d._count.products > 0).sort((a, b) => b._count.products - a._count.products).slice(0, 3);
+  const productCount = departments.reduce((s, d) => s + d.count, 0);
+
   const appUrl = process.env.APP_URL ?? "http://localhost:3100";
   const orgJsonLd = {
     "@context": "https://schema.org",
@@ -49,264 +70,163 @@ export default async function HomePage() {
     subOrganization: divisions.map((d) => ({ "@type": "Organization", name: d.name })),
   };
 
+  // Up to six departments: one large tile, one wide, two small, two wide (lg); a large tile then pairs below lg.
+  const shown = Math.min(departments.length, 6);
+  const tileClass = ["lg:col-span-2 lg:row-span-2", "lg:col-span-2", "", "", "lg:col-span-2", "lg:col-span-2"];
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd).replace(/</g, "\\u003c") }} />
-      <Hero eyebrow={settings.hero.eyebrow} title={settings.hero.title} subtitle={settings.hero.subtitle} departments={departments.map((d) => ({ slug: d.slug, name: d.name }))} />
+      <Hero eyebrow={settings.hero.eyebrow} title={settings.hero.title} subtitle={settings.hero.subtitle} />
+      <ServiceBar items={benefitsFrom(settings.commerce)} />
 
-      {/* ── Departments: editorial index. Rows reveal a photograph on hover/focus (desktop); thumbnails on touch. ── */}
-      <section className="container-wide py-20 sm:py-28" aria-labelledby="departments-heading">
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <p className="eyebrow">Index</p>
-            <h2 id="departments-heading" className="text-h2 mt-3 max-w-[12ch]">
-              Shop by <span className="serif-accent">department</span>
-            </h2>
-            <p className="mt-4 max-w-sm text-ink-soft">Every department is run by the company that makes or supplies its products — from Sialkot surgical steel to plant growth regulators.</p>
-            <Link href="/shop" className={`${textLink} mt-4`}>
-              All {productCount} products <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </div>
-          <ol className="border-t border-ink lg:col-span-8">
-            {departments.map((c, i) => (
-              <li key={c.id} className="border-b border-line">
-                <Link href={`/shop/${c.slug}`} className="group relative grid grid-cols-[auto_1fr_auto] items-center gap-4 py-5 sm:gap-6 sm:py-6">
-                  <span className="w-8 font-mono text-xs text-muted tabular">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="flex min-w-0 items-center gap-4">
-                    {c.imagePath && (
-                      <span className="relative size-14 shrink-0 overflow-hidden rounded-[var(--radius-md)] bg-stone md:hidden">
-                        <Image src={c.imagePath} alt="" fill sizes="56px" className="object-cover" />
-                      </span>
-                    )}
-                    <span className="min-w-0">
-                      <span className="block text-[clamp(1.25rem,1rem+1vw,1.875rem)] font-semibold leading-tight tracking-[-0.03em] text-ink transition-colors group-hover:text-brand">{c.name}</span>
-                      {c.description && <span className="mt-1 line-clamp-1 block text-sm text-muted">{c.description}</span>}
+      {/* ── Departments: image-led tiles with live product counts ── */}
+      {departments.length > 0 && (
+        <section className="container-wide pt-16 sm:pt-20" aria-labelledby="departments-heading">
+          <SectionHead id="departments-heading" title="Shop by department" intro={`${productCount} products from the companies of the PakBestCon group.`} href="/shop" cta="All products" />
+          <ul className="mt-8 grid auto-rows-[10.5rem] gap-3 sm:auto-rows-[14rem] sm:grid-cols-2 sm:gap-4 lg:grid-cols-4 lg:auto-rows-[15rem]">
+            {departments.slice(0, shown).map((d, i) => (
+              <li key={d.id} className={cn("min-w-0", tileClass[i], i === 0 && "sm:col-span-2 sm:row-span-2 lg:col-span-2", i > 0 && i === shown - 1 && (shown - 1) % 2 === 1 && "sm:col-span-2")}>
+                <Link href={`/shop/${d.slug}`} className="zoom-frame group relative flex h-full flex-col justify-end overflow-hidden rounded-[var(--radius-lg)] bg-night p-5 text-white sm:p-6">
+                  {d.imagePath && <Image src={d.imagePath} alt="" fill sizes={i === 0 ? "(min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw"} className="object-cover" />}
+                  <span aria-hidden className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-night/85 to-transparent" />
+                  <span className="relative">
+                    <span className={cn("block font-semibold leading-tight underline-offset-4 group-hover:underline", i === 0 ? "text-xl sm:text-2xl" : "text-lg")}>{d.name}</span>
+                    <span className="mt-1 block text-sm text-white/75 tabular">
+                      {d.count} product{d.count === 1 ? "" : "s"}
                     </span>
                   </span>
-                  <ArrowUpRight className="size-5 text-muted transition-[color,transform] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand motion-reduce:transition-none" aria-hidden />
-                  {c.imagePath && (
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute right-16 top-1/2 z-10 hidden aspect-[4/3] w-56 -translate-y-1/2 rotate-[-2deg] scale-95 overflow-hidden rounded-[var(--radius-lg)] bg-stone opacity-0 shadow-[var(--shadow-pop)] transition-[opacity,transform] duration-300 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 md:block motion-reduce:transition-none"
-                    >
-                      <Image src={c.imagePath} alt="" fill sizes="224px" className="object-cover" />
-                    </span>
-                  )}
                 </Link>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      {/* ── The catalogue in the round: pinned, scroll-driven 3D ring of real product photographs ── */}
-      {orbitImages.length >= 6 && (
-        <ProductOrbit images={orbitImages}>
-          <p className="eyebrow">The catalogue</p>
-          <h2 id="orbit-heading" className="text-h2 mt-3 max-w-[14ch]">
-            {productCount} products, <span className="serif-accent">{inWords(divisions.length).toLowerCase()} companies</span>
-          </h2>
-          <p className="mt-4 max-w-sm text-ink-soft">Footwear, denim, sports equipment, instruments and chemicals — photographed as they are sold, with prices online or on request.</p>
-          <Button asChild className="mt-7">
-            <Link href="/shop">
-              Browse everything <ArrowRight />
-            </Link>
-          </Button>
-        </ProductOrbit>
-      )}
-
-      {/* ── Featured: horizontal rail ── */}
-      {featured.length > 0 && (
-        <section className="container-wide py-20 sm:py-28" aria-labelledby="featured-heading">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="eyebrow">Featured</p>
-              <h2 id="featured-heading" className="text-h2 mt-3">
-                Selected from across the group
-              </h2>
-            </div>
-            <Link href="/shop" className={textLink}>
-              View all products <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </div>
-          <div className="mt-8">
-            <ProductRail label="featured products">
-              {featured.map((p) => (
-                <li key={p.id} className="w-[72vw] max-w-[19rem] shrink-0 snap-start sm:w-[42vw] lg:w-[23%]">
-                  <ProductCard product={p} className="h-full" />
-                </li>
-              ))}
-            </ProductRail>
-          </div>
-        </section>
-      )}
-
-      {/* ── Sialkot instruments: sticky image, scrolling chapters (one per real sub-category) ── */}
-      {surgical && surgicalRoot && (
-        <section className="bg-brand-deep text-white" aria-labelledby="surgical-heading">
-          <div className="container-wide grid gap-12 py-20 sm:py-28 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-6">
-              <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
-                <div className="scroll-grow relative aspect-[4/5] overflow-hidden rounded-[var(--radius-2xl)] bg-stone sm:aspect-[5/4] lg:aspect-[4/5]">
-                  <Image src="/images/products/surgical/instrument-tray-studio.webp" alt="Stainless-steel instrument tray from IS Sandhu Surgical" fill sizes="(min-width: 1024px) 44vw, 92vw" className="object-cover" />
-                </div>
-              </div>
-            </div>
-            <div className="lg:col-span-6 lg:py-16">
-              <p className="eyebrow text-signal!">Sialkot · since 1979</p>
-              <h2 id="surgical-heading" className="text-h2 mt-3 max-w-[16ch] text-white!">
-                Instruments in <span className="serif-accent">polished</span> stainless steel
-              </h2>
-              <p className="mt-5 max-w-md text-white/70">{surgical.tagline}</p>
-              <ol className="mt-14 space-y-4">
-                {surgicalRoot.children.map((c, i) => (
-                  <li key={c.id} className="scroll-in">
-                    <Link href={`/shop/${c.slug}`} className="group block rounded-[var(--radius-xl)] border border-white/12 p-6 transition-colors hover:border-signal/60 hover:bg-white/[0.04] sm:p-8">
-                      <span className="font-mono text-xs text-signal">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="mt-3 flex items-center justify-between gap-4">
-                        <span className="text-[clamp(1.25rem,1.05rem+0.8vw,1.75rem)] font-semibold tracking-[-0.03em]">{c.name}</span>
-                        <ArrowUpRight className="size-5 shrink-0 text-white/50 transition-colors group-hover:text-signal" aria-hidden />
-                      </span>
-                      {c.description && <span className="mt-2 block max-w-md text-[0.9375rem] leading-relaxed text-white/65">{c.description}</span>}
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-              <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-                <Button asChild variant="secondary" size="lg" className="border-white bg-white text-ink hover:bg-brand-soft">
-                  <Link href={`/shop/${surgicalRoot.slug}`}>
-                    Shop instruments <ArrowRight />
-                  </Link>
-                </Button>
-                <Button asChild size="lg" variant="ghost" className="text-white hover:bg-white/10">
-                  <Link href={`/divisions/${surgical.slug}`}>About {surgical.shortName}</Link>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* ── New arrivals: plain four-up grid ── */}
-      {newest.length > 0 && (
-        <section className="container-wide py-20 sm:py-28" aria-labelledby="new-heading">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="eyebrow">Just added</p>
-              <h2 id="new-heading" className="text-h2 mt-3">
-                New in the catalogue
-              </h2>
-            </div>
-            <Link href="/shop?sort=newest" className={textLink}>
-              Shop new arrivals <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </div>
-          <ul className="mt-10 grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
-            {newest.map((p) => (
-              <li key={p.id}>
-                <ProductCard product={p} className="h-full" />
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      {/* ── The group: proprietor portrait (moved out of the hero) and the company directory ── */}
-      <section className="scroll-tint border-y border-line py-20 sm:py-28" aria-labelledby="story-heading">
-        <div className="container-wide grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16 [&>*]:min-w-0">
-          <Reveal className="lg:col-span-5">
-            <figure className="mx-auto max-w-sm lg:mx-0">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-xl)] bg-ink">
-                {/* Owner-supplied photo (Related Material/Background.jpeg), cropped only — scripts/assets/prepare_person_image.py */}
-                <Image src="/images/people/proprietor-portrait.webp" alt="Portrait at an office desk, Pak Bestcon Chemicals" fill sizes="(min-width: 1024px) 24rem, 80vw" className="object-cover object-[50%_30%]" />
-              </div>
-              <figcaption className="mt-3 font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-muted">Pak Bestcon Chemicals · Lahore</figcaption>
-            </figure>
-          </Reveal>
-          <div className="lg:col-span-7">
-            <p className="eyebrow">The group</p>
-            <h2 id="story-heading" className="text-h2 mt-3 max-w-[18ch]">
-              {inWords(divisions.length)} specialist companies, <span className="serif-accent">one point of contact</span>
-            </h2>
-            <p className="text-lead mt-6 max-w-2xl">
-              PakBestCon brings together manufacturers and traders in Lahore and Sialkot. Each company keeps its own speciality; enquiries go to the company that makes or supplies the product, and the
-              group coordinates quotations, orders and delivery.
-            </p>
-            <ul className="mt-10 border-t border-line-strong">
-              {divisions.map((d) => (
-                <li key={d.id} className="border-b border-line-strong/70">
-                  <Link href={`/divisions/${d.slug}`} className="group flex items-center gap-4 py-4">
-                    <span className="size-2.5 shrink-0 rounded-full" style={{ background: d.accentColor }} aria-hidden />
-                    <span className="min-w-0 flex-1 truncate font-medium text-ink transition-colors group-hover:text-brand">{d.name}</span>
-                    <span className="shrink-0 font-mono text-xs text-muted tabular">{d._count.products > 0 ? `${d._count.products} products` : "Enquiries"}</span>
-                    <ArrowRight className="size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand motion-reduce:transition-none" aria-hidden />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link href="/about" className={`${textLink} mt-6`}>
-              About the group <ArrowRight className="size-4" aria-hidden />
-            </Link>
-          </div>
-        </div>
-      </section>
+      {/* ── Featured products ── */}
+      {featured.length > 0 && (
+        <section className="container-wide pt-20 sm:pt-24" aria-labelledby="featured-heading">
+          <SectionHead id="featured-heading" title="Featured products" href="/shop" cta="Shop all" />
+          <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {featured.map((p, i) => (
+              // Full rows only: 10 = 2×5 (xl) = 5×2 (mobile); 8 at 4 columns, 9 at 3 columns.
+              <li key={p.id} className={cn("min-w-0", i >= 9 && "md:max-lg:hidden", i >= 8 && "lg:max-xl:hidden")}>
+                <ProductCard product={p} className="h-full" priority={i < 2} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-      {/* ── How ordering works: numbered columns, no icons ── */}
-      <section className="container-wide py-20 sm:py-28" aria-labelledby="process-heading">
-        <p className="eyebrow">How ordering works</p>
-        <h2 id="process-heading" className="text-h2 mt-3 max-w-[20ch]">
-          Straightforward ordering, <span className="serif-accent">checked by people</span>
+      {/* ── Offer: a real sale (current price below the compare-at price), image-led split ── */}
+      {offer && (
+        <section className="container-wide pt-20 sm:pt-24" aria-labelledby="offer-heading">
+          <div className="grid items-center overflow-hidden rounded-[var(--radius-lg)] bg-tile md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+            <div className="relative aspect-square">
+              <Image src={offer.image!.url} alt={offer.image!.alt} fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
+            </div>
+            <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
+              <p className="text-sm font-semibold text-sale">On sale</p>
+              <h2 id="offer-heading" className="text-h2 mt-2">
+                {offer.name}
+              </h2>
+              {offer.shortDescription && <p className="mt-3 max-w-md text-ink-soft">{offer.shortDescription}</p>}
+              <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="text-2xl font-semibold text-sale tabular">{formatPrice(offer.minPriceMinor!)}</span>
+                <span className="text-muted line-through tabular">
+                  <span className="sr-only">was </span>
+                  {formatPrice(offer.compareAtMinor!)}
+                </span>
+                {offer.isSamplePrice && <span className="text-xs text-muted">Illustrative price</span>}
+              </p>
+              <div className="mt-7">
+                <Button asChild size="lg">
+                  <Link href={`/product/${offer.slug}`}>View product</Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Spotlight: surgical instruments (night, editorial list) ── */}
+      {surgical && surgicalRoot && (
+        <section className="mt-20 bg-night text-white sm:mt-24" aria-labelledby="surgical-heading">
+          <div className="container-wide grid items-center gap-10 py-16 sm:py-20 lg:grid-cols-2 lg:gap-16">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-lg)] bg-night-raised">
+              <Image src="/images/products/surgical/instrument-tray-studio.webp" alt="Stainless-steel instrument tray from IS Sandhu Surgical" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+            </div>
+            <div>
+              <p className="text-sm font-medium text-night-muted">{surgical.name} · Sialkot</p>
+              <h2 id="surgical-heading" className="text-h2 mt-3 text-white!">
+                Surgical instruments
+              </h2>
+              <p className="mt-3 max-w-md text-night-muted">{surgical.tagline}</p>
+              <ul className="mt-7 border-t border-night-line">
+                {surgicalRoot.children.map((c) => (
+                  <li key={c.id} className="border-b border-night-line">
+                    <Link href={`/shop/${c.slug}`} className="group flex min-h-12 items-center justify-between gap-4 py-2 text-white/90 hover:text-white">
+                      <span>{c.name}</span>
+                      <span aria-hidden className="text-white/40 transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-white motion-reduce:transition-none">
+                        →
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-8">
+                <Button asChild variant="inverse" size="lg">
+                  <Link href={`/shop/${surgicalRoot.slug}`}>Shop all instruments</Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── How ordering works: numbered steps, no cards ── */}
+      <section className="container-wide pt-20 sm:pt-24" aria-labelledby="process-heading">
+        <h2 id="process-heading" className="text-h2">
+          How ordering works
         </h2>
-        <ol className="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {PROCESS.map((s, i) => (
-            <Reveal as="li" key={s.title} index={i} className="border-t border-ink pt-5">
-              <span className="font-mono text-xs text-brand">{String(i + 1).padStart(2, "0")}</span>
-              <h3 className="mt-6 text-lg font-semibold tracking-[-0.02em]">{s.title}</h3>
-              <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-soft">{s.text}</p>
-            </Reveal>
+        <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-line md:border-t md:border-line">
+          {[
+            { title: "Order online", text: "Add products to your cart and pay by cash on delivery or bank transfer. The delivery charge is shown before you confirm.", href: "/shop", cta: "Start shopping" },
+            { title: "Or ask for a quotation", text: "Bulk quantities, private label, made-to-order or export: the company that makes the product replies with a price.", href: "/contact", cta: "Request a quote" },
+            { title: "Follow your order", text: "Our team reviews every order before it leaves. Signed-in customers follow its status from their account.", href: "/account/orders", cta: "Your orders" },
+          ].map((c, i) => (
+            <li key={c.title} className="border-t border-line pt-6 md:border-t-0 md:px-8 md:pt-8 md:first:pl-0 md:last:pr-0">
+              <span className="text-sm font-semibold text-muted tabular">0{i + 1}</span>
+              <h3 className="text-h3 mt-3">{c.title}</h3>
+              <p className="mt-2 leading-relaxed text-ink-soft">{c.text}</p>
+              <ArrowLink href={c.href} className="mt-3">
+                {c.cta}
+              </ArrowLink>
+            </li>
           ))}
         </ol>
       </section>
 
-      {/* ── Enquiries ── */}
-      <section className="container-wide pb-12" id="enquire" aria-labelledby="enquire-heading">
-        <div className="grid gap-10 rounded-[var(--radius-2xl)] bg-mist p-6 ring-1 ring-line sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-14">
-          <div className="lg:col-span-4">
-            <p className="eyebrow">Enquiries and quotations</p>
-            <h2 id="enquire-heading" className="text-h2 mt-3">
-              Tell us what <span className="serif-accent">you need</span>
-            </h2>
-            <p className="mt-4 text-ink-soft">Send the products, quantities and destination. We reply by e-mail or phone, usually with a quotation. Wholesale and export enquiries are welcome.</p>
-            <dl className="mt-8 space-y-5 text-sm">
-              {settings.contact.phones.length > 0 && (
-                <div>
-                  <dt className="eyebrow text-muted!">Phone</dt>
-                  <dd className="mt-1.5 space-y-0.5">
-                    {settings.contact.phones.map((p) => (
-                      <a key={p} className="block text-base font-medium text-ink hover:text-brand" href={`tel:${p.replace(/[^\d+]/g, "")}`}>
-                        {p}
-                      </a>
-                    ))}
-                  </dd>
-                </div>
-              )}
-              {settings.contact.email && (
-                <div>
-                  <dt className="eyebrow text-muted!">E-mail</dt>
-                  <dd className="mt-1.5">
-                    <a className="break-all text-base font-medium text-ink hover:text-brand" href={`mailto:${settings.contact.email}`}>
-                      {settings.contact.email}
-                    </a>
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </div>
-          <div className="lg:col-span-8">
-            <EnquiryForm type="QUOTE" showQuantity submitLabel="Request a quotation" />
-          </div>
-        </div>
-      </section>
+      {/* ── The companies (in place of a blog: the group has no news feed) ── */}
+      {companies.length > 0 && (
+        <section className="container-wide pt-20 sm:pt-24" aria-labelledby="companies-heading">
+          <SectionHead id="companies-heading" title="The companies behind the catalogue" intro="Each keeps its own speciality; your enquiry goes to the one that makes or supplies the product." href="/divisions" cta="All companies" />
+          <ul className="mt-8 grid gap-10 md:grid-cols-3 md:gap-6">
+            {companies.map((d) => (
+              <li key={d.id} className="min-w-0">
+                <Link href={`/divisions/${d.slug}`} className="group block">
+                  <span className="zoom-frame relative block aspect-[3/2] overflow-hidden rounded-[var(--radius-lg)] bg-tile">
+                    <Image src={d.heroImage!} alt="" fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
+                  </span>
+                  <span className="mt-4 block text-sm text-muted tabular">{d._count.products} products</span>
+                  <span className="mt-1 block text-lg font-semibold leading-snug text-ink underline-offset-4 group-hover:underline">{d.name}</span>
+                  <span className="mt-1.5 line-clamp-2 block text-ink-soft">{d.tagline}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }
