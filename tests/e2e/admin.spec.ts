@@ -120,13 +120,51 @@ test.describe.serial("admin management journeys", () => {
   });
   test.afterAll(async () => page.context().close());
 
-  test("dashboard shows live figures", async () => {
+  test("dashboard shows live figures scoped by one date range", async () => {
     await page.goto("/admin");
     await page.waitForLoadState("networkidle");
+    const main = page.getByRole("main");
     await expect(page.getByRole("heading", { name: /welcome/i })).toBeVisible();
-    for (const label of ["Paid revenue (30 days)", "Total orders", "Pending orders", "Customers", "Products", "Low stock", "Out of stock"]) {
-      await expect(page.getByRole("main").getByText(label, { exact: true })).toBeVisible();
+    for (const title of ["Order pipeline", "Inventory health", "Enquiries", "Top products", "Sales by category", "Latest orders"]) {
+      await expect(main.getByRole("heading", { name: title, exact: true })).toBeVisible();
     }
+    for (const label of ["Orders placed", "Average order value", "New customers"]) await expect(main.getByText(label, { exact: true }).first()).toBeVisible();
+    const range = page.getByRole("navigation", { name: "Date range" });
+    await expect(range.getByRole("link", { name: "30 days" })).toHaveAttribute("aria-current", "page");
+    await range.getByRole("link", { name: "7 days" }).click();
+    await expect(page).toHaveURL(/\/admin\?range=7$/);
+    await expect(range.getByRole("link", { name: "7 days" })).toHaveAttribute("aria-current", "page");
+    // The revenue chart reads day by day from the keyboard, and its data is also available as a table.
+    // With no payments in the period the chart says so instead of drawing a flat line.
+    const chart = main.getByRole("application", { name: /^Paid revenue, 7 days/ });
+    await expect(chart.or(main.getByText("No payments recorded in this period."))).toBeVisible();
+    if (await chart.isVisible()) {
+      await chart.focus();
+      await page.keyboard.press("End");
+      await expect(main.getByRole("status").filter({ hasText: "Paid revenue" })).toBeVisible();
+    }
+    await main.getByText("Show as table").first().click();
+    await expect(main.getByRole("table", { name: "Paid revenue" }).getByRole("row")).toHaveCount(8);
+  });
+
+  test("sidebar collapses to a rail and remembers it; search jumps to a page", async () => {
+    await page.goto("/admin");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "Collapse sidebar" }).click();
+    await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: "Orders" })).toBeVisible();
+    await page.getByRole("button", { name: "Expand sidebar" }).click();
+    await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
+
+    await page.keyboard.press("Control+k");
+    const dialog = page.getByRole("dialog", { name: "Search the admin" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("combobox").fill("size");
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/admin\/size-charts$/);
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByText("Size charts")).toBeVisible();
   });
 
   test("create a product with a variant and specification", async () => {
@@ -370,7 +408,8 @@ test.describe.serial("admin management journeys", () => {
   test("sign out ends the admin session", async () => {
     await page.goto("/admin");
     await page.waitForLoadState("networkidle");
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await page.getByRole("button", { name: /^Account:/ }).click();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/admin\/login/);
     await page.goto("/admin/orders");
     await page.waitForLoadState("networkidle");

@@ -15,7 +15,8 @@ describe.skipIf(!hasDb)("commerce integration", async () => {
   const { getCustomerOrder, getOrderWithToken, recordPayment, updateOrderStatus } = await import("@/services/orders/orders");
   const { adjustStock } = await import("@/services/admin/inventory");
   const { deleteProduct } = await import("@/services/admin/products");
-  const { getDashboardStats } = await import("@/services/admin/dashboard");
+  const { getDashboardAnalytics } = await import("@/services/admin/dashboard");
+  const paidToday = async () => (await getDashboardAnalytics(7)).current.paidRevenueMinor;
 
   const tag = randomUUID().slice(0, 8);
   const commerce = { deliveryFeeMinor: 25000, freeDeliveryThresholdMinor: null, deliveryFeeIsSample: false, codEnabled: true, bankTransferEnabled: true, quoteEnabled: true, bankTransferInstructions: "" };
@@ -120,12 +121,12 @@ describe.skipIf(!hasDb)("commerce integration", async () => {
 
   it("counts revenue only once a payment is recorded", async () => {
     await db.productVariant.update({ where: { id: variantId }, data: { stockQuantity: 5 } });
-    const before = (await getDashboardStats()).revenue.allTimeMinor;
+    const before = await paidToday();
     const placed = await placeOrder({ cartId: await cartWith(1), userId: null, data: { ...data(), paymentMethod: "BANK_TRANSFER" }, commerce });
-    expect((await getDashboardStats()).revenue.allTimeMinor).toBe(before);
+    expect(await paidToday()).toBe(before);
     await recordPayment(placed.orderId, staffId, "REF-1");
     const order = await db.order.findUniqueOrThrow({ where: { id: placed.orderId } });
-    expect((await getDashboardStats()).revenue.allTimeMinor).toBe(before + order.totalMinor);
+    expect(await paidToday()).toBe(before + order.totalMinor);
   });
 
   it("isolates customers: only the owner or the secret token opens an order", async () => {

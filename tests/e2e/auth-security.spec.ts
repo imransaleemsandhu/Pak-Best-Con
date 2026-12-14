@@ -87,7 +87,8 @@ test.describe("logout", () => {
     const old = (await context.cookies()).find((c) => c.name === "pbc_admin");
     expect(old).toBeTruthy();
 
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await page.getByRole("button", { name: /^Account:/ }).click();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/admin\/login$/);
     expect((await context.cookies()).some((c) => c.name === "pbc_admin")).toBe(false);
     await page.goBack();
