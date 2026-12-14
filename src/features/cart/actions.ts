@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { parseOrThrow, runAction, type ActionResult } from "@/lib/errors";
+import { SIZE_SYSTEMS } from "@/lib/sizing/catalog";
 import { quantitySchema } from "@/lib/validation/common";
 import { addToCart, changeCartVariant, getCart, removeCartItem, setCartQuantity, type CartView } from "@/services/cart";
 
@@ -11,10 +12,10 @@ export async function getCartAction(): Promise<ActionResult<CartView>> {
   return runAction(() => getCart());
 }
 
-export async function addToCartAction(variantId: string, quantity: number): Promise<ActionResult<{ cart: CartView; adjusted: boolean }>> {
+export async function addToCartAction(variantId: string, quantity: number, sizeSystem?: string | null): Promise<ActionResult<{ cart: CartView; adjusted: boolean }>> {
   return runAction(async () => {
-    const input = parseOrThrow(z.object({ variantId: idSchema, quantity: quantitySchema }), { variantId, quantity });
-    return addToCart(input.variantId, input.quantity);
+    const input = parseOrThrow(z.object({ variantId: idSchema, quantity: quantitySchema, sizeSystem: z.enum(SIZE_SYSTEMS).nullish() }), { variantId, quantity, sizeSystem });
+    return addToCart(input.variantId, input.quantity, input.sizeSystem);
   });
 }
 

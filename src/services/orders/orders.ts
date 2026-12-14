@@ -204,3 +204,13 @@ export async function exportOrdersCsv(f: AdminOrderFilters): Promise<string> {
   ]);
   return [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
 }
+
+/**
+ * Current destination tariff codes for the products of an order (live product data, not part of the order snapshot —
+ * the admin declaration view labels it so).
+ */
+export async function getDestinationTariffCodes(productIds: string[], countryCode: string) {
+  if (!productIds.length) return new Map<string, { code: string; status: string }>();
+  const rows = await db.countryTariffCode.findMany({ where: { productId: { in: productIds }, countryCode }, select: { productId: true, code: true, status: true } });
+  return new Map(rows.map((r) => [r.productId, { code: r.code, status: r.status }]));
+}

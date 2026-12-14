@@ -18,7 +18,7 @@ export function CartDrawer() {
   const site = useSite();
   const empty = cart.lines.length === 0;
   const message = cartEnquiryMessage(
-    cart.lines.map((l) => ({ productName: l.productName, sku: l.sku, variantLabel: l.variantLabel, quantity: l.quantity, priceLabel: l.unitPriceMinor === null ? "price on request" : formatPrice(l.unitPriceMinor) })),
+    cart.lines.map((l) => ({ productName: l.productName, sku: l.sku, variantLabel: l.size ? `Size ${l.size.selected}` : l.variantLabel, quantity: l.quantity, priceLabel: l.unitPriceMinor === null ? "price on request" : formatPrice(l.unitPriceMinor) })),
     `${site.siteUrl}/cart`,
     cart.subtotalMinor > 0 ? formatPrice(cart.subtotalMinor) : undefined,
   );

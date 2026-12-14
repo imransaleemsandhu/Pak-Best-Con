@@ -4,7 +4,7 @@ import { Logo } from "@/components/brand/logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Dialog as D } from "radix-ui";
-import { Boxes, Building2, ExternalLink, FileText, FolderTree, Gauge, Image as ImageIcon, Inbox, LogOut, Menu, Package, Settings, ShoppingCart, Tags, UserCog, Users } from "lucide-react";
+import { Boxes, Building2, ExternalLink, FileText, FolderTree, Gauge, Image as ImageIcon, Inbox, LogOut, Menu, Package, Ruler, Settings, ShoppingCart, Tags, UserCog, Users } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { SheetContent } from "@/components/ui/dialog";
@@ -20,6 +20,7 @@ const NAV: { href: string; label: string; icon: typeof Gauge; permission: Permis
   { href: "/admin/users", label: "Users", icon: UserCog, permission: "users:read", group: "Sales" },
   { href: "/admin/products", label: "Products", icon: Package, permission: "products:read", group: "Catalogue" },
   { href: "/admin/inventory", label: "Inventory", icon: Boxes, permission: "inventory:write", group: "Catalogue" },
+  { href: "/admin/size-charts", label: "Size charts", icon: Ruler, permission: "sizecharts:write", group: "Catalogue" },
   { href: "/admin/categories", label: "Categories", icon: FolderTree, permission: "categories:write", group: "Catalogue" },
   { href: "/admin/brands", label: "Brands", icon: Tags, permission: "brands:write", group: "Catalogue" },
   { href: "/admin/media", label: "Media", icon: ImageIcon, permission: "media:write", group: "Catalogue" },

@@ -3,7 +3,7 @@ import { emailProvider } from "@/lib/email";
 import { welcomeEmail } from "@/lib/email-templates/account";
 import { orderConfirmationEmail, orderStatusEmail } from "@/lib/email-templates/orders";
 import { formatPrice } from "@/lib/money";
-import { describeVariantLabel } from "@/lib/sizing";
+import { orderLineDetail } from "@/lib/sizing/order-line";
 import { absoluteUrl } from "@/lib/utils";
 import { db } from "@/lib/db";
 import { DELIVERY_METHOD_LABEL, ORDER_STATUS_LABEL, PAYMENT_METHOD_LABEL } from "@/services/orders/status";
@@ -19,7 +19,7 @@ export async function sendOrderConfirmation(orderId: string, accessToken: string
       orderNumber: o.orderNumber,
       lines: o.items.map((i) => ({
         name: i.productName,
-        detail: i.variantLabel !== "Standard" ? describeVariantLabel(i.variantLabel) : undefined,
+        detail: orderLineDetail(i) ?? undefined,
         quantity: i.quantity,
         amount: i.unitPriceMinor === null ? "Price on request" : formatPrice(i.lineTotalMinor),
       })),

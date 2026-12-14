@@ -2,13 +2,16 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "@/lib/db";
 import { AppError } from "@/lib/errors";
+import { validateProductSizing } from "@/lib/sizing/product";
 import type { ProductData } from "@/lib/validation/admin";
 import { audit } from "@/services/audit";
 import { refreshProductAggregates } from "@/services/catalog/aggregates";
+import { getSizeChartOptions } from "@/services/admin/size-charts";
 
 export interface AdminProductFilters {
   q?: string;
   status?: "DRAFT" | "ACTIVE" | "ARCHIVED";
+  customs?: "UNCLASSIFIED" | "PENDING_REVIEW" | "VERIFIED" | "NOT_APPLICABLE";
   categoryId?: string;
   divisionId?: string;
   stock?: "low" | "out";
@@ -19,6 +22,8 @@ export async function listAdminProducts(f: AdminProductFilters) {
   const and: Prisma.ProductWhereInput[] = [];
   if (f.status) and.push({ status: f.status });
   if (f.categoryId) and.push({ categoryId: f.categoryId });
+  if (f.customs === "UNCLASSIFIED") and.push({ OR: [{ customs: null }, { customs: { status: "UNCLASSIFIED" } }] });
+  else if (f.customs) and.push({ customs: { status: f.customs } });
   if (f.divisionId) and.push({ divisionId: f.divisionId });
   if (f.stock === "out") and.push({ variants: { some: { isActive: true, trackInventory: true, stockQuantity: { lte: 0 } } } });
   if (f.stock === "low") and.push({ variants: { some: { isActive: true, trackInventory: true, stockQuantity: { gt: 0, lte: 5 } } } });
@@ -39,6 +44,7 @@ export async function listAdminProducts(f: AdminProductFilters) {
     include: {
       category: { select: { name: true } },
       division: { select: { shortName: true, accentColor: true } },
+      customs: { select: { status: true, hsCode: true } },
       images: { orderBy: { position: "asc" }, take: 1, include: { media: { select: { url: true } } } },
       variants: { where: { isActive: true }, select: { stockQuantity: true, trackInventory: true, lowStockThreshold: true, priceMinor: true } },
     },
@@ -51,6 +57,7 @@ export function getAdminProduct(id: string) {
     where: { id },
     include: {
       variants: { orderBy: { sortOrder: "asc" } },
+      customs: { include: { tariffCodes: { orderBy: { countryCode: "asc" } }, verifiedBy: { select: { name: true } }, updatedBy: { select: { name: true } } } },
       specifications: { orderBy: { sortOrder: "asc" } },
       images: { orderBy: { position: "asc" }, include: { media: true } },
       _count: { select: { favourites: true } },
@@ -63,7 +70,8 @@ export function getProductFormOptions() {
     db.category.findMany({ orderBy: [{ parentId: { sort: "asc", nulls: "first" } }, { sortOrder: "asc" }], select: { id: true, name: true, parentId: true } }),
     db.businessDivision.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
     db.brand.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
-  ]).then(([categories, divisions, brands]) => ({ categories, divisions, brands }));
+    getSizeChartOptions(),
+  ]).then(([categories, divisions, brands, sizeCharts]) => ({ categories, divisions, brands, sizeCharts }));
 }
 
 async function assertUnique(tx: Tx, data: ProductData, productId?: string) {
@@ -77,6 +85,21 @@ async function assertUnique(tx: Tx, data: ProductData, productId?: string) {
   const [cat, div] = await Promise.all([tx.category.count({ where: { id: data.categoryId } }), tx.businessDivision.count({ where: { id: data.divisionId } })]);
   if (!cat || !div) throw new AppError("VALIDATION", "Choose a valid category and company.");
   if (data.brandId && !(await tx.brand.count({ where: { id: data.brandId } }))) throw new AppError("VALIDATION", "Choose a valid brand.");
+  await assertSizing(tx, data);
+}
+
+/** Sizes must come from the product's own chart; see src/lib/sizing/product.ts. */
+async function assertSizing(tx: Tx, data: ProductData) {
+  const chart = data.sizeChartId
+    ? await tx.sizeChart.findUnique({ where: { id: data.sizeChartId }, select: { id: true, status: true, systems: true, rows: { select: { id: true } } } })
+    : null;
+  if (data.sizeChartId && !chart) throw new AppError("VALIDATION", "Choose a valid size chart.", { sizeChartId: ["Size chart not found"] });
+  const errors = validateProductSizing({
+    chart: chart ? { id: chart.id, status: chart.status, systems: chart.systems, rowIds: new Set(chart.rows.map((r) => r.id)) } : null,
+    sizeSystems: data.sizeSystems,
+    variants: data.variants.map((v) => ({ sku: v.sku, sizeChartRowId: v.sizeChartRowId, isActive: v.isActive, options: Object.fromEntries(v.options.map((o) => [o.key, o.value])) })),
+  });
+  if (errors.length) throw new AppError("VALIDATION", errors[0]!, { variants: errors });
 }
 
 const productFields = (d: ProductData) => ({
@@ -94,6 +117,8 @@ const productFields = (d: ProductData) => ({
   brandId: d.brandId,
   seoTitle: d.seoTitle,
   seoDescription: d.seoDescription,
+  sizeChartId: d.sizeChartId,
+  sizeSystems: d.sizeChartId ? d.sizeSystems : [],
 });
 
 const variantFields = (v: ProductData["variants"][number], i: number) => ({
@@ -105,6 +130,7 @@ const variantFields = (v: ProductData["variants"][number], i: number) => ({
   trackInventory: v.trackInventory,
   lowStockThreshold: v.lowStockThreshold,
   isActive: v.isActive,
+  sizeChartRowId: v.sizeChartRowId,
   sortOrder: i,
 });
 

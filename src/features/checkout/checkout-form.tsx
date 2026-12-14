@@ -18,7 +18,6 @@ import { formatPrice } from "@/lib/money";
 import { checkoutSchema, type CheckoutInput } from "@/lib/validation/commerce";
 import { PROVINCES } from "@/lib/validation/common";
 import { placeOrderAction } from "./actions";
-import { describeVariantLabel } from "@/lib/sizing";
 
 type CheckoutData = z.output<typeof checkoutSchema>;
 
@@ -210,7 +209,7 @@ export function CheckoutForm({ options, prefill, signedIn }: { options: Checkout
                 </span>
                 <span className="min-w-0 flex-1 text-sm">
                   <span className="line-clamp-2 font-medium text-ink">{l.productName}</span>
-                  {l.variantLabel !== "Standard" && <span className="block text-xs text-muted">{describeVariantLabel(l.variantLabel)}</span>}
+                  {l.size ? <span className="block text-xs text-muted">Size {l.size.selected}{l.size.equivalents && ` (${l.size.equivalents})`}</span> : l.variantLabel !== "Standard" && <span className="block text-xs text-muted">{l.variantLabel}</span>}
                   {l.issue && l.issue !== "PRICE_ON_REQUEST" && <span className="block text-xs font-medium text-danger">Needs attention in cart</span>}
                 </span>
                 <span className="shrink-0 text-sm font-semibold tabular">{l.unitPriceMinor === null ? "Quote" : formatPrice(l.lineTotalMinor)}</span>

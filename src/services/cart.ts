@@ -5,6 +5,9 @@ import { AppError } from "@/lib/errors";
 import { generateToken, hashToken } from "@/lib/auth/tokens";
 import { getCustomerSession } from "@/lib/auth/session";
 import { multiply, sum } from "@/lib/money";
+import { isSizeSystem, type MeasurementKey, type SizeSystem } from "@/lib/sizing/catalog";
+import { describeSize, labelFor, resolveSizeSystem, type SizeSnapshot } from "@/lib/sizing/chart";
+import { offeredSystems } from "@/lib/sizing/product";
 
 export const CART_COOKIE = "pbc_cart";
 const CART_COOKIE_MAX_AGE = 60 * 60 * 24 * 60; // 60 days
@@ -27,6 +30,8 @@ export interface CartLineView {
   availableQuantity: number | null; // null = not tracked
   issue: "UNAVAILABLE" | "INSUFFICIENT_STOCK" | "PRICE_ON_REQUEST" | null;
   variants: { id: string; label: string; available: boolean }[];
+  /** Size of this line from the live chart, shown in the system the shopper chose. Null for unsized products. */
+  size: { selected: string; equivalents: string; snapshot: SizeSnapshot } | null;
 }
 
 export interface CartView {
@@ -91,9 +96,16 @@ export async function loadCart(cartId: string, client: Tx | typeof db = db): Pro
               name: true,
               status: true,
               images: { orderBy: { position: "asc" }, take: 1, select: { alt: true, media: { select: { url: true } } } },
-              variants: { where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { id: true, label: true, priceMinor: true, stockQuantity: true, trackInventory: true } },
+              sizeSystems: true,
+              sizeChart: { select: { id: true, name: true, category: true, audience: true, status: true, primarySystem: true, systems: true } },
+              variants: {
+                where: { isActive: true },
+                orderBy: { sortOrder: "asc" },
+                select: { id: true, label: true, priceMinor: true, stockQuantity: true, trackInventory: true, sizeChartRow: { select: { labels: true } } },
+              },
             },
           },
+          sizeChartRow: { include: { labels: true, measurements: true } },
         },
       },
     },
@@ -101,6 +113,36 @@ export async function loadCart(cartId: string, client: Tx | typeof db = db): Pro
   const lines: CartLineView[] = items.map((item) => {
     const v = item.variant;
     const p = v.product;
+    const chart = p.sizeChart;
+    const offered = chart ? (chart.status === "APPROVED" ? offeredSystems(chart.systems, p.sizeSystems) : [chart.primarySystem]) : [];
+    const system = chart ? resolveSizeSystem({ stored: item.sizeSystem, offered, primary: chart.primarySystem }) : null;
+    const sizeName = (labels: { system: SizeSystem; label: string }[]): string | null => {
+      if (!chart || !system) return null;
+      const map = Object.fromEntries(labels.map((l) => [l.system, l.label])) as Partial<Record<SizeSystem, string>>;
+      const own = labelFor({ labels: map }, system);
+      return own ? `${system} ${own}` : map[chart.primarySystem] ? `${chart.primarySystem} ${map[chart.primarySystem]}` : null;
+    };
+    let size: CartLineView["size"] = null;
+    if (chart && system && v.sizeChartRow) {
+      const labels = Object.fromEntries(v.sizeChartRow.labels.map((l) => [l.system, l.label])) as Partial<Record<SizeSystem, string>>;
+      const shownSystem = labels[system] ? system : chart.primarySystem;
+      const snapshot: SizeSnapshot = {
+        v: 1,
+        chartId: chart.id,
+        chartName: chart.name,
+        category: chart.category,
+        audience: chart.audience,
+        chartStatus: chart.status,
+        primarySystem: chart.primarySystem,
+        systems: offered,
+        rowId: v.sizeChartRow.id,
+        labels,
+        measurementsMm: Object.fromEntries(v.sizeChartRow.measurements.map((m) => [m.key, [m.minMm, m.maxMm]])) as Partial<Record<MeasurementKey, [number, number]>>,
+        selectedSystem: shownSystem,
+        selectedLabel: labels[shownSystem] ?? "",
+      };
+      size = { ...describeSize(snapshot), snapshot };
+    }
     const sellable = v.isActive && p.status === "ACTIVE";
     const available = v.trackInventory ? v.stockQuantity : null;
     let issue: CartLineView["issue"] = null;
@@ -123,7 +165,8 @@ export async function loadCart(cartId: string, client: Tx | typeof db = db): Pro
       lineTotalMinor: unit === null || issue === "UNAVAILABLE" ? 0 : multiply(unit, item.quantity),
       availableQuantity: available,
       issue,
-      variants: p.variants.map((x) => ({ id: x.id, label: x.label, available: x.priceMinor !== null && (!x.trackInventory || x.stockQuantity > 0) })),
+      variants: p.variants.map((x) => ({ id: x.id, label: (x.sizeChartRow && sizeName(x.sizeChartRow.labels)) || x.label, available: x.priceMinor !== null && (!x.trackInventory || x.stockQuantity > 0) })),
+      size,
     };
   });
   return {
@@ -144,7 +187,10 @@ export async function getCart(): Promise<CartView> {
 async function assertVariantSellable(variantId: string) {
   const variant = await db.productVariant.findUnique({
     where: { id: variantId },
-    select: { id: true, isActive: true, trackInventory: true, stockQuantity: true, priceMinor: true, product: { select: { status: true, name: true } } },
+    select: {
+      id: true, isActive: true, trackInventory: true, stockQuantity: true, priceMinor: true,
+      product: { select: { status: true, name: true, sizeSystems: true, sizeChart: { select: { systems: true, status: true, primarySystem: true } } } },
+    },
   });
   if (!variant || !variant.isActive || variant.product.status !== "ACTIVE") throw new AppError("NOT_FOUND", "This product is no longer available.");
   return variant;
@@ -156,8 +202,16 @@ function clampQuantity(requested: number, variant: { trackInventory: boolean; st
   return Math.min(requested, cap);
 }
 
-export async function addToCart(variantId: string, quantity: number): Promise<{ cart: CartView; adjusted: boolean }> {
+/** Keep the shopper's display system only if this product offers it (never trust the client's value). */
+function acceptedSystem(requested: string | null | undefined, product: { sizeSystems: SizeSystem[]; sizeChart: { systems: SizeSystem[]; status: string; primarySystem: SizeSystem } | null }): SizeSystem | null {
+  if (!product.sizeChart || !isSizeSystem(requested)) return null;
+  const offered = product.sizeChart.status === "APPROVED" ? offeredSystems(product.sizeChart.systems, product.sizeSystems) : [product.sizeChart.primarySystem];
+  return offered.includes(requested) ? requested : null;
+}
+
+export async function addToCart(variantId: string, quantity: number, sizeSystem?: string | null): Promise<{ cart: CartView; adjusted: boolean }> {
   const variant = await assertVariantSellable(variantId);
+  const system = acceptedSystem(sizeSystem, variant.product);
   const cartId = await ensureCartId();
   const existing = await db.cartItem.findUnique({ where: { cartId_variantId: { cartId, variantId } } });
   if (!existing && (await db.cartItem.count({ where: { cartId } })) >= MAX_CART_LINES) {
@@ -167,8 +221,8 @@ export async function addToCart(variantId: string, quantity: number): Promise<{ 
   const finalQty = variant.priceMinor === null ? Math.min(wanted, MAX_LINE_QUANTITY) : clampQuantity(wanted, variant);
   await db.cartItem.upsert({
     where: { cartId_variantId: { cartId, variantId } },
-    create: { cartId, variantId, quantity: finalQty },
-    update: { quantity: finalQty },
+    create: { cartId, variantId, quantity: finalQty, sizeSystem: system },
+    update: { quantity: finalQty, ...(system ? { sizeSystem: system } : {}) },
   });
   return { cart: await loadCart(cartId), adjusted: finalQty !== wanted };
 }
@@ -204,7 +258,7 @@ export async function changeCartVariant(itemId: string, variantId: string): Prom
     await tx.cartItem.delete({ where: { id: item.id } });
     await tx.cartItem.upsert({
       where: { cartId_variantId: { cartId, variantId } },
-      create: { cartId, variantId, quantity },
+      create: { cartId, variantId, quantity, sizeSystem: item.sizeSystem },
       update: { quantity },
     });
   });
@@ -232,8 +286,8 @@ export async function mergeGuestCart(userId: string): Promise<void> {
       const quantity = Math.min((existing?.quantity ?? 0) + item.quantity, MAX_LINE_QUANTITY);
       await tx.cartItem.upsert({
         where: { cartId_variantId: { cartId: userCart.id, variantId: item.variantId } },
-        create: { cartId: userCart.id, variantId: item.variantId, quantity },
-        update: { quantity },
+        create: { cartId: userCart.id, variantId: item.variantId, quantity, sizeSystem: item.sizeSystem },
+        update: { quantity, ...(item.sizeSystem ? { sizeSystem: item.sizeSystem } : {}) },
       });
     }
     await tx.cart.delete({ where: { id: guest.id } });

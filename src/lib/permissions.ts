@@ -7,6 +7,14 @@ export const PERMISSIONS = [
   "categories:write",
   "brands:write",
   "inventory:write",
+  /** Create and edit size charts. Editing an approved chart returns it to draft. */
+  "sizecharts:write",
+  /** Approve a size chart for storefront conversions. ADMIN only. */
+  "sizecharts:approve",
+  /** Edit HS classification, origin and destination tariff codes. */
+  "customs:write",
+  /** Verify a classification (or mark it not applicable). ADMIN only — separation of duties. */
+  "customs:approve",
   "orders:read",
   "orders:write",
   "customers:read",
@@ -34,6 +42,8 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     "products:read",
     "products:write",
     "inventory:write",
+    "sizecharts:write",
+    "customs:write",
     "orders:read",
     "orders:write",
     "customers:read",

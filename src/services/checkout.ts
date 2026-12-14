@@ -1,5 +1,6 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
+import type { Prisma } from "@/generated/prisma/client";
 import { db, type Tx } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { generateToken, hashToken } from "@/lib/auth/tokens";
@@ -100,10 +101,15 @@ export async function placeOrder(params: {
           data: { stockQuantity: { decrement: line.quantity } },
         });
         if (updated.count !== 1) {
-          throw new AppError("OUT_OF_STOCK", `Sorry, ${line.productName} (${line.variantLabel}) just sold out. Please update your cart.`);
+          throw new AppError("OUT_OF_STOCK", `Sorry, ${line.productName} (${line.size?.selected ?? line.variantLabel}) just sold out. Please update your cart.`);
         }
         touchedProducts.add(line.productId);
       }
+
+      // Customs data as it stands at purchase (copied, so later reclassification never rewrites this order).
+      const customs = new Map(
+        (await tx.productCustomsClassification.findMany({ where: { productId: { in: [...new Set(cart.lines.map((l) => l.productId))] } } })).map((c) => [c.productId, c]),
+      );
 
       const order = await tx.order.create({
         data: {
@@ -139,6 +145,14 @@ export async function placeOrder(params: {
               unitPriceMinor: l.unitPriceMinor,
               quantity: l.quantity,
               lineTotalMinor: l.lineTotalMinor,
+              sizeSystem: l.size?.snapshot.selectedSystem ?? null,
+              sizeLabel: l.size?.snapshot.selectedLabel ?? null,
+              sizeSnapshot: l.size ? (l.size.snapshot as unknown as Prisma.InputJsonValue) : undefined,
+              hsCode: customs.get(l.productId)?.hsCode ?? null,
+              originCountry: customs.get(l.productId)?.originCountry ?? null,
+              customsDescription: customs.get(l.productId)?.customsDescription ?? null,
+              materialComposition: customs.get(l.productId)?.materialComposition ?? null,
+              customsStatus: customs.get(l.productId)?.status ?? "UNCLASSIFIED",
             })),
           },
           statusHistory: { create: { toStatus: "PENDING", note: "Order placed", actorId: userId } },

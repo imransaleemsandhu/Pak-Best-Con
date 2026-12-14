@@ -84,6 +84,23 @@ missing requirement, challenge weak decisions, implement the better solution and
   addresses or company registrations. Sample data is flagged (`isSampleData`) and labelled in the UI.
 - The only authorised e-mail identity/contact on the website (contact address, admin account) is `pakbestcon@yahoo.com`.
 
+## Sizing & customs rules (see `docs/architecture/SIZING_AND_CUSTOMS.md`)
+- Every product shipped internationally needs a reviewed (VERIFIED) HS classification first; unverified order lines are
+  flagged on the admin order page.
+- Never invent HS codes or assign them from a product name; lookup suggestions (UK Trade Tariff) stay unverified until
+  an administrator approves them with a recorded source. No duty/tax figures from invented rates.
+- The 6-digit HS code is stored separately from national tariff codes (one row per country, `CountryTariffCode`);
+  never assume a country's 8–10 digit code applies to another country.
+- Size conversions come only from approved, category-specific size charts — no formulas or universal tables. Never
+  apply footwear conversions to clothing, or men's charts to women's or children's products (enforced by validation).
+- Store measurements in millimetres, separately from regional size labels; labels are display only.
+- Each size is its own variant with independent SKU, price, stock and active flag; stock is reserved per variant.
+- Order items keep a snapshot of the size (all labels, measurements, chart) and customs data purchased; chart or
+  classification edits never change past orders. Never identify a variant by its displayed label.
+- Every new table gets RLS enabled and no `anon`/`authenticated` privileges in its migration, covered by a test.
+- Never run `npm run db:seed` against a database holding real admin edits: it upserts catalogue rows and overwrites
+  them. Ship data changes as idempotent migrations.
+
 ## Git
 - Identity: `Basit Abbas <syedbasitabbas7@gmail.com>` (verify `git config user.email` before committing).
 - No AI/tool attribution or Co-Authored-By footers in commits, code, docs or site content.

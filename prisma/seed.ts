@@ -3,6 +3,8 @@
  * Usage: npm run db:seed
  */
 import "dotenv/config";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { brands, categories, divisions, products, siteSettings } from "./seed-data";
@@ -79,7 +81,9 @@ export async function seedDatabase(db: PrismaClient, options: { log?: boolean } 
       divisionId,
       brandId: p.brand ? (brandIds.get(p.brand) ?? null) : null,
     };
-    const product = await db.product.upsert({ where: { slug: p.slug }, create: { slug: p.slug, ...data }, update: data });
+    // Never undo chart-based sizing on re-seed (the size comes from the chart row, not from variantLabel/options).
+    const sized = Boolean((await db.product.findUnique({ where: { slug: p.slug }, select: { sizeChartId: true } }))?.sizeChartId);
+    const product = await db.product.upsert({ where: { slug: p.slug }, create: { slug: p.slug, ...data }, update: sized ? { ...data, variantLabel: undefined } : data });
 
     await db.productSpecification.deleteMany({ where: { productId: product.id } });
     await db.productSpecification.createMany({
@@ -111,8 +115,8 @@ export async function seedDatabase(db: PrismaClient, options: { log?: boolean } 
         sortOrder: i,
       };
       if (existing) {
-        // Never overwrite live stock on re-seed.
-        await db.productVariant.update({ where: { id: existing.id }, data: variantData });
+        // Never overwrite live stock on re-seed, nor a variant's mapped size.
+        await db.productVariant.update({ where: { id: existing.id }, data: existing.sizeChartRowId ? { ...variantData, options: undefined } : variantData });
       } else {
         const created = await db.productVariant.create({
           data: { ...(variantData as Prisma.ProductVariantUncheckedCreateInput), sku: v.sku, stockQuantity: v.stock },
@@ -132,6 +136,11 @@ export async function seedDatabase(db: PrismaClient, options: { log?: boolean } 
       "hasStock" = EXISTS (SELECT 1 FROM "ProductVariant" v WHERE v."productId" = p.id AND v."isActive"
         AND v."priceMinor" IS NOT NULL AND (v."stockQuantity" > 0 OR NOT v."trackInventory"))`;
   log(`products: ${products.length}`);
+
+  // Footwear stocked in EU sizes → chart-based sizing. Same SQL as the migration (idempotent), so a seeded database
+  // ends up exactly like a migrated one.
+  await db.$executeRawUnsafe(readFileSync(path.join(import.meta.dirname, "migrations/20261214100800_footwear_size_chart/migration.sql"), "utf8"));
+  log("sizing: legacy footwear mapped to size chart");
 
   for (const [key, value] of Object.entries(siteSettings)) {
     // Only create — never overwrite content an administrator has edited.

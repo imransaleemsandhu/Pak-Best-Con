@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { toMinor } from "@/lib/money";
+import { SIZE_SYSTEMS } from "@/lib/sizing/catalog";
 
 const text = (max: number) => z.string().trim().max(max, `Must be ${max} characters or fewer`);
 const optional = (max: number) =>
@@ -62,6 +63,12 @@ export const variantInputSchema = z
     lowStockThreshold: z.coerce.number().int().min(0).max(100_000).default(5),
     initialStock: z.coerce.number().int().min(0).max(1_000_000).default(0),
     isActive: z.boolean().default(true),
+    /** Row of the product's size chart this variant is. Null for unsized products. */
+    sizeChartRowId: z
+      .string()
+      .max(60)
+      .nullish()
+      .transform((v) => (v ? v : null)),
   })
   .refine((v) => v.compareAt === null || (v.price !== null && v.compareAt > v.price), { path: ["compareAt"], message: "Compare-at price must be higher than the price" });
 
@@ -86,6 +93,13 @@ export const productInputSchema = z.object({
     .transform((v) => v ?? null),
   seoTitle: optional(70),
   seoDescription: optional(170),
+  /** Size chart (null = no sizes) and the systems offered on this product (empty = all of the chart's systems). */
+  sizeChartId: z
+    .string()
+    .max(40)
+    .nullish()
+    .transform((v) => (v && v !== "none" ? v : null)),
+  sizeSystems: z.array(z.enum(SIZE_SYSTEMS)).max(SIZE_SYSTEMS.length).default([]),
   specifications: z.array(z.object({ label: text(60).min(1, "Label required"), value: text(300).min(1, "Value required") })).max(40).default([]),
   variants: z.array(variantInputSchema).min(1, "Add at least one variant").max(100),
 });

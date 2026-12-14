@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
+import type { MeasurementKey, SizeAudience, SizeCategory, SizeSystem } from "@/lib/sizing/catalog";
+import { offeredSystems } from "@/lib/sizing/product";
 
 // ───────────── View models (plain, serialisable — safe to pass to client components) ─────────────
 
@@ -40,6 +42,31 @@ export interface VariantView {
   trackInventory: boolean;
   available: boolean;
   lowStock: boolean;
+  /** Size chart row this variant is (null for unsized products). */
+  sizeRowId: string | null;
+}
+
+export interface SizingRowView {
+  id: string;
+  labels: Partial<Record<SizeSystem, string>>;
+  measurements: Partial<Record<MeasurementKey, [number, number]>>;
+}
+
+/** Size data for the product page. Unapproved charts expose only their primary-system labels. */
+export interface SizingView {
+  chartId: string;
+  name: string;
+  category: SizeCategory;
+  audience: SizeAudience;
+  garmentType: string | null;
+  approved: boolean;
+  primarySystem: SizeSystem;
+  systems: SizeSystem[];
+  measurementKeys: MeasurementKey[];
+  source: string | null;
+  notes: string | null;
+  isSampleData: boolean;
+  rows: SizingRowView[];
 }
 
 export interface ProductDetailView extends ProductCardView {
@@ -53,6 +80,7 @@ export interface ProductDetailView extends ProductCardView {
   images: ImageView[];
   specifications: { label: string; value: string }[];
   variants: VariantView[];
+  sizing: SizingView | null;
   seoTitle: string | null;
   seoDescription: string | null;
   updatedAt: string;
@@ -283,9 +311,36 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
       images: { orderBy: { position: "asc" }, include: { media: { select: { url: true } } } },
       specifications: { orderBy: { sortOrder: "asc" }, select: { label: true, value: true } },
       variants: { where: { isActive: true }, orderBy: { sortOrder: "asc" } },
+      sizeChart: { include: { rows: { orderBy: { sortOrder: "asc" }, include: { labels: true, measurements: true } } } },
     },
   });
   if (!p) return null;
+  const chart = p.sizeChart;
+  const usedRows = new Set(p.variants.map((v) => v.sizeChartRowId).filter(Boolean));
+  const approved = chart?.status === "APPROVED";
+  const sizing: SizingView | null = chart
+    ? {
+        chartId: chart.id,
+        name: chart.name,
+        category: chart.category,
+        audience: chart.audience,
+        garmentType: chart.garmentType,
+        approved,
+        primarySystem: chart.primarySystem,
+        systems: approved ? offeredSystems(chart.systems, p.sizeSystems) : [chart.primarySystem],
+        measurementKeys: approved ? (chart.measurementKeys as MeasurementKey[]) : [],
+        source: approved ? chart.source : null,
+        notes: approved ? chart.notes : null,
+        isSampleData: chart.isSampleData,
+        rows: chart.rows
+          .filter((r) => usedRows.has(r.id))
+          .map((r) => ({
+            id: r.id,
+            labels: Object.fromEntries(r.labels.filter((l) => approved || l.system === chart.primarySystem).map((l) => [l.system, l.label])),
+            measurements: approved ? Object.fromEntries(r.measurements.map((m) => [m.key, [m.minMm, m.maxMm]])) : {},
+          })),
+      }
+    : null;
   const card = toCard(p as unknown as CardRow);
   const cat = await getCategoryBySlug(p.category.slug);
   const trail = [cat?.parent, cat?.category].filter(Boolean).map((c) => ({ slug: c!.slug, name: c!.name }));
@@ -311,7 +366,9 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
       trackInventory: v.trackInventory,
       available: v.priceMinor !== null && (!v.trackInventory || v.stockQuantity > 0),
       lowStock: v.trackInventory && v.stockQuantity > 0 && v.stockQuantity <= v.lowStockThreshold,
+      sizeRowId: chart ? v.sizeChartRowId : null,
     })),
+    sizing,
     seoTitle: p.seoTitle,
     seoDescription: p.seoDescription,
     updatedAt: p.updatedAt.toISOString(),

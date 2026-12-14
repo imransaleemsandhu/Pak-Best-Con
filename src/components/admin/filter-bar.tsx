@@ -35,14 +35,14 @@ export function FilterBar({ fields = [], searchPlaceholder = "Search…" }: { fi
   const active = [...params.keys()].some((k) => k !== "page");
 
   return (
-    <div className="mb-4 flex flex-col gap-2 rounded-[var(--radius-lg)] border border-line bg-white p-3 lg:flex-row lg:items-end">
-      <form onSubmit={onSubmit} role="search" className="flex min-w-0 flex-1 gap-2">
+    <div className="mb-4 flex flex-col gap-2 rounded-[var(--radius-lg)] border border-line bg-white p-3 lg:flex-row lg:items-start">
+      <form onSubmit={onSubmit} role="search" className="flex min-w-0 flex-1 gap-2 lg:min-w-72">
         <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={searchPlaceholder} aria-label="Search" type="search" leading={<Search className="size-4" />} className="h-10" />
         <Button type="submit" variant="secondary" className="h-10 shrink-0">
           Search
         </Button>
       </form>
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+      <div className="grid min-w-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:justify-end">
         {fields.map((f) =>
           f.kind === "select" ? (
             <Select key={f.name} size="sm" aria-label={f.label} className="h-10 sm:w-44" value={params.get(f.name) ?? "all"} onValueChange={(v) => apply({ [f.name]: v })} options={[{ value: "all", label: `All ${f.label.toLowerCase()}` }, ...f.options]} />

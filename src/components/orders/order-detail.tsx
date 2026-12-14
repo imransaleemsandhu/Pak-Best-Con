@@ -6,7 +6,7 @@ import { formatPrice } from "@/lib/money";
 import { cn, formatDate } from "@/lib/utils";
 import { DELIVERY_METHOD_LABEL, ORDER_STATUS_LABEL, ORDER_STATUS_STEPS, PAYMENT_METHOD_LABEL } from "@/services/orders/status";
 import type { OrderStatus } from "@/generated/prisma/enums";
-import { describeVariantLabel } from "@/lib/sizing";
+import { orderLineDetail } from "@/lib/sizing/order-line";
 
 export interface OrderDetailView {
   orderNumber: string;
@@ -30,7 +30,7 @@ export interface OrderDetailView {
   hasUnpricedItems: boolean;
   trackingCarrier: string | null;
   trackingNumber: string | null;
-  items: { id: string; productSlug: string; productName: string; sku: string; variantLabel: string; imageUrl: string | null; unitPriceMinor: number | null; quantity: number; lineTotalMinor: number }[];
+  items: { id: string; productSlug: string; productName: string; sku: string; variantLabel: string; sizeSnapshot?: unknown; imageUrl: string | null; unitPriceMinor: number | null; quantity: number; lineTotalMinor: number }[];
   statusHistory: { id: string; toStatus: OrderStatus; createdAt: Date; note: string | null }[];
   payments: { status: string }[];
 }
@@ -102,7 +102,7 @@ export function OrderDetail({ order }: { order: OrderDetailView }) {
                     {i.productName}
                   </Link>
                   <span className="block text-xs text-muted">
-                    {i.variantLabel !== "Standard" && `${describeVariantLabel(i.variantLabel)} · `}SKU {i.sku} · Qty {i.quantity}
+                    {orderLineDetail(i) && `${orderLineDetail(i)} · `}SKU {i.sku} · Qty {i.quantity}
                   </span>
                 </span>
                 <span className="shrink-0 text-sm font-semibold tabular">{i.unitPriceMinor === null ? "Quote" : formatPrice(i.lineTotalMinor)}</span>

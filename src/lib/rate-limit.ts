@@ -104,4 +104,6 @@ export const LIMITS = {
   upload: { limit: 60, windowMs: 10 * 60_000 },
   otpSend: { limit: 10, windowMs: 60 * 60_000 },
   otpVerify: { limit: 30, windowMs: 15 * 60_000 },
+  // Admin-only lookups against the official UK Trade Tariff API (be a polite client of a public service).
+  tariffLookup: { limit: 30, windowMs: 60_000 },
 } as const;

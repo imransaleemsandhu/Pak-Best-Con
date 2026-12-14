@@ -12,7 +12,7 @@ interface CartContextValue {
   pending: boolean;
   /** Item ids currently being updated (for per-line loading feedback). */
   busyIds: ReadonlySet<string>;
-  add: (variantId: string, quantity: number, productName: string) => Promise<boolean>;
+  add: (variantId: string, quantity: number, productName: string, sizeSystem?: string | null) => Promise<boolean>;
   setQuantity: (itemId: string, quantity: number) => Promise<void>;
   changeVariant: (itemId: string, variantId: string) => Promise<void>;
   remove: (itemId: string, productName: string) => Promise<void>;
@@ -46,8 +46,8 @@ export function CartProvider({ initialCart, children }: { initialCart: CartView;
     }
   }, []);
 
-  const add = useCallback(async (variantId: string, quantity: number, productName: string) => {
-    const res = await addToCartAction(variantId, quantity);
+  const add = useCallback(async (variantId: string, quantity: number, productName: string, sizeSystem?: string | null) => {
+    const res = await addToCartAction(variantId, quantity, sizeSystem ?? null);
     if (!res.ok) {
       toast.error("Could not add to cart", { description: res.error });
       return false;

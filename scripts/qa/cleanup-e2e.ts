@@ -64,11 +64,17 @@ async function main() {
   await db.auditLog.deleteMany({ where: { entity: "Product", entityId: { in: productIds } } });
   const delProducts = await db.product.deleteMany({ where: { id: { in: productIds } } });
 
+  // Size charts the admin suite created (only when no product uses them) and customs data it wrote on catalogue products.
+  const e2eCharts = await db.sizeChart.findMany({ where: { name: { startsWith: "E2E " }, products: { none: {} } }, select: { id: true } });
+  await db.auditLog.deleteMany({ where: { entity: "SizeChart", entityId: { in: e2eCharts.map((c) => c.id) } } });
+  const delCharts = await db.sizeChart.deleteMany({ where: { id: { in: e2eCharts.map((c) => c.id) } } });
+  const delCustoms = await db.productCustomsClassification.deleteMany({ where: { notes: { startsWith: "E2E " } } });
+
   // Test accounts are never administrators; STAFF covers a user-management test interrupted before it restored the role.
   const users = await db.user.deleteMany({ where: { role: { in: ["CUSTOMER", "STAFF"] }, ...testEmail } });
   const cats = await db.category.deleteMany({ where: { name: { startsWith: "E2E " }, products: { none: {} }, children: { none: {} } } });
 
-  console.log(`Removed ${delOrders.count} test orders, ${delProducts.count} test products, ${users.count} test customers, ${cats.count} test categories; returned ${returned} unit(s) of stock from test orders.`);
+  console.log(`Removed ${delOrders.count} test orders, ${delProducts.count} test products, ${users.count} test customers, ${cats.count} test categories, ${delCharts.count} test size charts, ${delCustoms.count} test customs records; returned ${returned} unit(s) of stock from test orders.`);
   console.log("Uploaded test images remain as unused files in the Media library (delete them there if desired).");
   await db.$disconnect();
 }

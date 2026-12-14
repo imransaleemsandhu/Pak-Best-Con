@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Building2, FileText } from "lucide-react";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
@@ -28,6 +29,8 @@ export default async function ProductPage({ params }: Props) {
   const product = await getProductBySlug((await params).slug);
   if (!product) notFound();
   const related = await getRelatedProducts(product.id, product.categoryId, product.divisionId, 4);
+  // Edge IP country (Vercel). Only a hint for the default size system; the shopper's own choice always wins.
+  const countryHint = (await headers()).get("x-vercel-ip-country")?.slice(0, 2).toUpperCase() ?? null;
 
   const priced = product.variants.filter((v) => v.priceMinor !== null);
   const jsonLd = {
@@ -72,7 +75,7 @@ export default async function ProductPage({ params }: Props) {
             {product.shortDescription && <p className="mt-3 text-base leading-relaxed text-ink-soft">{product.shortDescription}</p>}
             {product.isSampleData && <SampleNotice className="mt-4">Sample listing — description and details are pending business approval.</SampleNotice>}
             <div className="mt-6 border-t border-line pt-6">
-              <ProductPurchase product={product} />
+              <ProductPurchase product={product} countryHint={countryHint} />
             </div>
           </div>
         </div>

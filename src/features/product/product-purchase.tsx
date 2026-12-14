@@ -13,11 +13,20 @@ import { WhatsAppButton } from "@/features/whatsapp/whatsapp-button";
 import { formatPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { productEnquiryMessage } from "@/lib/whatsapp";
-import { formatShoeSize, isEuShoeSizing, parseEuSize } from "@/lib/sizing";
-import { ShoeSizeGuide, ShoeSystemSwitch, useShoeSizeSystem } from "./size-system";
-import type { ProductDetailView, VariantView } from "@/services/catalog/queries";
+import { chartAudienceTitle, SIZE_SYSTEM_LABEL, type SizeSystem } from "@/lib/sizing/catalog";
+import { equivalents } from "@/lib/sizing/chart";
+import { SizeChartDialog, SizeSystemSwitch, useSizeSystem } from "./size-system";
+import type { ProductDetailView, SizingView, VariantView } from "@/services/catalog/queries";
 
-/** Option groups derived from variant options, e.g. { Size: ["30","32"], Wash: ["Stone","Acid"] }. */
+/** Option key under which a sized variant's chart row id takes part in option matching. Never shown. */
+const SIZE_KEY = "\u0000size";
+
+/** A variant's selectable options; on sized products the size is the chart row id (the identity), not a label. */
+function optionsOf(v: VariantView): Record<string, string> {
+  return v.sizeRowId ? { ...v.options, [SIZE_KEY]: v.sizeRowId } : v.options;
+}
+
+/** Option groups derived from variant options, e.g. { Wash: ["Stone","Acid"] } (size handled separately). */
 function optionGroups(variants: VariantView[]): [string, string[]][] {
   const groups = new Map<string, string[]>();
   for (const v of variants)
@@ -29,7 +38,18 @@ function optionGroups(variants: VariantView[]): [string, string[]][] {
   return [...groups.entries()];
 }
 
-export function ProductPurchase({ product }: { product: ProductDetailView }) {
+/** Button text for a size row in the chosen system; falls back to the primary label (never a guessed conversion). */
+function sizeText(sizing: SizingView, rowId: string, system: SizeSystem): { text: string; fallback: boolean } {
+  const row = sizing.rows.find((r) => r.id === rowId);
+  const own = row?.labels[system];
+  if (own) {
+    const dup = sizing.rows.filter((r) => r.labels[system] === own).length > 1;
+    return { text: dup ? `${own} (${sizing.primarySystem} ${row!.labels[sizing.primarySystem]})` : own, fallback: false };
+  }
+  return { text: `${sizing.primarySystem} ${row?.labels[sizing.primarySystem] ?? "?"}`, fallback: true };
+}
+
+export function ProductPurchase({ product, countryHint = null }: { product: ProductDetailView; countryHint?: string | null }) {
   const { add } = useCart();
   const site = useSite();
   const groups = useMemo(() => optionGroups(product.variants), [product.variants]);
@@ -38,18 +58,23 @@ export function ProductPurchase({ product }: { product: ProductDetailView }) {
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
-  const [shoeSystem, setShoeSystem] = useShoeSizeSystem();
-  const euShoes = isEuShoeSizing(product.variantLabel);
+  const sizing = product.sizing;
+  const [system, setSystem] = useSizeSystem(sizing ?? { category: "OTHER", systems: [], primarySystem: "INT" }, countryHint);
   const variant = product.variants.find((v) => v.id === variantId) ?? initial;
 
   if (!variant) return <p className="text-sm text-muted">This product is currently unavailable.</p>;
 
-  const selected = variant.options;
+  const selected = optionsOf(variant);
+  const sizeRows = sizing ? sizing.rows.filter((r) => product.variants.some((v) => v.sizeRowId === r.id)) : [];
+  const selectedRow = sizing?.rows.find((r) => r.id === variant.sizeRowId) ?? null;
+  const selectedSize = sizing && selectedRow ? sizeText(sizing, selectedRow.id, system) : null;
+  const sizeEquivalents = sizing && selectedRow ? equivalents(selectedRow, sizing.systems, system).map((e) => `${e.system} ${e.label}`).join(" · ") : "";
+  const sizeDescription = selectedSize ? (selectedSize.fallback ? selectedSize.text : `${system} ${selectedSize.text}`) : null;
   const pick = (key: string, value: string) => {
     const want = { ...selected, [key]: value };
     // Exact match first, otherwise the first variant with this value (prefer available).
-    const exact = product.variants.find((v) => Object.entries(want).every(([k, val]) => v.options[k] === val));
-    const fallback = product.variants.filter((v) => v.options[key] === value).sort((a, b) => Number(b.available) - Number(a.available))[0];
+    const exact = product.variants.find((v) => Object.entries(want).every(([k, val]) => optionsOf(v)[k] === val));
+    const fallback = product.variants.filter((v) => optionsOf(v)[key] === value).sort((a, b) => Number(b.available) - Number(a.available))[0];
     const next = exact ?? fallback;
     if (next) {
       setVariantId(next.id);
@@ -57,7 +82,7 @@ export function ProductPurchase({ product }: { product: ProductDetailView }) {
     }
   };
   const valueAvailable = (key: string, value: string) =>
-    product.variants.some((v) => v.options[key] === value && v.available && Object.entries(selected).every(([k, val]) => k === key || v.options[k] === val));
+    product.variants.some((v) => optionsOf(v)[key] === value && v.available && Object.entries(selected).every(([k, val]) => k === key || optionsOf(v)[k] === val));
 
   const priceOnRequest = variant.priceMinor === null;
   const maxQty = variant.trackInventory ? Math.max(1, Math.min(999, variant.stockQuantity)) : 999;
@@ -66,14 +91,14 @@ export function ProductPurchase({ product }: { product: ProductDetailView }) {
     productName: product.name,
     sku: variant.sku,
     quantity,
-    variantLabel: product.variants.length > 1 ? variant.label : undefined,
+    variantLabel: sizeDescription ? `Size ${sizeDescription}` : product.variants.length > 1 ? variant.label : undefined,
     priceLabel: priceOnRequest ? undefined : formatPrice(variant.priceMinor),
     url,
   });
 
   const onAdd = async () => {
     setAdding(true);
-    const ok = await add(variant.id, quantity, product.name);
+    const ok = await add(variant.id, quantity, product.name, sizing ? system : null);
     setAdding(false);
     if (ok) {
       setJustAdded(true);
@@ -109,28 +134,57 @@ export function ProductPurchase({ product }: { product: ProductDetailView }) {
         {priceOnRequest && <p className="mt-1 text-sm text-ink-soft">Request a quotation for current pricing and volume rates.</p>}
       </div>
 
+      {sizing && sizeRows.length > 0 && (
+        <fieldset>
+          <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <legend className="text-sm font-semibold text-ink">
+              Size{sizing.systems.length > 1 && <span className="font-normal text-muted"> ({SIZE_SYSTEM_LABEL[system]})</span>}:{" "}
+              <span className="font-normal text-ink-soft" data-testid="selected-size">
+                {sizeDescription}
+                {sizeEquivalents && <span className="text-muted"> · {sizeEquivalents}</span>}
+              </span>
+            </legend>
+            <div className="flex flex-wrap items-center gap-3">
+              {sizing.systems.length > 1 && <SizeSystemSwitch systems={sizing.systems} value={system} onChange={(s) => setSystem(s as SizeSystem)} />}
+              {sizing.approved && <SizeChartDialog sizing={sizing} highlightRowId={variant.sizeRowId} system={system} />}
+            </div>
+          </div>
+          <p className="mb-2.5 text-xs text-muted">
+            {chartAudienceTitle(sizing.category, sizing.audience)} sizes{sizing.isSampleData ? " · sample chart, indicative" : ""}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {sizeRows.map((r) => {
+              const active = variant.sizeRowId === r.id;
+              const avail = valueAvailable(SIZE_KEY, r.id);
+              const t = sizeText(sizing, r.id, system);
+              return (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => pick(SIZE_KEY, r.id)}
+                  aria-pressed={active}
+                  aria-label={`${t.fallback ? t.text : `${system} ${t.text}`}${avail ? "" : ", out of stock"}`}
+                  className={cn(
+                    "min-h-11 min-w-12 rounded-[var(--radius-md)] border px-3.5 font-display text-sm font-semibold transition-[border-color,background-color,box-shadow]",
+                    active ? "border-brand bg-brand text-white shadow-[var(--shadow-glow)]" : "border-line-strong bg-white text-ink hover:border-brand",
+                    !avail && !active && "text-muted line-through decoration-muted/60",
+                    !avail && active && "line-through",
+                  )}
+                >
+                  {t.text}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+      )}
+
       {groups.length > 0
-        ? groups.map(([key, values]) => {
-            // Footwear stored in EU sizes: show the shopper's chosen system; the stored EU value still drives selection.
-            const shoe = euShoes && key === "size" && values.every((v) => parseEuSize(v) !== null);
-            const show = (val: string) => (shoe ? formatShoeSize(parseEuSize(val)!, shoeSystem).replace(/^\S+ /, "") : val);
-            return (
+        ? groups.map(([key, values]) => (
             <fieldset key={key}>
-              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <legend className="text-sm font-semibold text-ink">
-                  <span className="capitalize">{key}</span>
-                  {shoe && <span className="font-normal text-muted"> ({shoeSystem})</span>}:{" "}
-                  <span className="font-normal text-ink-soft">
-                    {shoe && selected[key] ? `${formatShoeSize(parseEuSize(selected[key])!, shoeSystem)}${shoeSystem !== "EU" ? ` · EU ${selected[key]}` : ""}` : selected[key]}
-                  </span>
-                </legend>
-                {shoe && (
-                  <div className="flex items-center gap-3">
-                    <ShoeSystemSwitch value={shoeSystem} onChange={setShoeSystem} />
-                    <ShoeSizeGuide sizes={values.map((v) => parseEuSize(v)!)} />
-                  </div>
-                )}
-              </div>
+              <legend className="mb-2.5 text-sm font-semibold text-ink">
+                <span className="capitalize">{key}</span>: <span className="font-normal text-ink-soft">{selected[key]}</span>
+              </legend>
               <div className="flex flex-wrap gap-2">
                 {values.map((val) => {
                   const active = selected[key] === val;
@@ -141,21 +195,21 @@ export function ProductPurchase({ product }: { product: ProductDetailView }) {
                       type="button"
                       onClick={() => pick(key, val)}
                       aria-pressed={active}
+                      aria-label={avail ? undefined : `${val}, out of stock`}
                       className={cn(
                         "min-h-11 min-w-12 rounded-[var(--radius-md)] border px-3.5 font-display text-sm font-semibold transition-[border-color,background-color,box-shadow]",
                         active ? "border-brand bg-brand text-white shadow-[var(--shadow-glow)]" : "border-line-strong bg-white text-ink hover:border-brand",
                         !avail && !active && "text-muted line-through decoration-muted/60",
                       )}
                     >
-                      {show(val)}
+                      {val}
                     </button>
                   );
                 })}
               </div>
             </fieldset>
-            );
-          })
-        : product.variants.length > 1 && (
+          ))
+        : !sizing && product.variants.length > 1 && (
             <fieldset>
               <legend className="mb-2.5 text-sm font-semibold text-ink">{product.variantLabel ?? "Option"}</legend>
               <div className="flex flex-wrap gap-2">

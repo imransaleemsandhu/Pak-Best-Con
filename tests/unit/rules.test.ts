@@ -32,6 +32,15 @@ describe("permissions", () => {
     expect(can("STAFF", "customers:write")).toBe(false);
     expect(isStaffRole("CUSTOMER")).toBe(false);
   });
+  it("lets staff edit size charts and customs data but only admins approve them (separation of duties)", () => {
+    expect(can("STAFF", "sizecharts:write")).toBe(true);
+    expect(can("STAFF", "customs:write")).toBe(true);
+    expect(can("STAFF", "sizecharts:approve")).toBe(false);
+    expect(can("STAFF", "customs:approve")).toBe(false);
+    expect(can("ADMIN", "sizecharts:approve")).toBe(true);
+    expect(can("ADMIN", "customs:approve")).toBe(true);
+    expect(can("CUSTOMER", "customs:write")).toBe(false);
+  });
 });
 
 describe("rate limiter", () => {

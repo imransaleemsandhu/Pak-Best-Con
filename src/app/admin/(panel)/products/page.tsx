@@ -9,6 +9,8 @@ import { Badge, Pagination } from "@/components/ui/misc";
 import { enumOf, hrefWith, one, pageOf, type SP } from "@/features/admin/params";
 import { ProductRowActions } from "@/features/admin/product-row-actions";
 import { requireStaffPage } from "@/lib/auth/guards";
+import { CUSTOMS_STATUS } from "@/lib/customs/status";
+import { formatCode } from "@/lib/customs/hs";
 import { formatPrice } from "@/lib/money";
 import { listAdminProducts, getProductFormOptions } from "@/services/admin/products";
 
@@ -27,6 +29,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
       categoryId: one(sp, "category"),
       divisionId: one(sp, "division"),
       stock: enumOf(sp, "stock", ["low", "out"] as const),
+      customs: enumOf(sp, "customs", ["UNCLASSIFIED", "PENDING_REVIEW", "VERIFIED", "NOT_APPLICABLE"] as const),
       page: pageOf(sp),
     }),
     getProductFormOptions(),
@@ -45,6 +48,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
           { kind: "select", name: "division", label: "Companies", options: opts.divisions.map((d) => ({ value: d.id, label: d.name })) },
           { kind: "select", name: "category", label: "Categories", options: opts.categories.map((c) => ({ value: c.id, label: c.name })) },
           { kind: "select", name: "stock", label: "Stock levels", options: [{ value: "low", label: "Low stock" }, { value: "out", label: "Out of stock" }] },
+          { kind: "select", name: "customs", label: "Customs", options: (Object.keys(CUSTOMS_STATUS) as (keyof typeof CUSTOMS_STATUS)[]).map((k) => ({ value: k, label: CUSTOMS_STATUS[k].label })) },
         ]}
       />
       <DataTable
@@ -92,6 +96,18 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
             },
           },
           { header: "Status", cell: (p) => <Badge tone={STATUS_TONE[p.status]}>{STATUS_LABEL[p.status]}</Badge> },
+          {
+            header: "Customs",
+            cell: (p) => {
+              const st = p.customs?.status ?? "UNCLASSIFIED";
+              return (
+                <span className="inline-flex flex-col items-end gap-0.5 md:items-start">
+                  <Badge tone={CUSTOMS_STATUS[st].tone}>{CUSTOMS_STATUS[st].label}</Badge>
+                  {p.customs?.hsCode && <span className="font-mono text-xs text-muted">HS {formatCode(p.customs.hsCode)}</span>}
+                </span>
+              );
+            },
+          },
           { header: "", className: "w-12 text-right", hideOnMobile: true, cell: (p) => <ProductRowActions id={p.id} slug={p.slug} status={p.status} isFeatured={p.isFeatured} /> },
         ]}
       />

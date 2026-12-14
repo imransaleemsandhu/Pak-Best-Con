@@ -135,14 +135,19 @@ test.describe.serial("admin management journeys", () => {
     await page.getByLabel(/^Product name/).fill(productName);
     await expect(page.getByLabel(/^URL slug/)).toHaveValue(`e2e-test-product-${RUN.toLowerCase()}`);
     await page.getByLabel(/^Short description/).fill("Created by the automated admin test.");
-    await pickSelect(page, /^Company \/ division/, "PakBestCon Chemicals and General Trading");
-    await pickSelect(page, /^Category/, /Plant Growth Regulators/);
-    await page.getByLabel(/^SKU/).fill(sku);
-    await page.getByLabel(/^Price \(Rs\)/).fill("1250.50");
-    await page.getByLabel(/^Opening stock/).fill("7");
     await page.getByRole("button", { name: "Add specification" }).click();
     await page.getByLabel("Specification 1 label").fill("Pack");
     await page.getByLabel("Specification 1 value").fill("Test pack");
+    // The editor is organised in tabs (General, Pricing, Images, Categories, Variants & sizes, Inventory, …).
+    await page.getByRole("tab", { name: "Categories" }).click();
+    await pickSelect(page, /^Company \/ division/, "PakBestCon Chemicals and General Trading");
+    await pickSelect(page, /^Category/, /Plant Growth Regulators/);
+    await page.getByRole("tab", { name: /Variants & sizes/ }).click();
+    await page.getByLabel(/^SKU/).fill(sku);
+    await page.getByRole("tab", { name: "Pricing" }).click();
+    await page.getByLabel(/^Price \(Rs\)/).fill("1250.50");
+    await page.getByRole("tab", { name: "Inventory" }).click();
+    await page.getByLabel(/^Opening stock/).fill("7");
     await page.getByRole("button", { name: "Create product" }).click();
     await expect(page.getByRole("heading", { name: productName })).toBeVisible();
     await expect(page).toHaveURL(/\/admin\/products\/(?!new$)[a-z0-9]+$/);
@@ -152,7 +157,9 @@ test.describe.serial("admin management journeys", () => {
   test("edit the product: price, publish", async () => {
     await page.goto(productUrl);
     await page.waitForLoadState("networkidle");
+    await page.getByRole("tab", { name: "Pricing" }).click();
     await page.getByLabel(/^Price \(Rs\)/).fill("1300");
+    await page.getByRole("tab", { name: "Categories" }).click();
     await pickSelect(page, /^Status/, "Published");
     await page.getByRole("button", { name: "Save product" }).click();
     await expect(page.getByText("Product saved.").first()).toBeVisible();
@@ -221,6 +228,7 @@ test.describe.serial("admin management journeys", () => {
   test("upload, reorder and remove product images (with file validation)", async () => {
     await page.goto(productUrl);
     await page.waitForLoadState("networkidle");
+    await page.getByRole("tab", { name: /Images/ }).click();
     const input = page.locator("#product-image-upload");
     await input.setInputFiles([FIXTURE_IMAGE, FIXTURE_IMAGE]);
     await expect(page.getByText("2 images uploaded.").first()).toBeVisible({ timeout: 60_000 });
