@@ -22,7 +22,8 @@ export const THEME_IMAGES = {
     chemicals: { src: "/images/theme/hero/hero-chemicals.webp", alt: "White chemical bottle beside a young seedling", width: 1024, height: 1024, tint: "#eef3ef" },
     padel: { src: "/images/theme/hero/hero-padel.webp", alt: "Carbon padel racket with a ball", width: 1024, height: 1024, tint: "#f1f5ec" },
     surgical: { src: "/images/theme/hero/hero-surgical.webp", alt: "Stainless-steel forceps arranged in a circle", width: 1024, height: 1024, tint: "#eceef1" },
-    footwear: { src: "/images/theme/hero/hero-footwear.webp", alt: "Pair of red and bronze leather boxing boots", width: 1024, height: 1024, tint: "#f6eeea" },
+    // Owner's own photograph (scripts/assets/prepare_shoe_images.py), not the AI set.
+    footwear: { src: "/images/theme/hero/hero-footwear-photo.webp", alt: "Pair of tan PakBestCon leather penny loafers on grass", width: 1024, height: 1024, tint: "#e6e8e4" },
   } satisfies Record<string, HeroSlideImage>,
   promoBulk: { src: "/images/theme/banners/promo-bulk-custom.webp", alt: "", width: 1200, height: 800 },
   promoExport: { src: "/images/theme/banners/promo-wholesale-export.webp", alt: "", width: 1200, height: 800 },

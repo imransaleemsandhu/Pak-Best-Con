@@ -116,7 +116,7 @@ export default async function HomePage() {
       ? [{ eyebrow: "Padel & boxing", title: "Carbon rackets, leather kits.", text: "Carbon-face padel rackets with protective covers, and leather boxing kits with gloves, head and groin guards.", primary: { href: "/shop/sports-equipment", label: "Shop sports" }, secondary: quote, image: THEME_IMAGES.hero.padel }]
       : []),
     ...(has("shoes")
-      ? [{ eyebrow: "FS Leather Garments and Shoes", title: "Leather shoes and boots.", text: "Leather tassel loafers and lace-up boxing boots, and leather garments made to order.", primary: { href: "/shop/shoes", label: "Shop shoes" }, secondary: quote, image: THEME_IMAGES.hero.footwear }]
+      ? [{ eyebrow: "FS Leather Garments and Shoes", title: "Leather shoes and boots.", text: "Leather loafers, monk straps, brogues and lace-up boxing boots, and leather garments made to order.", primary: { href: "/shop/shoes", label: "Shop shoes" }, secondary: quote, image: THEME_IMAGES.hero.footwear }]
       : []),
   ];
 

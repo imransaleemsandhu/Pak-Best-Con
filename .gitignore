@@ -65,3 +65,6 @@ public/images/.tmp_*
 # supplied design theme reference and raw AI-generated image originals (kept locally; web derivatives live in public/images)
 /pakbestcon-theme/
 /AI Generated Images/
+
+# owner-supplied product photos (source originals; prepared copies live in the app)
+/Pak Best Con/

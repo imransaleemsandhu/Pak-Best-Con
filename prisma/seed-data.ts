@@ -107,7 +107,7 @@ export const divisions: SeedDivision[] = [
     description:
       "FS Leather Garments and Shoes Industry makes leather footwear — from formal tassel loafers to lace-up boxing boots — and leather garments made to order.",
     accentColor: "#9A4A22",
-    heroImage: "/images/theme/divisions/fs-leather-garments-shoes.webp",
+    heroImage: "/images/theme/divisions/fs-leather-garments-shoes-photo.webp",
     services: ["Formal leather shoes", "Sports & boxing boots", "Made-to-order leather garments"],
     isSampleData: false,
   },
@@ -129,8 +129,8 @@ export const categories: SeedCategory[] = [
   { slug: "plant-growth-regulators", name: "Plant Growth Regulators", description: "Agricultural PGRs for rooting, flowering, fruit set, growth and stress tolerance.", parent: "chemicals", imagePath: "/images/theme/categories/plant-growth-regulators.webp", divisions: ["pakbestcon-chemicals-general-trading", "rizeem-agricultural-chemicals"], sortOrder: 1 },
   { slug: "technical-grade-chemicals", name: "Technical-Grade Chemicals", description: "High-concentration technical-grade material for formulators and bulk buyers.", parent: "chemicals", imagePath: "/images/theme/categories/technical-grade-chemicals.webp", divisions: ["pakbestcon-chemicals-general-trading"], sortOrder: 2 },
   { slug: "padel", name: "Padel Rackets", description: "Carbon-face padel rackets with protective covers.", imagePath: "/images/theme/categories/padel.webp", isDepartment: true, divisions: ["pakbestcon-chemicals-general-trading"], sortOrder: 2 },
-  { slug: "shoes", name: "Shoes & Footwear", description: "Leather formal shoes and sports boots.", imagePath: "/images/theme/categories/shoes.webp", isDepartment: true, divisions: ["fs-leather-garments-shoes"], sortOrder: 3 },
-  { slug: "formal-shoes", name: "Formal Shoes", description: "Leather loafers and formal footwear.", parent: "shoes", imagePath: "/images/theme/categories/formal-shoes.webp", divisions: ["fs-leather-garments-shoes"], sortOrder: 1 },
+  { slug: "shoes", name: "Shoes & Footwear", description: "Leather formal shoes and sports boots.", imagePath: "/images/theme/categories/shoes-photo.webp", isDepartment: true, divisions: ["fs-leather-garments-shoes"], sortOrder: 3 },
+  { slug: "formal-shoes", name: "Formal Shoes", description: "Leather loafers and formal footwear.", parent: "shoes", imagePath: "/images/theme/categories/formal-shoes-photo.webp", divisions: ["fs-leather-garments-shoes"], sortOrder: 1 },
   { slug: "sports-boots", name: "Sports Boots", description: "Lace-up leather boxing boots.", parent: "shoes", imagePath: "/images/theme/categories/sports-boots.webp", divisions: ["fs-leather-garments-shoes"], sortOrder: 2 },
   { slug: "surgical-instruments", name: "Surgical Instruments", description: "General surgical, ENT and beauty instruments from IS Sandhu Surgical.", imagePath: "/images/theme/categories/surgical-instruments.webp", divisions: ["is-sandhu-surgical"], sortOrder: 4 },
   { slug: "artery-forceps", name: "Artery Forceps", description: "Box-joint artery forceps in straight and curved patterns.", parent: "surgical-instruments", imagePath: "/images/theme/categories/artery-forceps.webp", divisions: ["is-sandhu-surgical"], sortOrder: 1 },
@@ -176,6 +176,134 @@ export interface SeedProduct {
   specs: [string, string][];
   variants: SeedVariant[];
 }
+
+/**
+ * PakBestCon-branded formal shoes photographed by the owner ("Pak Best Con/" → scripts/assets/prepare_shoe_images.py).
+ * Descriptions state only what the photographs show. Prices and stock copy the black tassel loafers (owner decision
+ * 2026-12-15) and are flagged as sample prices until the real figures are entered in the admin. Mirrored for existing
+ * databases by migration 20261215120000_pakbestcon_shoe_range (same slugs, SKUs and images).
+ */
+function pakbestconShoe(p: {
+  slug: string;
+  code: string;
+  name: string;
+  shortDescription: string;
+  description: string;
+  style: string;
+  colour: string;
+  images: { path: string; alt: string }[];
+}): SeedProduct {
+  return {
+    slug: p.slug,
+    name: p.name,
+    shortDescription: p.shortDescription,
+    description: p.description,
+    category: "formal-shoes", division: "fs-leather-garments-shoes", brand: "fs-leather", isSamplePrice: true, variantLabel: "Size (EU)",
+    images: p.images,
+    specs: [["Upper", "Leather"], ["Style", p.style], ["Colour", p.colour], ["Sizes", "EU 39–45"]],
+    variants: ["39", "40", "41", "42", "43", "44", "45"].map((s) => ({ sku: `FSL-${p.code}-${s}`, label: `EU ${s}`, options: { size: s }, price: 12500, stock: 6 })),
+  };
+}
+
+export const PAKBESTCON_SHOES: SeedProduct[] = [
+  pakbestconShoe({
+    slug: "leather-penny-loafers-tan", code: "PENNY-TAN", name: "Leather Penny Loafers — Tan",
+    shortDescription: "Tan leather penny loafers with a burnished, two-tone finish.",
+    description: "Slip-on penny loafers in tan leather with a burnished finish that deepens towards the toe and heel, a moc-toe seam and a black lining with the PakBestCon insole.",
+    style: "Penny loafer", colour: "Tan",
+    images: [
+      { path: "/images/footwear/leather-penny-loafers-tan.webp", alt: "Pair of tan leather penny loafers on grass" },
+      { path: "/images/footwear/leather-penny-loafers-tan-2.webp", alt: "Tan penny loafers from above, showing the PakBestCon insole" },
+      { path: "/images/footwear/leather-penny-loafers-tan-3.webp", alt: "Tan penny loafers propped against a wall, side view" },
+    ],
+  }),
+  pakbestconShoe({
+    slug: "leather-penny-loafers-burgundy", code: "PENNY-BUR", name: "Leather Penny Loafers — Burgundy",
+    shortDescription: "Burgundy leather penny loafers with a polished finish.",
+    description: "Slip-on penny loafers in polished burgundy leather with a saddle strap across the vamp, a moc-toe seam and a black lining with the PakBestCon insole.",
+    style: "Penny loafer", colour: "Burgundy",
+    images: [
+      { path: "/images/footwear/leather-penny-loafers-burgundy.webp", alt: "Pair of burgundy leather penny loafers on grass with autumn leaves" },
+      { path: "/images/footwear/leather-penny-loafers-burgundy-2.webp", alt: "Burgundy penny loafers held up, close-up of the strap and toe" },
+    ],
+  }),
+  pakbestconShoe({
+    slug: "croc-embossed-horsebit-loafers-red", code: "HBIT-CROC-RED", name: "Croc-Embossed Horsebit Loafers — Red",
+    shortDescription: "Red leather loafers with a croc-embossed vamp and gold-tone horsebit.",
+    description: "Slip-on loafers in red leather with a darker croc-embossed vamp, a gold-tone horsebit across the instep and a black lining with the PakBestCon insole.",
+    style: "Horsebit loafer, croc-embossed vamp", colour: "Red / burgundy",
+    images: [
+      { path: "/images/footwear/croc-embossed-horsebit-loafers-red.webp", alt: "Red croc-embossed horsebit loafers, close-up of the gold-tone bit" },
+      { path: "/images/footwear/croc-embossed-horsebit-loafers-red-2.webp", alt: "Pair of red croc-embossed horsebit loafers side by side on grass" },
+    ],
+  }),
+  pakbestconShoe({
+    slug: "horsebit-loafers-burgundy-web-stripe", code: "HBIT-WEB-BUR", name: "Horsebit Loafers with Web Stripe — Burgundy",
+    shortDescription: "Burgundy leather loafers with a green-and-red web stripe and gold-tone horsebit.",
+    description: "Slip-on loafers in polished burgundy leather with a green-and-red web stripe under a gold-tone horsebit and a black lining with the PakBestCon insole.",
+    style: "Horsebit loafer, web stripe", colour: "Burgundy",
+    images: [{ path: "/images/footwear/horsebit-loafers-burgundy-web-stripe.webp", alt: "Pair of burgundy horsebit loafers with a green-and-red web stripe, resting on a wooden post" }],
+  }),
+  pakbestconShoe({
+    slug: "leather-tassel-loafers-red", code: "TASSEL-RED", name: "Leather Tassel Loafers — Red",
+    shortDescription: "Red leather tassel loafers with a burnished finish.",
+    description: "Slip-on tassel loafers in red leather, burnished darker at the toe, with leather tassels on the vamp and a black lining with the PakBestCon insole.",
+    style: "Tassel loafer", colour: "Red",
+    images: [{ path: "/images/footwear/leather-tassel-loafers-red.webp", alt: "Pair of red leather tassel loafers hanging from a wooden fence" }],
+  }),
+  pakbestconShoe({
+    slug: "woven-leather-tassel-loafers-brown", code: "TASSEL-WOV-BRN", name: "Woven Leather Tassel Loafers — Brown",
+    shortDescription: "Brown tassel loafers in woven leather.",
+    description: "Slip-on tassel loafers with a woven brown leather upper and a smooth leather strap with tassels across the vamp.",
+    style: "Tassel loafer, woven upper", colour: "Brown",
+    images: [{ path: "/images/footwear/woven-leather-tassel-loafers-brown.webp", alt: "Brown woven leather tassel loafer on grass, side view" }],
+  }),
+  pakbestconShoe({
+    slug: "double-monk-strap-shoes-burgundy", code: "MONK-BUR", name: "Double Monk Strap Shoes — Burgundy",
+    shortDescription: "Polished burgundy leather shoes with two buckle straps.",
+    description: "Double monk strap shoes in polished burgundy leather with a cap toe, two buckle straps and a black lining with the PakBestCon insole.",
+    style: "Double monk strap, cap toe", colour: "Burgundy",
+    images: [{ path: "/images/footwear/double-monk-strap-shoes-burgundy.webp", alt: "Pair of burgundy double monk strap shoes on brick paving" }],
+  }),
+  pakbestconShoe({
+    slug: "double-monk-strap-shoes-black", code: "MONK-BLK", name: "Double Monk Strap Shoes — Black",
+    shortDescription: "Black leather shoes with two silver-tone buckle straps.",
+    description: "Double monk strap shoes in black leather with two silver-tone buckle straps.",
+    style: "Double monk strap", colour: "Black",
+    images: [{ path: "/images/footwear/double-monk-strap-shoes-black.webp", alt: "Black double monk strap shoes, close-up of the silver-tone buckles" }],
+  }),
+  pakbestconShoe({
+    slug: "brogue-cap-toe-monk-shoes-black", code: "MONK-BRG-BLK", name: "Brogue Cap-Toe Monk Shoes — Black",
+    shortDescription: "Polished black monk strap shoes with a brogued cap toe.",
+    description: "Monk strap shoes in polished black leather with a brogue-punched cap toe and punched edging on the strap.",
+    style: "Monk strap, brogue cap toe", colour: "Black",
+    images: [{ path: "/images/footwear/brogue-cap-toe-monk-shoes-black.webp", alt: "Toes of black monk strap shoes with brogued cap toes on grass" }],
+  }),
+  pakbestconShoe({
+    slug: "perforated-lace-up-shoes-black", code: "LACE-PERF-BLK", name: "Perforated Lace-Up Shoes — Black",
+    shortDescription: "Black leather lace-ups with a perforated vamp and polished toe cap.",
+    description: "Lace-up shoes in black leather with a perforated vamp, a polished cap toe, black laces and the PakBestCon insole.",
+    style: "Lace-up, perforated vamp, cap toe", colour: "Black",
+    images: [
+      { path: "/images/footwear/perforated-lace-up-shoes-black.webp", alt: "Pair of black perforated lace-up shoes on a wooden bench" },
+      { path: "/images/footwear/perforated-lace-up-shoes-black-2.webp", alt: "Black perforated lace-up shoes, close-up of the toe cap and laces" },
+    ],
+  }),
+  pakbestconShoe({
+    slug: "apron-toe-lace-up-shoes-dark-brown", code: "LACE-APR-BRN", name: "Apron-Toe Lace-Up Shoes — Dark Brown",
+    shortDescription: "Dark brown leather lace-ups with an apron toe.",
+    description: "Lace-up shoes in dark brown leather with an apron-toe seam and brown laces.",
+    style: "Lace-up, apron toe", colour: "Dark brown",
+    images: [{ path: "/images/footwear/apron-toe-lace-up-shoes-dark-brown.webp", alt: "Pair of dark brown apron-toe lace-up shoes on a white background" }],
+  }),
+  pakbestconShoe({
+    slug: "wingtip-brogue-oxfords-black", code: "BROGUE-BLK", name: "Wingtip Brogue Oxfords — Black",
+    shortDescription: "Black leather wingtip brogues with full broguing.",
+    description: "Lace-up wingtip brogues in black leather with brogue punching along the wingtip and seams.",
+    style: "Wingtip brogue, lace-up", colour: "Black",
+    images: [{ path: "/images/footwear/wingtip-brogue-oxfords-black.webp", alt: "Pair of black wingtip brogue oxfords on a white background" }],
+  }),
+];
 
 const CHEM = "pakbestcon-chemicals-general-trading";
 const CHEM_NOTE =
@@ -371,6 +499,7 @@ export const products: SeedProduct[] = [
     specs: [["Upper", "Leather"], ["Closure", "Lace-up, high top"], ["Colour", "Red / tan"], ["Sizes", "EU 38–45"]],
     variants: ["38", "39", "40", "41", "42", "43", "44", "45"].map((s) => ({ sku: `FSL-BOOT-RED-${s}`, label: `EU ${s}`, options: { size: s }, price: 9500, stock: 4 })),
   },
+  ...PAKBESTCON_SHOES,
   {
     slug: "leather-jacket-made-to-order",
     name: "Leather Jacket — Made to Order",
