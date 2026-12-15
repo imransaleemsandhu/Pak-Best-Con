@@ -70,7 +70,7 @@ export function ProductGallery({ images, name, accent, categoryName }: { images:
             priority={i === 0}
             sizes="(min-width: 1360px) 620px, (min-width: 1024px) 46vw, 100vw"
             className={cn(
-              "origin-[var(--zx,50%)_var(--zy,50%)] transition-[opacity,transform] duration-[400ms] motion-reduce:transition-none",
+              "origin-[var(--zx,50%)_var(--zy,50%)] transition-[opacity,transform] duration-[400ms]",
               isDrawing(img.url) ? "object-contain p-8 mix-blend-multiply" : "object-cover",
               i === index ? "opacity-100" : "pointer-events-none opacity-0",
               i === index && pointerZoom && "scale-[1.8]",

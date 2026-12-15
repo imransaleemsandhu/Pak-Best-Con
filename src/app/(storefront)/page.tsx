@@ -186,7 +186,7 @@ export default async function HomePage() {
               <Reveal as="li" key={c.id} index={i % 6}>
                 <Link href={`/shop/${c.slug}`} className="group flex flex-col items-center gap-3.5 text-center font-medium text-ink">
                   <span className="relative block aspect-square w-[min(100%,10.625rem)] overflow-hidden rounded-full bg-tile transition-shadow duration-[350ms] group-hover:shadow-[0_0_0_4px_#fff,0_0_0_6px_var(--color-accent)]">
-                    <Image src={c.imagePath!} alt="" fill sizes="170px" className="object-cover mix-blend-multiply transition-transform duration-700 ease-out-soft group-hover:scale-[1.08] motion-reduce:transition-none" />
+                    <Image src={c.imagePath!} alt="" fill sizes="170px" className="object-cover mix-blend-multiply transition-transform duration-700 ease-out-soft group-hover:scale-[1.08]" />
                   </span>
                   <span>
                     {c.name}
@@ -227,7 +227,7 @@ export default async function HomePage() {
           ].map((p, i) => (
             <Reveal key={p.eyebrow} index={i}>
               <Link href="/contact" className="group relative flex min-h-[23.75rem] flex-col justify-end gap-3 overflow-hidden p-[clamp(1.75rem,4vw,3.25rem)] text-white hover:text-white">
-                <Image src={p.img.src} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-1000 ease-out-soft group-hover:scale-105 motion-reduce:transition-none" />
+                <Image src={p.img.src} alt="" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-1000 ease-out-soft group-hover:scale-105" />
                 <span aria-hidden className="absolute inset-0 bg-[linear-gradient(0deg,rgb(0_0_0/0.62),rgb(0_0_0/0)_70%)]" />
                 <span className="eyebrow relative text-white!">{p.eyebrow}</span>
                 <span className="text-h1 relative max-w-[16ch] whitespace-pre-line text-white">{p.title}</span>
@@ -341,7 +341,7 @@ export default async function HomePage() {
             {DENIM_WASHES.map((w, i) => (
               <Reveal as="li" key={w} index={i} className="w-[62%] shrink-0 snap-start sm:w-[40%] md:w-auto">
                 <Link href={`/product/${denim.slug}`} className="group relative block aspect-[3/4] overflow-hidden bg-tile">
-                  <Image src={`/images/products/denim/straight-fit-jeans-${w}-wash-studio.webp`} alt={`${denim.name}, ${w} wash`} fill sizes="(min-width: 768px) 20vw, 62vw" className="object-cover transition-transform duration-1000 ease-out-soft group-hover:scale-[1.06] motion-reduce:transition-none" />
+                  <Image src={`/images/products/denim/straight-fit-jeans-${w}-wash-studio.webp`} alt={`${denim.name}, ${w} wash`} fill sizes="(min-width: 768px) 20vw, 62vw" className="object-cover transition-transform duration-1000 ease-out-soft group-hover:scale-[1.06]" />
                   <span className="absolute inset-x-4 bottom-4 flex justify-between bg-white px-[1.125rem] py-3.5 font-semibold capitalize text-ink transition-colors duration-300 group-hover:bg-ink group-hover:text-white">
                     {w} wash <b aria-hidden>→</b>
                   </span>

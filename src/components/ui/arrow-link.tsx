@@ -18,7 +18,7 @@ export function ArrowLink({ href, children, tone = "ink", className }: { href: s
       )}
     >
       {children}
-      <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden />
+      <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
     </Link>
   );
 }

@@ -41,7 +41,7 @@ export function FloatingActions() {
           rel="noopener noreferrer"
           onClick={track}
           aria-label="Chat with us on WhatsApp (opens in a new tab)"
-          className="fixed bottom-[max(1.375rem,env(safe-area-inset-bottom))] left-[1.375rem] z-[60] flex size-[3.375rem] items-center justify-center rounded-full bg-whatsapp text-white shadow-glow transition-transform duration-300 hover:scale-105 hover:text-white motion-reduce:transition-none no-print"
+          className="fixed bottom-[max(1.375rem,env(safe-area-inset-bottom))] left-[1.375rem] z-[60] flex size-[3.375rem] items-center justify-center rounded-full bg-whatsapp text-white shadow-glow transition-transform duration-300 hover:scale-105 hover:text-white no-print"
         >
           <WhatsAppIcon className="size-7" />
         </a>

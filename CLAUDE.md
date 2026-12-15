@@ -76,7 +76,8 @@ missing requirement, challenge weak decisions, implement the better solution and
 - Test critical flows in Chrome, Edge and Firefox (Safari/WebKit where available); semantic HTML, labels, contrast
   (WCAG 2.2 AA), visible focus, dialog focus management.
 - Check images visually; a product only shows images of that product.
-- Respect `prefers-reduced-motion`.
+- `prefers-reduced-motion` gets gentler motion, not none (owner decision 2026-12-15: the OS setting is often off
+  without the visitor choosing it, so animations must show on every device): fades instead of travel, smaller zoom.
 - Re-test every affected customer and admin journey.
 
 ## Storefront design standards (see `docs/architecture/DESIGN_SYSTEM.md`)
@@ -92,8 +93,9 @@ missing requirement, challenge weak decisions, implement the better solution and
   no gradients except a photo scrim.
 - Product cards follow the theme .p-card anatomy (4:5 photo, one badge, wishlist + add bar on hover/focus, always
   reachable on touch; quick add only for one available priced variant). Missing photos use `ProductImageFallback`.
-- Moving content (marquees, hero autoplay) must stop under `prefers-reduced-motion` and via the site pause control
-  (`html[data-motion="paused"]`). Theme timings: reveal .9s, hero fade .8s / autoplay 6s, image zoom .8s.
+- Theme motion plays for every visitor. Under `prefers-reduced-motion` it is softened (opacity fades, no 36px rise,
+  photo zoom 1.03 instead of 1.1, no lift). Moving content (marquees, hero autoplay) always has the site pause control
+  (`html[data-motion="paused"]`, WCAG 2.2.2). Theme timings: reveal .9s, hero fade .8s / autoplay 6s, image zoom .8s.
 - Theme sample content (invented figures, countdowns, newsletter, reviews, delivery promises) is never shipped:
   replace with settings/database facts or omit it.
 - Editorial images come from `public/images/theme/` (prepared by `scripts/assets/prepare_theme_images.py`, registered

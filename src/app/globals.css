@@ -308,8 +308,8 @@
 
 
 /* ───────────────────────── Motion system (theme "Luxe") ─────────────────────────
-   Progressive enhancement: content is visible by default and without JavaScript. Everything below stops under
-   prefers-reduced-motion and when the visitor pauses motion (html[data-motion="paused"], toggled in the top bar). */
+   Progressive enhancement: content is visible by default and without JavaScript. Moving content stops with
+   the pause button (html[data-motion="paused"]); under prefers-reduced-motion they run as gentle fades (see below). */
 @layer components {
   /* Theme [data-reveal]: 36px rise over 0.9s with an 80 ms sibling stagger (capped at 6). Hidden only once the inline
      MOTION_INIT_SCRIPT has set html[data-reveal-on], so content is visible without JavaScript or under reduced motion. */
@@ -342,18 +342,13 @@
 
 html[data-motion="paused"] .marquee-track { animation-play-state: paused; }
 
+/* Reduced motion: the owner wants the theme's animations shown to every visitor (the OS setting is often off without
+   the visitor choosing it). Visitors who ask for reduced motion get the same animations as gentle versions — fades
+   instead of travel, a smaller photo zoom, no lift — and every visitor can stop moving content with the pause button. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-  [data-reveal] { opacity: 1 !important; transform: none !important; }
-  .rise { animation: none !important; }
-  .zoom-frame img { transform: none !important; }
-  .skeleton { animation: none; }
-  .marquee-track { animation: none !important; transform: none !important; }
+  html { scroll-behavior: auto; }
+  html[data-reveal-on] [data-reveal]:not([data-reveal-state]) { transform: none; }
+  .lift:hover { transform: none; }
 }
 
 @media print {
@@ -363,6 +358,8 @@ html[data-motion="paused"] .marquee-track { animation-play-state: paused; }
 
 @keyframes hero-rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
 @keyframes hero-zoom { from { transform: scale(1.1); } to { transform: scale(1); } }
+@keyframes hero-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hero-zoom-soft { from { transform: scale(1.03); } to { transform: scale(1); } }
 /* ── Home hero slider (theme .hero): cross-fading slides, staggered copy, slow zoom on the photograph ── */
 @layer components {
   .hero { background: var(--slide-bg, var(--color-tile)); transition: background-color 0.8s; }
@@ -390,8 +387,7 @@ html[data-motion="paused"] .marquee-track { animation-play-state: paused; }
   .hero-dot[aria-selected="true"] { width: 3.75rem; }
   .hero-dot[aria-selected="true"]::before { background: var(--color-ink); }
   @media (prefers-reduced-motion: reduce) {
-    .hero, .hero-slide, .hero-copy > *, .hero-media img, .hero-dot { transition: none !important; }
-    .hero-slide[data-active="true"] .hero-copy > *, .hero-slide[data-active="true"] .hero-media img { animation: none !important; }
-    .hero-copy > *, .hero-media img { transform: none !important; opacity: 1 !important; }
+    .hero-slide[data-active="true"] .hero-copy > * { animation-name: hero-fade; }
+    .hero-slide[data-active="true"] .hero-media img { animation-name: hero-zoom-soft; }
   }
 }

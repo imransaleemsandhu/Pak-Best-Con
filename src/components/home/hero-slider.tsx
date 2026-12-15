@@ -20,32 +20,23 @@ export interface HeroSlide {
 
 /**
  * Theme hero carousel: cross-fading slides tinted to their photograph, staggered copy and a slow zoom. Autoplay every
- * 6 s stops while the pointer is over it, while it holds keyboard focus, when the visitor paused moving content (top
- * bar) and under prefers-reduced-motion. Dots (tabs), arrows, swipe and arrow keys move between slides. Only the
+ * 6 s stops while the pointer is over it, while it holds keyboard focus and when the visitor paused moving content
+ * (top-bar pause button, WCAG 2.2.2). Under prefers-reduced-motion it still plays, with fades instead of movement. Dots (tabs), arrows, swipe and arrow keys move between slides. Only the
  * first slide's photograph is loaded eagerly (it is the LCP element).
  */
 export function HeroSlider({ slides }: { slides: HeroSlide[] }) {
   const [index, setIndex] = useState(0);
   const [hold, setHold] = useState(false);
-  const [reduced, setReduced] = useState(false);
   const paused = useMotionPaused();
   const touchX = useRef<number | null>(null);
   const count = slides.length;
   const go = useCallback((i: number) => setIndex(((i % count) + count) % count), [count]);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
-  useEffect(() => {
-    if (count < 2 || hold || paused || reduced) return;
+    if (count < 2 || hold || paused) return;
     const t = setTimeout(() => go(index + 1), MOTION.heroIntervalMs);
     return () => clearTimeout(t);
-  }, [index, count, hold, paused, reduced, go]);
+  }, [index, count, hold, paused, go]);
 
   const pad = (n: number) => String(n).padStart(2, "0");
   const current = slides[index] ?? slides[0];

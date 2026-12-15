@@ -44,7 +44,7 @@ export function ProductCard({ product, priority, className }: { product: Product
   // One badge at most, in priority order.
   const badge = soldOut ? { label: "Sold out", tone: "bg-white text-ink" } : onSale ? { label: "Sale", tone: "bg-sale text-white" } : product.isSampleData ? { label: "Sample", tone: "bg-white text-ink-soft" } : null;
   const notes = [priceOnRequest ? "Price on request" : product.hasStock && product.variantCount > 1 ? `${product.variantCount} options` : null, product.isSamplePrice && !priceOnRequest ? "Illustrative price" : null].filter(Boolean);
-  const reveal = "transition-[opacity,transform] duration-[350ms] ease-out-soft [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-hover:translate-0 group-focus-within:opacity-100 group-focus-within:translate-0 motion-reduce:transition-none";
+  const reveal = "transition-[opacity,transform] duration-[350ms] ease-out-soft [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-hover:translate-0 group-focus-within:opacity-100 group-focus-within:translate-0";
 
   return (
     // data-reveal: the inline reveal script (src/config/motion.ts) sets attributes here before hydration.

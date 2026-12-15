@@ -24,12 +24,13 @@ export const MOTION_STORAGE_KEY = "pbc:motion";
  * 2. theme scroll reveal: every `[data-reveal]` element (also ones added later by tabs, pagination or client
  *    navigation, via a MutationObserver) fades up when it enters the viewport — including content visible on load,
  *    as in the theme. Hiding is gated on `html[data-reveal-on]`, which only this script sets, so content stays
- *    visible without JavaScript, without IntersectionObserver and under prefers-reduced-motion.
+ *    visible without JavaScript or IntersectionObserver. Under prefers-reduced-motion it still runs, as an
+ *    opacity-only fade (CSS), because the owner wants the animations shown to every visitor.
  *    States: (none) hidden → "in" (transitioning) → "done" (transition removed so hover effects keep their timing).
  *    In a horizontally scrolling row (mobile swipe lists) the whole row reveals together, so no card can be skipped.
  */
 export const MOTION_INIT_SCRIPT = `(function(){var d=document.documentElement;try{if(localStorage.getItem("${MOTION_STORAGE_KEY}")==="paused")d.dataset.motion="paused"}catch(e){}
-if(!("IntersectionObserver" in window)||!window.MutationObserver||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+if(!("IntersectionObserver" in window)||!window.MutationObserver)return;
 d.setAttribute("data-reveal-on","");
 function done(el){el.setAttribute("data-reveal-state","done")}
 function show(el){if(el.hasAttribute("data-reveal-state"))return;io.unobserve(el);el.setAttribute("data-reveal-state","in");var t=setTimeout(function(){done(el)},1700);el.addEventListener("transitionend",function h(ev){if(ev.target===el&&ev.propertyName==="opacity"){clearTimeout(t);el.removeEventListener("transitionend",h);done(el)}})}

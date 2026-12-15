@@ -24,7 +24,7 @@ function Group({ title, children, nested }: { title: string; children: React.Rea
     <li className={nested ? "" : "border-b border-line"}>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className={`${nested ? sub : row} w-full justify-between text-left`}>
         {title}
-        <span aria-hidden className={`${nested ? "text-lg" : "text-xl"} font-light leading-none transition-transform duration-300 motion-reduce:transition-none ${open ? "rotate-45" : ""}`}>
+        <span aria-hidden className={`${nested ? "text-lg" : "text-xl"} font-light leading-none transition-transform duration-300 ${open ? "rotate-45" : ""}`}>
           +
         </span>
       </button>
