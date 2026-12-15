@@ -323,10 +323,10 @@ export default async function HomePage() {
               }
             />
             <ul className="grid grid-cols-2 gap-x-3 gap-y-[1.375rem] sm:gap-x-6 sm:gap-y-11 lg:grid-cols-4">
-              {featured.map((p, i) => (
-                <Reveal as="li" key={p.id} index={i % 4} className="min-w-0">
+              {featured.map((p) => (
+                <li key={p.id} className="min-w-0">
                   <ProductCard product={p} className="h-full" />
-                </Reveal>
+                </li>
               ))}
             </ul>
           </div>

@@ -47,7 +47,8 @@ export function ProductCard({ product, priority, className }: { product: Product
   const reveal = "transition-[opacity,transform] duration-[350ms] ease-out-soft [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-hover:translate-0 group-focus-within:opacity-100 group-focus-within:translate-0 motion-reduce:transition-none";
 
   return (
-    <article className={cn("group relative flex flex-col", className)}>
+    // data-reveal: the inline reveal script (src/config/motion.ts) sets attributes here before hydration.
+    <article className={cn("group relative flex flex-col", className)} data-reveal="" suppressHydrationWarning>
       <div className="zoom-frame relative aspect-[4/5] overflow-hidden bg-tile">
         <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0">
           {product.image ? (

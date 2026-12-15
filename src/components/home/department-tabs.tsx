@@ -57,7 +57,7 @@ export function DepartmentTabs({ tabs, headingId }: { tabs: DepartmentTab[]; hea
         id={`${id}-panel`}
         role="tabpanel"
         aria-labelledby={`${id}-tab-${active}`}
-        className="w-full basis-full mt-[clamp(1.75rem,4vw,2.75rem)] grid animate-fade-up grid-cols-2 gap-x-3 gap-y-[1.375rem] sm:gap-x-6 sm:gap-y-11 lg:grid-cols-4"
+        className="w-full basis-full mt-[clamp(1.75rem,4vw,2.75rem)] grid grid-cols-2 gap-x-3 gap-y-[1.375rem] sm:gap-x-6 sm:gap-y-11 lg:grid-cols-4"
       >
         {tab.products.map((p) => (
           <li key={p.id} className="min-w-0">

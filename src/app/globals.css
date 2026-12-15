@@ -311,12 +311,15 @@
    Progressive enhancement: content is visible by default and without JavaScript. Everything below stops under
    prefers-reduced-motion and when the visitor pauses motion (html[data-motion="paused"], toggled in the top bar). */
 @layer components {
-  /* Theme [data-reveal]: 36px rise over 0.9s. Applied by <Reveal> only to elements below the viewport. */
-  .reveal-pending { opacity: 0; transform: translateY(36px); }
-  .reveal-armed {
+  /* Theme [data-reveal]: 36px rise over 0.9s with an 80 ms sibling stagger (capped at 6). Hidden only once the inline
+     MOTION_INIT_SCRIPT has set html[data-reveal-on], so content is visible without JavaScript or under reduced motion. */
+  html[data-reveal-on] [data-reveal]:not([data-reveal-state]) { opacity: 0; transform: translateY(36px); }
+  html[data-reveal-on] [data-reveal][data-reveal-state="in"] {
     transition: opacity 900ms var(--ease-out-soft), transform 900ms var(--ease-out-soft);
-    transition-delay: calc(var(--reveal-index, 0) * 80ms);
+    transition-delay: calc(var(--reveal-d, 0) * 80ms);
   }
+  [data-reveal-d="1"] { --reveal-d: 1; } [data-reveal-d="2"] { --reveal-d: 2; } [data-reveal-d="3"] { --reveal-d: 3; }
+  [data-reveal-d="4"] { --reveal-d: 4; } [data-reveal-d="5"] { --reveal-d: 5; } [data-reveal-d="6"] { --reveal-d: 6; }
 
   /* Hero copy entrance (above the fold, CSS-only). */
   .rise { animation: var(--animate-rise); animation-delay: calc(var(--rise-index, 0) * 120ms); }
@@ -346,7 +349,7 @@ html[data-motion="paused"] .marquee-track { animation-play-state: paused; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .reveal-pending { opacity: 1 !important; transform: none !important; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
   .rise { animation: none !important; }
   .zoom-frame img { transform: none !important; }
   .skeleton { animation: none; }
@@ -355,8 +358,11 @@ html[data-motion="paused"] .marquee-track { animation-play-state: paused; }
 
 @media print {
   header, footer, nav, .no-print { display: none !important; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
 }
 
+@keyframes hero-rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes hero-zoom { from { transform: scale(1.1); } to { transform: scale(1); } }
 /* ── Home hero slider (theme .hero): cross-fading slides, staggered copy, slow zoom on the photograph ── */
 @layer components {
   .hero { background: var(--slide-bg, var(--color-tile)); transition: background-color 0.8s; }
@@ -364,14 +370,15 @@ html[data-motion="paused"] .marquee-track { animation-play-state: paused; }
   .hero-slide { grid-area: 1 / 1; display: grid; grid-template-rows: auto 1fr; opacity: 0; visibility: hidden; transition: opacity 0.8s, visibility 0.8s; }
   .hero-slide[data-active="true"] { opacity: 1; visibility: visible; }
   .hero-copy { display: flex; flex-direction: column; justify-content: center; gap: 1rem; padding: 2.75rem var(--gutter) 1.75rem; }
-  .hero-copy > * { margin: 0; opacity: 0; transform: translateY(30px); transition: opacity 0.8s var(--ease-out-soft), transform 0.8s var(--ease-out-soft); }
-  .hero-slide[data-active="true"] .hero-copy > * { opacity: 1; transform: none; }
-  .hero-slide[data-active="true"] .hero-copy > :nth-child(2) { transition-delay: 0.12s; }
-  .hero-slide[data-active="true"] .hero-copy > :nth-child(3) { transition-delay: 0.24s; }
-  .hero-slide[data-active="true"] .hero-copy > :nth-child(4) { transition-delay: 0.36s; }
+  /* Keyframes (not transitions) so the entrance also plays for the server-rendered first slide on page load and
+     restarts each time a slide becomes active. */
+  .hero-copy > * { margin: 0; }
+  .hero-slide[data-active="true"] .hero-copy > * { animation: hero-rise 0.8s var(--ease-out-soft) both; }
+  .hero-slide[data-active="true"] .hero-copy > :nth-child(2) { animation-delay: 0.12s; }
+  .hero-slide[data-active="true"] .hero-copy > :nth-child(3) { animation-delay: 0.24s; }
+  .hero-slide[data-active="true"] .hero-copy > :nth-child(4) { animation-delay: 0.36s; }
   .hero-media { position: relative; overflow: hidden; min-height: 20rem; }
-  .hero-media img { transform: scale(1.1); transition: transform 7s ease-out; }
-  .hero-slide[data-active="true"] .hero-media img { transform: scale(1); }
+  .hero-slide[data-active="true"] .hero-media img { animation: hero-zoom 7s ease-out both; }
   @media (min-width: 43.75rem) { .hero-track { min-height: 51.25rem; } .hero-media { min-height: 25rem; } }
   @media (min-width: 64.0625rem) {
     .hero-track { min-height: clamp(35rem, 78vh, 47.5rem); }
@@ -384,6 +391,7 @@ html[data-motion="paused"] .marquee-track { animation-play-state: paused; }
   .hero-dot[aria-selected="true"]::before { background: var(--color-ink); }
   @media (prefers-reduced-motion: reduce) {
     .hero, .hero-slide, .hero-copy > *, .hero-media img, .hero-dot { transition: none !important; }
-    .hero-copy > *, .hero-media img { transform: none !important; }
+    .hero-slide[data-active="true"] .hero-copy > *, .hero-slide[data-active="true"] .hero-media img { animation: none !important; }
+    .hero-copy > *, .hero-media img { transform: none !important; opacity: 1 !important; }
   }
 }
