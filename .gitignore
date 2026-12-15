@@ -61,3 +61,7 @@ public/images/.tmp_*
 
 # owner reference documents (not part of the site)
 /VERIFICATION_RECOMMENDATIONS.pdf
+
+# supplied design theme reference and raw AI-generated image originals (kept locally; web derivatives live in public/images)
+/pakbestcon-theme/
+/AI Generated Images/

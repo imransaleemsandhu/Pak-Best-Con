@@ -8,8 +8,8 @@ export default async function AccountLayout({ children }: { children: React.Reac
   return (
     <>
       <PageBanner title={`Hello, ${user.name.split(" ")[0]}`} crumbs={[{ href: "/", label: "Home" }, { href: "/account", label: "My account" }]} />
-      <div className="container-wide py-10 sm:py-14">
-        <div className="grid gap-8 lg:grid-cols-[14rem_1fr] lg:gap-12">
+      <div className="container-wide py-[clamp(2.5rem,6vw,4.5rem)]">
+        <div className="grid items-start gap-8 lg:grid-cols-[16.25rem_1fr] lg:gap-10">
           <AccountNav />
           <div className="min-w-0">{children}</div>
         </div>

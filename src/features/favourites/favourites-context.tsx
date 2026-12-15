@@ -174,7 +174,7 @@ export function FavouriteButton({ productId, productName, className, withLabel }
         className,
       )}
     >
-      <Heart className={cn("size-[1.125rem] transition-colors", on ? "fill-danger text-danger" : "text-ink-soft")} aria-hidden />
+      <Heart className={cn("size-[1.125rem] transition-colors", on ? "fill-brand text-brand" : "text-ink")} aria-hidden />
       {withLabel && (on ? "Saved" : "Save")}
     </button>
   );

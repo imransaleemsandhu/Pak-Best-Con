@@ -406,3 +406,22 @@ export async function getSitemapEntries() {
   ]);
   return { products, categories, divisions };
 }
+
+/**
+ * Homepage "shop by department" tabs: up to `perTab` products for each department (its own and its sub-categories'
+ * products), featured first. One bounded query per department (≤ 6 departments).
+ */
+export async function getDepartmentShowcase(departments: { slug: string; name: string; categoryIds: string[] }[], perTab = 4) {
+  const tabs = await Promise.all(
+    departments.map(async (d) => ({ slug: d.slug, name: d.name, products: (await listProducts({ categoryIds: d.categoryIds, pageSize: perTab })).items })),
+  );
+  return tabs.filter((t) => t.products.length > 0);
+}
+
+/** Name and link data for a fixed list of products (homepage crop goals), in the given order; inactive ones are dropped. */
+export async function getProductLinks(slugs: string[]): Promise<{ slug: string; name: string }[]> {
+  if (!slugs.length) return [];
+  const rows = await db.product.findMany({ where: { slug: { in: slugs }, status: "ACTIVE" }, select: { slug: true, name: true } });
+  const bySlug = new Map(rows.map((r) => [r.slug, r]));
+  return slugs.map((s) => bySlug.get(s)).filter((r): r is { slug: string; name: string } => Boolean(r));
+}

@@ -48,7 +48,7 @@ test.describe("storefront sizing", () => {
     await system.getByText("UK", { exact: true }).click();
     await page.getByRole("button", { name: "UK 7.5", exact: true }).click();
     await expect(page.getByTestId("selected-size")).toHaveText("UK 7.5 · EU 41 · US 8.5");
-    await expect(page.getByText("SKU FSL-LOAF-BLK-41")).toBeVisible();
+    await expect(page.getByRole("definition").filter({ hasText: "FSL-LOAF-BLK-41" })).toBeVisible();
 
     // Same product in US sizes: same variant, US labels.
     await system.getByText("US", { exact: true }).click();

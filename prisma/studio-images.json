@@ -180,5 +180,14 @@
       "gibberellic-acid-90-technical",
       "indole-3-butyric-acid-technical"
     ]
+  },
+  {
+    "job": "theme-ai-set",
+    "candidate": "AI Generated Images/Gemini_Generated_Image_z3l6a1z3l6a1z3l6.jpeg",
+    "path": "/images/theme/products/hairdressing-scissors-set-with-pouch-studio.webp",
+    "alt": "Rose-gold hairdressing scissors and thinning scissors in a black zip pouch",
+    "products": [
+      "hairdressing-scissors-set-with-pouch"
+    ]
   }
 ]

@@ -9,10 +9,13 @@ test.describe("customer shopping journey", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Padel Rackets" })).toBeVisible();
     await page.getByRole("link", { name: /Carbon Racket — Pink Edge Pro/ }).first().click();
     await expect(page.getByRole("heading", { level: 1, name: /Pink Edge Pro/ })).toBeVisible();
-    // Gallery navigation
+    // Gallery navigation (desktop: the thumbnail column; keyboard: arrow keys)
     await expect(page.getByText("1 / 4")).toBeVisible();
-    await page.getByRole("button", { name: "Next image" }).click();
+    await page.getByRole("button", { name: "Show image 2" }).click();
     await expect(page.getByText("2 / 4")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Show image 2" })).toHaveAttribute("aria-current", "true");
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByText("3 / 4")).toBeVisible();
   });
 
   test("search and filters", async ({ page }) => {
@@ -33,7 +36,7 @@ test.describe("customer shopping journey", () => {
     await page.goto("/product/straight-fit-denim-jeans");
     await page.getByRole("button", { name: "Tint wash" }).click();
     await page.getByRole("button", { name: "32", exact: true }).click();
-    await expect(page.getByText("SKU MED-JEAN-TINT-32")).toBeVisible();
+    await expect(page.getByRole("definition").filter({ hasText: "MED-JEAN-TINT-32" })).toBeVisible();
     await page.getByRole("button", { name: "Add to cart" }).click();
     const drawer = page.getByRole("dialog", { name: /Your cart/ });
     await expect(drawer).toBeVisible();

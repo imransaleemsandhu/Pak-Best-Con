@@ -79,22 +79,25 @@ missing requirement, challenge weak decisions, implement the better solution and
 - Respect `prefers-reduced-motion`.
 - Re-test every affected customer and admin journey.
 
-## Storefront design standards (see `docs/architecture/DESIGN_SYSTEM.md` → Storefront)
-- The storefront should read as a calm, human-designed trade store; refine, do not decorate. The admin keeps its own
-  denser Geist-based style — never force storefront layouts onto it.
-- One typeface: Plus Jakarta Sans (self-hosted, `--font-jakarta`), scoped by `data-storefront`. Headings weight 600
-  via `text-display`/`text-h1`–`text-h3`; no ad-hoc font sizes, no 700 headings, no uppercase or mono labels.
-- Colours only from tokens: ink/white/`tile`/`night`, brand blue for primary actions and links, `sale` red only for
-  sale prices. Company accent colours are not used as storefront decoration.
-- No gradients (except a photo scrim for legible text), no glass/blur, no shadows on content (overlays only), no
-  icons in tinted squares, no floating cards over images. Radii from tokens (images/panels lg, controls md).
-- One primary button per view; WhatsApp and other secondary actions are outlined (`WhatsAppButton` defaults to it).
-- Vary sections (image-led, product-led, list, split) instead of repeating card grids; use hairline rows for lists.
-- Product cards follow the documented anatomy (one badge, quick-add only for one available priced variant, no button
-  row). Missing photos use `ProductImageFallback` — never an unrelated or generated image.
-- Copy states supportable facts from settings/data: no invented reviews, promises, metrics or superlatives.
-- Motion is short (≤250ms UI, ≤600ms reveals), transform/opacity only, off under `prefers-reduced-motion`; no tilt,
-  parallax, marquee or floating effects.
+## Storefront design standards (see `docs/architecture/DESIGN_SYSTEM.md`)
+- The visual reference is the owner-supplied "Luxe" theme in `pakbestcon-theme/` (git-ignored; storefront + `admin/`).
+  Follow it faithfully; deviate only for accessibility, honest content or existing functionality, and record each
+  deviation in DESIGN_SYSTEM.md. The admin follows the theme admin (ink sidebar, white active pill) with its own density.
+- One typeface: Jost (self-hosted `@fontsource-variable/jost`, `--font-jost`). Headings 600 via
+  `text-display`/`text-h1`–`text-h3`, `text-lead` for intros; eyebrows and buttons uppercase as in the theme.
+  No ad-hoc font sizes outside the theme's values.
+- Colours only from tokens: ink `#1A1A1A`, `tile` `#F6F6F4`, `line`, `coal` footer; theme orange `accent`
+  `#D9480F` only for fills/large text and the text-safe `brand` `#C2410C` for small text (WCAG AA); `signal` on ink.
+- Storefront photos and panels are square-cornered, controls 4px; shadows only on overlays and button hover lift;
+  no gradients except a photo scrim.
+- Product cards follow the theme .p-card anatomy (4:5 photo, one badge, wishlist + add bar on hover/focus, always
+  reachable on touch; quick add only for one available priced variant). Missing photos use `ProductImageFallback`.
+- Moving content (marquees, hero autoplay) must stop under `prefers-reduced-motion` and via the site pause control
+  (`html[data-motion="paused"]`). Theme timings: reveal .9s, hero fade .8s / autoplay 6s, image zoom .8s.
+- Theme sample content (invented figures, countdowns, newsletter, reviews, delivery promises) is never shipped:
+  replace with settings/database facts or omit it.
+- Editorial images come from `public/images/theme/` (prepared by `scripts/assets/prepare_theme_images.py`, registered
+  in `src/config/theme-images.ts`); a product only shows photos of that product.
 - Verify visually: screenshot changed pages at 1440 and 390 (plus the 10-width overflow sweep) and look at them.
 
 ## Content rules

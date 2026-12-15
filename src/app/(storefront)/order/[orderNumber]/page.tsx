@@ -26,10 +26,10 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const placed = firstParam(sp.placed) === "1";
 
   return (
-    <div className="container-page py-8 sm:py-12">
+    <div className="container-page section-y-sm">
       {placed && (
-        <div className="mb-8 flex flex-col items-center rounded-[var(--radius-xl)] border border-success/30 bg-success-soft px-6 py-10 text-center">
-          <CheckCircle2 className="size-12 text-success" aria-hidden />
+        <div className="mb-8 flex flex-col items-center bg-tile px-6 py-12 text-center">
+          <CheckCircle2 className="size-14 text-success" strokeWidth={1.4} aria-hidden />
           <h1 className="text-h1 mt-4">{order.paymentMethod === "QUOTE" ? "Quotation request received" : "Thank you — order received"}</h1>
           <p className="mt-3 max-w-xl text-ink-soft">
             Your reference is <strong className="tabular">{order.orderNumber}</strong>. Our team will contact you on {order.phone} to confirm {order.paymentMethod === "QUOTE" ? "pricing" : "your order"} before dispatch. A copy has been prepared for {order.email}.
@@ -39,7 +39,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
       )}
       {!placed && <h1 className="text-h1 mb-6">Order {order.orderNumber}</h1>}
       <OrderDetail order={order} />
-      <div className="mt-10 flex flex-col gap-4 rounded-[var(--radius-lg)] border border-line bg-mist p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-10 flex flex-col gap-4 border border-line p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-semibold">Questions about this order?</p>
           <p className="text-sm text-ink-soft">Message our team with your order number.</p>

@@ -11,7 +11,7 @@ const errors = [];
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 page.on("pageerror", (e) => errors.push(String(e)));
 if (process.env.QA_ADMIN) {
-  await page.goto(`${base}/admin/login`, { waitUntil: "networkidle", timeout: 120000 });
+  await page.goto(`${base}/admin/login`, { waitUntil: "load", timeout: 120000 });
   await page.getByLabel(/^E-mail/).fill((process.env.ADMIN_ALLOWED_EMAILS ?? "").split(",")[0].trim());
   await page.getByLabel(/^Password/).fill(process.env.ADMIN_BOOTSTRAP_PASSWORD ?? "");
   await page.getByRole("button", { name: /sign in/i }).click();

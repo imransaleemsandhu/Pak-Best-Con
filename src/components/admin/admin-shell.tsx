@@ -36,7 +36,7 @@ function savePrefs(p: SidebarPrefs) {
 }
 
 /** Sidebar navigation. `rail` renders icons only, with the label in a tooltip and as the accessible name. */
-function NavList({ groups, rail, closed, onToggleGroup, onNavigate }: { groups: NavGroup[]; rail: boolean; closed: string[]; onToggleGroup?: (id: string) => void; onNavigate?: () => void }) {
+function NavList({ groups, rail, closed, onToggleGroup, onNavigate, light }: { groups: NavGroup[]; rail: boolean; closed: string[]; onToggleGroup?: (id: string) => void; onNavigate?: () => void; light?: boolean }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Admin" className={cn("flex flex-col", rail ? "gap-2" : "gap-4")}>
@@ -48,20 +48,20 @@ function NavList({ groups, rail, closed, onToggleGroup, onNavigate }: { groups: 
         return (
           <div key={g.id}>
             {rail ? (
-              <div className="mx-auto mb-1 h-px w-6 bg-line first:hidden" aria-hidden />
+              <div className="mx-auto mb-1 h-px w-6 bg-night-line first:hidden" aria-hidden />
             ) : onToggleGroup && !holdsActive ? (
               <button
                 type="button"
                 aria-expanded={open}
                 aria-controls={listId}
                 onClick={() => onToggleGroup(g.id)}
-                className="group/g flex h-8 w-full items-center justify-between rounded-[var(--radius-sm)] px-2 text-xs font-medium text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
+                className="group/g flex h-9 w-full items-center justify-between rounded-[var(--radius-sm)] px-3 pt-2 text-[0.6875rem] font-medium uppercase tracking-[0.125rem] text-[#8f8f8f] hover:text-white focus-visible:outline-2 focus-visible:outline-signal"
               >
                 {g.label}
                 <ChevronDown className={cn("size-3.5 transition-transform motion-reduce:transition-none", !open && "-rotate-90")} aria-hidden />
               </button>
             ) : (
-              <p className="flex h-8 items-center px-2 text-xs font-medium text-muted">{g.label}</p>
+              <p className={cn("flex h-9 items-center px-3 pt-2 text-[0.6875rem] font-medium uppercase tracking-[0.125rem]", light ? "text-muted" : "text-[#8f8f8f]")}>{g.label}</p>
             )}
             {open && (
               <ul id={listId} className="space-y-0.5">
@@ -74,12 +74,12 @@ function NavList({ groups, rail, closed, onToggleGroup, onNavigate }: { groups: 
                       aria-current={active ? "page" : undefined}
                       aria-label={rail ? label : undefined}
                       className={cn(
-                        "flex items-center gap-2.5 rounded-[var(--radius-sm)] text-sm transition-colors focus-visible:outline-2 focus-visible:outline-brand",
-                        rail ? "mx-auto size-10 justify-center" : "min-h-9 px-2",
-                        active ? "bg-brand-soft font-medium text-brand-strong" : "text-ink-soft hover:bg-cloud hover:text-ink",
+                        "flex items-center gap-3 rounded-[8px] text-[0.9375rem] font-medium transition-colors duration-[250ms] focus-visible:outline-2 focus-visible:outline-signal",
+                        rail ? "mx-auto size-11 justify-center" : "min-h-11 px-3",
+                        light ? (active ? "bg-ink text-white hover:text-white" : "text-ink-soft hover:bg-cloud hover:text-ink") : active ? "bg-white text-ink hover:text-ink" : "text-night-muted hover:bg-[#262626] hover:text-white",
                       )}
                     >
-                      <Icon className={cn("size-4 shrink-0", active ? "text-brand" : "text-muted")} aria-hidden />
+                      <Icon className="size-[1.1875rem] shrink-0" aria-hidden />
                       {!rail && <span className="truncate">{label}</span>}
                     </Link>
                   );
@@ -106,12 +106,12 @@ function NavList({ groups, rail, closed, onToggleGroup, onNavigate }: { groups: 
 
 function Brand({ rail }: { rail: boolean }) {
   return (
-    <Link href="/admin" aria-label={rail ? "PakBestCon admin dashboard" : undefined} className={cn("flex h-12 items-center gap-2.5 rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-brand", rail ? "justify-center" : "px-2")}>
-      <Logo decorative className="h-8 shrink-0" />
+    <Link href="/admin" aria-label={rail ? "PakBestCon admin dashboard" : undefined} className={cn("flex h-[4.375rem] items-center gap-3 rounded-[var(--radius-sm)] text-white hover:text-white focus-visible:outline-2 focus-visible:outline-signal", rail ? "justify-center" : "px-3")}>
+      <Logo decorative variant="dark" className="h-9 shrink-0" />
       {!rail && (
         <span className="min-w-0 leading-tight">
-          <span className="block truncate font-display text-sm font-semibold text-ink">PakBestCon</span>
-          <span className="block text-xs text-muted">Admin</span>
+          <span className="block truncate text-lg font-semibold text-white">PakBestCon</span>
+          <span className="block text-[0.6875rem] font-medium uppercase tracking-[0.125rem] text-[#8f8f8f]">Admin</span>
         </span>
       )}
     </Link>
@@ -119,10 +119,10 @@ function Brand({ rail }: { rail: boolean }) {
 }
 
 /** Account menu: profile, website, sign out. */
-function UserMenu({ user, rail, align = "start" }: { user: ShellUser; rail?: boolean; align?: "start" | "end" }) {
+function UserMenu({ user, rail, align = "start", dark }: { user: ShellUser; rail?: boolean; align?: "start" | "end"; dark?: boolean }) {
   const { signOut, pending } = useSignOut("ADMIN");
   const avatar = (
-    <span className="grid size-8 shrink-0 place-items-center rounded-[var(--radius-sm)] bg-brand-deep text-xs font-semibold text-white" aria-hidden>
+    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-xs font-semibold text-white" aria-hidden>
       {initials(user.name)}
     </span>
   );
@@ -131,7 +131,8 @@ function UserMenu({ user, rail, align = "start" }: { user: ShellUser; rail?: boo
       <DropdownMenuTrigger
         aria-label={`Account: ${user.name}`}
         className={cn(
-          "flex items-center gap-2.5 rounded-[var(--radius-md)] text-left outline-none hover:bg-cloud focus-visible:outline-2 focus-visible:outline-brand data-[state=open]:bg-cloud",
+          "flex items-center gap-2.5 rounded-[var(--radius-md)] text-left outline-none focus-visible:outline-2 focus-visible:outline-signal",
+          dark ? "hover:bg-[#262626] data-[state=open]:bg-[#262626]" : "hover:bg-cloud data-[state=open]:bg-cloud",
           rail ? "mx-auto size-11 justify-center" : "min-h-12 w-full px-2",
         )}
       >
@@ -139,10 +140,10 @@ function UserMenu({ user, rail, align = "start" }: { user: ShellUser; rail?: boo
         {!rail && (
           <>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-ink">{user.name}</span>
-              <span className="block truncate text-xs text-muted">{user.email}</span>
+              <span className={cn("block truncate text-sm font-medium", dark ? "text-white" : "text-ink")}>{user.name}</span>
+              <span className={cn("block truncate text-xs", dark ? "text-night-muted" : "text-muted")}>{user.email}</span>
             </span>
-            <ChevronsUpDown className="size-4 shrink-0 text-muted" aria-hidden />
+            <ChevronsUpDown className={cn("size-4 shrink-0", dark ? "text-night-muted" : "text-muted")} aria-hidden />
           </>
         )}
       </DropdownMenuTrigger>
@@ -221,21 +222,22 @@ export function AdminShell({ user, permissions, initialPrefs, children }: { user
   const rail = prefs.collapsed;
 
   return (
-    <div className={cn("min-h-dvh bg-mist lg:grid", rail ? "lg:grid-cols-[3.75rem_minmax(0,1fr)]" : "lg:grid-cols-[16rem_minmax(0,1fr)]")}>
-      <aside aria-label="Sidebar" className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-white lg:flex">
-        <div className={cn("shrink-0 border-b border-line", rail ? "px-2" : "px-3")}>
+    <div className={cn("min-h-dvh bg-mist lg:grid", rail ? "lg:grid-cols-[4.25rem_minmax(0,1fr)]" : "lg:grid-cols-[16.5rem_minmax(0,1fr)]")}>
+      {/* Theme admin .side: the ink sidebar, white pill for the current page. */}
+      <aside aria-label="Sidebar" className="sticky top-0 hidden h-dvh flex-col bg-ink text-night-muted lg:flex">
+        <div className={cn("shrink-0", rail ? "px-2" : "px-3")}>
           <Brand rail={rail} />
         </div>
-        <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain py-3", rail ? "px-2" : "px-3")}>
+        <div className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain py-2 [scrollbar-color:#3a3a3a_transparent]", rail ? "px-2" : "px-3")}>
           <NavList groups={groups} rail={rail} closed={prefs.closedGroups} onToggleGroup={toggleGroup} />
         </div>
-        <div className={cn("shrink-0 border-t border-line py-2", rail ? "px-2" : "px-3")}>
-          <UserMenu user={user} rail={rail} />
+        <div className={cn("shrink-0 border-t border-night-raised py-3", rail ? "px-2" : "px-3")}>
+          <UserMenu user={user} rail={rail} dark />
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-[var(--z-header)] flex h-14 items-center gap-2 border-b border-line bg-white/90 px-3 backdrop-blur supports-[backdrop-filter]:bg-white/75 sm:px-4 lg:h-12">
+        <header className="sticky top-0 z-[var(--z-header)] flex h-16 items-center gap-2 border-b border-line bg-mist/95 px-3 backdrop-blur-[8px] sm:px-[clamp(1rem,3vw,2rem)] lg:h-[4.375rem]">
           {/* Mobile: open the navigation sheet. */}
           <D.Root open={sheetOpen} onOpenChange={setSheetOpen}>
             <D.Trigger asChild>
@@ -245,7 +247,7 @@ export function AdminShell({ user, permissions, initialPrefs, children }: { user
             </D.Trigger>
             <SheetContent side="left" title="PakBestCon Admin" className="max-w-[18rem]" footer={<UserMenu user={user} align="start" />}>
               <div className="p-3">
-                <NavList groups={groups} rail={false} closed={[]} onNavigate={() => setSheetOpen(false)} />
+                <NavList groups={groups} rail={false} closed={[]} onNavigate={() => setSheetOpen(false)} light />
               </div>
             </SheetContent>
           </D.Root>
@@ -270,14 +272,14 @@ export function AdminShell({ user, permissions, initialPrefs, children }: { user
             onClick={() => setSearchOpen(true)}
             aria-label="Search the admin"
             aria-keyshortcuts="Control+K Meta+K"
-            className="flex size-11 items-center justify-center gap-2 rounded-[var(--radius-md)] text-sm text-muted hover:bg-cloud hover:text-ink focus-visible:outline-2 focus-visible:outline-brand sm:h-9 sm:w-56 sm:justify-start sm:border sm:border-line sm:bg-white sm:px-3"
+            className="flex size-11 items-center justify-center gap-2.5 rounded-[var(--radius-md)] text-[0.9375rem] text-muted hover:bg-cloud hover:text-ink focus-visible:outline-2 focus-visible:outline-brand sm:h-11 sm:w-72 sm:justify-start sm:border sm:border-line sm:bg-white sm:px-3.5"
           >
             <Search className="size-4 shrink-0" aria-hidden />
             <span className="hidden flex-1 text-left sm:inline">Search…</span>
             <kbd className="hidden rounded border border-line bg-mist px-1.5 text-[0.6875rem] font-medium sm:inline">Ctrl K</kbd>
           </button>
         </header>
-        <main id="main" className="mx-auto w-full max-w-[90rem] flex-1 p-4 sm:p-6 lg:p-8">
+        <main id="main" className="mx-auto w-full max-w-[90rem] flex-1 p-[clamp(1.125rem,3vw,2rem)]">
           {children}
         </main>
       </div>

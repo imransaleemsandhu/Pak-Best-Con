@@ -23,7 +23,7 @@ export function Skeleton({ className }: { className?: string }) {
 }
 
 export function Price({ minor, compareAt, from, size = "md", className }: { minor: number | null; compareAt?: number | null; from?: boolean; size?: "sm" | "md" | "lg"; className?: string }) {
-  const sizes = { sm: "text-[0.9375rem]", md: "text-base", lg: "text-[1.625rem]" };
+  const sizes = { sm: "text-[0.9375rem]", md: "text-base sm:text-lg", lg: "text-[1.75rem]" };
   if (minor === null) return <span className={cn("font-semibold text-ink", size === "lg" ? "text-xl" : "text-[0.9375rem]", className)}>Price on request</span>;
   const off = discountPercent(minor, compareAt);
   // On sale: the current price in the sale red, the earlier price struck through (the % badge only at large size).
@@ -46,8 +46,8 @@ export function Price({ minor, compareAt, from, size = "md", className }: { mino
 
 export function EmptyState({ icon, title, children, action, className }: { icon?: ReactNode; title: string; children?: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <div className={cn("flex flex-col items-center rounded-[var(--radius-lg)] border border-dashed border-line-strong bg-mist/60 px-6 py-14 text-center", className)}>
-      {icon && <div className="mb-4 flex size-14 items-center justify-center rounded-[var(--radius-xl)] bg-white text-brand shadow-card [&_svg]:size-6">{icon}</div>}
+    <div className={cn("flex flex-col items-center rounded-[var(--radius-lg)] bg-tile px-6 py-14 text-center", className)}>
+      {icon && <div className="mb-4 flex items-center justify-center text-ink [&_svg]:size-10 [&_svg]:stroke-[1.4]">{icon}</div>}
       <h3 className="text-lg font-semibold">{title}</h3>
       {children && <div className="mt-2 max-w-md text-sm text-muted">{children}</div>}
       {action && <div className="mt-6">{action}</div>}
@@ -71,11 +71,11 @@ export function Pagination({ page, pageCount, hrefFor, className }: { page: numb
     if (i === 1 || i === pageCount || Math.abs(i - page) <= 1) pages.push(i);
     else if (pages[pages.length - 1] !== "…") pages.push("…");
   }
-  const base = "inline-flex size-10 items-center justify-center rounded-[var(--radius-sm)] text-sm font-semibold transition-colors";
+  const base = "inline-flex size-[2.875rem] items-center justify-center border border-line text-[0.9375rem] font-medium transition-colors";
   return (
-    <nav aria-label="Pagination" className={cn("flex items-center justify-center gap-1", className)}>
+    <nav aria-label="Pagination" className={cn("flex items-center justify-center gap-2", className)}>
       {page > 1 ? (
-        <Link href={hrefFor(page - 1)} className={cn(base, "text-ink hover:bg-cloud")} aria-label="Previous page" scroll={false}>
+        <Link href={hrefFor(page - 1)} className={cn(base, "text-ink hover:border-ink hover:bg-ink hover:text-white")} aria-label="Previous page" scroll={false}>
           <ChevronLeft className="size-4" />
         </Link>
       ) : (
@@ -93,7 +93,7 @@ export function Pagination({ page, pageCount, hrefFor, className }: { page: numb
             key={p}
             href={hrefFor(p)}
             aria-current={p === page ? "page" : undefined}
-            className={cn(base, p === page ? "bg-brand text-white" : "text-ink hover:bg-cloud")}
+            className={cn(base, p === page ? "border-ink bg-ink text-white" : "text-ink hover:border-ink hover:bg-ink hover:text-white")}
             scroll={false}
           >
             {p}
@@ -101,7 +101,7 @@ export function Pagination({ page, pageCount, hrefFor, className }: { page: numb
         ),
       )}
       {page < pageCount ? (
-        <Link href={hrefFor(page + 1)} className={cn(base, "text-ink hover:bg-cloud")} aria-label="Next page" scroll={false}>
+        <Link href={hrefFor(page + 1)} className={cn(base, "text-ink hover:border-ink hover:bg-ink hover:text-white")} aria-label="Next page" scroll={false}>
           <ChevronRight className="size-4" />
         </Link>
       ) : (

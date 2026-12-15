@@ -1,134 +1,169 @@
 @import "tailwindcss";
 
-/* ───────────────────────── Design tokens (docs/architecture/DESIGN_SYSTEM.md) ───────────────────────── */
+/* ───────────────────────── Design tokens (docs/architecture/DESIGN_SYSTEM.md) ─────────────────────────
+   One palette for the storefront and the admin, taken from the supplied "Luxe" theme (pakbestcon-theme/):
+   Jost, near-black ink, burnt-orange accent, warm off-white panels. Two deliberate deviations for WCAG 2.2 AA:
+   the theme accent #D9480F (4.3:1 on white) is kept for fills behind large text and decoration (--color-accent),
+   while text-size accent uses #C2410C (5.2:1, --color-brand); muted text is #6E6E6E instead of #8A8A8A (3.5:1). */
 @theme {
-  --font-sans: var(--font-geist-sans), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-display: var(--font-geist-sans), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-jost), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-jost), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-geist-mono), Consolas, Menlo, monospace;
 
-  /* White & light-blue identity (docs/design/DESIGN_DIRECTION.md). Text colours keep >= 4.5:1 on white and mist;
-     the bright blue (#3b82f6) is decorative only — interactive blue is the deeper --color-brand. */
-  --color-ink: #172033;
-  --color-ink-soft: #3a465b;
-  --color-muted: #5b6779;
+  --color-ink: #1a1a1a;
+  --color-ink-soft: #4a4a4a;
+  --color-muted: #6e6e6e;
   --color-canvas: #ffffff;
-  --color-mist: #f7fafc;
-  --color-cloud: #eef4fa;
-  /* Cool, faintly blue studio backdrop behind product photography. */
-  --color-stone: #f1f5f9;
-  --color-line: #e5edf5;
-  --color-line-strong: #c9d6e4;
-  --color-brand: #1d63d8;
-  --color-brand-strong: #174ea6;
-  --color-brand-deep: #0b2a5b;
-  --color-brand-soft: #eaf5ff;
-  --color-brand-light: #3b82f6;
-  /* "Signal" is the sky accent: highlights, rules and the secondary CTA. */
-  --color-signal: #9fd3ff;
-  --color-signal-strong: #5fb4f8;
-  --color-signal-soft: #eaf5ff;
-  --color-info: #1d63d8;
-  --color-info-soft: #eaf2fe;
-  --color-success: #0f7a55;
-  --color-success-soft: #e3f5ee;
-  --color-warning: #9a5b00;
-  --color-warning-soft: #fff3df;
-  --color-danger: #c42b3d;
-  --color-danger-strong: #a21f30;
-  --color-danger-soft: #fdecee;
-  /* Storefront (2026-12-14 redesign): near-black "night" surfaces for hero, banners, newsletter band and footer;
-     a neutral grey "tile" behind product photography; sale prices in the accessible danger red. */
-  --color-night: #111518;
-  --color-night-raised: #1b2026;
-  --color-night-line: #2a3038;
-  --color-night-muted: #a3adb8;
-  --color-tile: #f4f5f6;
-  --color-sale: #c42b3d;
+  /* Theme "bg-soft": section alternation, page heroes, summaries, photo backdrops. */
+  --color-mist: #f6f6f4;
+  --color-cloud: #efefec;
+  --color-stone: #f6f6f4;
+  --color-line: #ececec;
+  --color-line-strong: #dadada;
+  /* Accent: --color-brand is the text-safe accent (links, eyebrows, active states, accent buttons);
+     --color-accent is the theme's exact orange for fills under large text, icons and ornaments. */
+  --color-brand: #c2410c;
+  --color-brand-strong: #9a3412;
+  --color-brand-deep: #1a1a1a;
+  --color-brand-soft: #fbede6;
+  --color-brand-light: #d9480f;
+  --color-accent: #d9480f;
+  /* Theme "accent-2": the lighter orange used on dark surfaces (7.5:1 on ink). */
+  --color-signal: #ff8a5b;
+  --color-signal-strong: #d9480f;
+  --color-signal-soft: #fbede6;
+  --color-info: #1f4b8a;
+  --color-info-soft: #e4ecf8;
+  --color-success: #1f6b42;
+  --color-success-soft: #e3f3e9;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fdf1dc;
+  --color-danger: #9a2b1b;
+  --color-danger-strong: #7d2114;
+  --color-danger-soft: #fbe6e3;
+  /* Dark surfaces: ink panels (about band, deal, admin sidebar) and the near-black footer. */
+  --color-night: #1a1a1a;
+  --color-night-raised: #2a2a2a;
+  --color-night-line: #333333;
+  --color-night-muted: #bdbdbd;
+  --color-coal: #111111;
+  --color-tile: #f6f6f4;
+  --color-sale: #c2410c;
   --color-whatsapp: #128c4a;
+  /* Theme crop-goal tiles (homepage only): soft fills with a matching icon colour. */
+  --color-goal-leaf: #e8f1ea;
+  --color-goal-leaf-ink: #2f8f5b;
+  --color-goal-bloom: #efeaf6;
+  --color-goal-bloom-ink: #7a4fb5;
+  --color-goal-sky: #e7eef7;
+  --color-goal-sky-ink: #2f6fb5;
+  --color-goal-sun: #fbf1dc;
+  --color-goal-sun-ink: #b37a00;
   --color-whatsapp-strong: #0d7039;
 
-  /* Restrained geometry from the foundation: controls 8px, cards 12px, panels 16-24px; pills for primary actions. */
+  /* Admin geometry (theme admin: 10px controls, 14px cards). The storefront scope below squares these off. */
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-xl: 18px;
-  --radius-2xl: 28px;
+  --radius-2xl: 24px;
 
-  --shadow-xs: 0 1px 2px rgb(23 32 51 / 0.05);
-  --shadow-card: 0 1px 2px rgb(23 32 51 / 0.04), 0 4px 14px -6px rgb(23 32 51 / 0.08);
-  --shadow-lift: 0 2px 4px rgb(23 32 51 / 0.03), 0 22px 44px -20px rgb(23 50 100 / 0.28);
-  --shadow-pop: 0 24px 60px -16px rgb(23 50 100 / 0.3), 0 2px 6px rgb(23 32 51 / 0.06);
-  --shadow-glow: 0 12px 32px -12px rgb(29 99 216 / 0.55);
+  --shadow-xs: 0 1px 2px rgb(20 20 20 / 0.05);
+  --shadow-card: 0 1px 2px rgb(20 20 20 / 0.04);
+  --shadow-lift: 0 20px 44px rgb(20 20 20 / 0.12);
+  --shadow-pop: 0 30px 70px rgb(0 0 0 / 0.14);
+  --shadow-glow: 0 10px 26px rgb(18 140 74 / 0.35);
 
   --breakpoint-3xl: 120rem;
 
-  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-fade-in: fade-in 200ms var(--ease-out-soft) both;
-  --animate-pop-in: pop-in 200ms var(--ease-out-soft) both;
-  --animate-slide-in-right: slide-in-right 320ms var(--ease-out-soft) both;
-  --animate-slide-in-left: slide-in-left 320ms var(--ease-out-soft) both;
-  --animate-slide-down: slide-down 200ms var(--ease-out-soft) both;
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-fade-in: fade-in 300ms var(--ease-out-soft) both;
+  --animate-pop-in: pop-in 350ms var(--ease-out-soft) both;
+  --animate-slide-in-right: slide-in-right 450ms var(--ease-out-soft) both;
+  --animate-slide-in-left: slide-in-left 450ms var(--ease-out-soft) both;
+  --animate-slide-down: slide-down 450ms var(--ease-out-soft) both;
   --animate-shimmer: shimmer 1.4s linear infinite;
-  --animate-rise: rise 500ms var(--ease-out-soft) both;
+  --animate-rise: rise 800ms var(--ease-out-soft) both;
+  --animate-fade-up: fade-up 600ms var(--ease-out-soft) both;
+  --animate-marquee: marquee 32s linear infinite;
+  --animate-fade-out: fade-out 300ms var(--ease-out-soft) both;
+  --animate-slide-out-right: slide-out-right 400ms var(--ease-out-soft) both;
+  --animate-slide-out-left: slide-out-left 400ms var(--ease-out-soft) both;
+  --animate-slide-up: slide-up 400ms var(--ease-out-soft) both;
 
   @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
-  @keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.98) } to { opacity: 1; transform: none } }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(30px) scale(0.98) } to { opacity: 1; transform: none } }
   @keyframes slide-in-right { from { transform: translateX(100%) } to { transform: none } }
   @keyframes slide-in-left { from { transform: translateX(-100%) } to { transform: none } }
-  @keyframes slide-down { from { opacity: 0; transform: translateY(-6px) } to { opacity: 1; transform: none } }
-  @keyframes rise { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+  @keyframes slide-down { from { transform: translateY(-100%) } to { transform: none } }
+  @keyframes rise { from { opacity: 0; transform: translateY(30px) } to { opacity: 1; transform: none } }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(20px) } to { opacity: 1; transform: none } }
+  @keyframes marquee { to { transform: translateX(-50%) } }
+  @keyframes fade-out { from { opacity: 1 } to { opacity: 0 } }
+  @keyframes slide-out-right { from { transform: none } to { transform: translateX(100%) } }
+  @keyframes slide-out-left { from { transform: none } to { transform: translateX(-100%) } }
+  @keyframes slide-up { from { transform: none } to { transform: translateY(-100%) } }
+  @keyframes slide-in-top { from { transform: translateY(-100%) } to { transform: none } }
   @keyframes shimmer { from { background-position: -400px 0 } to { background-position: 400px 0 } }
 }
 
-/* Storefront design language (docs/architecture/DESIGN_SYSTEM.md "Storefront"). Scoped with :has() so portals
-   (dialogs, drawers, menus, toasts) rendered at <body> level get it too; the admin keeps its own, denser values.
-   - Type: Plus Jakarta Sans; headings semibold (never 700+), modest sizes, gentle negative tracking.
-   - Geometry: small radii (4–10px) and neutral, low shadows: surfaces are separated by space and hairlines, not by
-     floating cards. */
+/* Storefront ("Luxe" theme). Scoped with :has() so portals (dialogs, drawers, menus, toasts) rendered at <body>
+   level get it too; the admin keeps the denser defaults above.
+   - Type: Jost; headings 600 with -0.02em tracking; uppercase, letter-spaced eyebrows and buttons.
+   - Geometry: 4px controls, square photos/panels/overlays, pills only for chips and tabs. */
 :root:has([data-storefront]) {
-  --font-sans: var(--font-jakarta), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --font-display: var(--font-jakarta), "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --heading-weight: 600;
-  --heading-tracking: -0.018em;
-  --display-tracking: -0.028em;
-  --type-display: clamp(2.25rem, 1.65rem + 2.4vw, 3.5rem);
-  --type-display-lh: 1.08;
-  --type-h1: clamp(1.875rem, 1.55rem + 1.3vw, 2.625rem);
-  --type-h1-lh: 1.12;
-  --type-h2: clamp(1.5rem, 1.3rem + 0.85vw, 2.125rem);
-  --type-h2-lh: 1.16;
-  --type-h3: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 10px;
-  --radius-2xl: 14px;
-  --shadow-card: 0 1px 2px rgb(17 21 24 / 0.05);
-  --shadow-lift: 0 8px 24px -12px rgb(17 21 24 / 0.18);
-  --shadow-pop: 0 18px 48px -16px rgb(17 21 24 / 0.22), 0 2px 6px rgb(17 21 24 / 0.05);
-  --button-weight: 600;
-  --eyebrow-font: var(--font-jakarta), sans-serif;
-  --eyebrow-tracking: 0.08em;
-  --eyebrow-color: var(--color-muted);
-  --header-h: 4.5rem;
+  --heading-tracking: -0.02em;
+  --display-tracking: -0.035em;
+  /* theme .h-xl / .h-lg / .h-md */
+  --type-display: clamp(2.625rem, 6vw, 5.75rem);
+  --type-display-lh: 1;
+  --type-h1: clamp(2rem, 4vw, 3.25rem);
+  --type-h1-lh: 1.1;
+  --type-h2: clamp(1.5rem, 2.6vw, 2.125rem);
+  --type-h2-lh: 1.15;
+  --type-h3: 1.375rem;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --button-weight: 500;
+  --btn-case: uppercase;
+  --btn-tracking: 0.0625rem;
+  --btn-h-sm: 2.625rem;
+  --btn-h-md: 3rem;
+  --btn-h-lg: 3.25rem;
+  --btn-text-md: 0.9375rem;
+  --btn-text-sm: 0.8125rem;
+  --icon-btn-radius: 999px;
+  /* theme .field: 50px controls */
+  --control-h: 3.125rem;
+  --eyebrow-font: var(--font-jost), sans-serif;
+  --eyebrow-size: 0.8125rem;
+  --eyebrow-tracking: 0.1875rem;
+  --eyebrow-color: var(--color-brand);
+  --header-h: 5.25rem;
+  @media (width < 64rem) { --header-h: 4.375rem; }
 }
 
 :root {
   /* Motion & layering tokens (also mirrored in src/config/motion.ts) */
-  --duration-fast: 120ms;
-  --duration-base: 200ms;
-  --duration-slow: 320ms;
-  --z-header: 40;
-  --z-overlay: 50;
-  --z-dialog: 60;
-  --z-popover: 70;
-  --z-toast: 80;
-  --z-tooltip: 90;
-  --container-page: 80rem;
-  --container-wide: 90rem;
+  --duration-fast: 250ms;
+  --duration-base: 350ms;
+  --duration-slow: 450ms;
+  --z-header: 50;
+  --z-overlay: 90;
+  --z-dialog: 100;
+  --z-popover: 120;
+  --z-toast: 200;
+  --z-tooltip: 210;
+  --container-page: 85rem;
+  --container-wide: 85rem;
+  --gutter: clamp(1rem, 3vw, 2.5rem);
   --header-h: 4.25rem;
   color-scheme: light;
-  accent-color: var(--color-brand);
+  accent-color: var(--color-ink);
 }
 
 /* ───────────────────────── Base ───────────────────────── */
@@ -148,17 +183,17 @@
   h1, h2, h3, h4 {
     @apply font-display text-ink;
     font-weight: var(--heading-weight, 600);
-    letter-spacing: var(--heading-tracking, -0.025em);
+    letter-spacing: var(--heading-tracking, -0.01em);
+    line-height: 1.15;
     text-wrap: balance;
   }
   p { text-wrap: pretty; }
   ::selection { background: var(--color-signal); color: var(--color-ink); }
 
-  /* Visible, consistent focus for keyboard users only. */
+  /* Visible, consistent focus for keyboard users only (theme: 2px accent outline, 3px offset). */
   :focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--color-brand) 55%, transparent);
-    outline-offset: 2px;
-    border-radius: 2px;
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
   }
 
   /* Themed native controls that remain native for platform compatibility. */
@@ -168,15 +203,14 @@
   input[type="date"]::-webkit-calendar-picker-indicator,
   input[type="time"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
-    opacity: 0.55;
-    filter: invert(29%) sepia(83%) saturate(2400%) hue-rotate(208deg);
+    opacity: 0.6;
   }
   input[type="search"]::-webkit-search-cancel-button { appearance: none; }
   input[type="number"]::-webkit-inner-spin-button,
   input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
   input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
-  /* Themed scrollbars */
+  /* Themed scrollbars: thin, neutral, always visible where content scrolls. */
   * { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
   *::-webkit-scrollbar { width: 10px; height: 10px; }
   *::-webkit-scrollbar-track { background: transparent; }
@@ -185,33 +219,33 @@
 }
 
 /* ───────────────────────── Utilities ───────────────────────── */
+/* Theme container: 1360px with fluid gutters clamp(16px, 3vw, 40px). */
 @utility container-page {
   width: 100%;
   max-width: var(--container-page);
   margin-inline: auto;
-  padding-inline: 1rem;
-  @media (width >= 40rem) { padding-inline: 1.5rem; }
-  @media (width >= 64rem) { padding-inline: 2rem; }
+  padding-inline: var(--gutter);
 }
 @utility container-wide {
   width: 100%;
   max-width: var(--container-wide);
   margin-inline: auto;
-  padding-inline: 1rem;
-  @media (width >= 40rem) { padding-inline: 1.5rem; }
-  @media (width >= 64rem) { padding-inline: 2rem; }
+  padding-inline: var(--gutter);
 }
-/* Section label: a small uppercase kicker. Admin: Geist Mono in brand blue. Storefront: the body face in muted ink. */
+/* Theme section rhythm: .section clamp(56px, 8vw, 104px) and .section-sm clamp(36px, 5vw, 64px). */
+@utility section-y { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+@utility section-y-sm { padding-block: clamp(2.25rem, 5vw, 4rem); }
+/* Section kicker: theme .eyebrow (13px, 600, 3px tracking, uppercase, accent). */
 @utility eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-family: var(--eyebrow-font, var(--font-mono));
-  font-size: 0.75rem;
+  font-family: var(--eyebrow-font, var(--font-sans));
+  font-size: var(--eyebrow-size, 0.75rem);
   font-weight: 600;
-  letter-spacing: var(--eyebrow-tracking, 0.09em);
+  letter-spacing: var(--eyebrow-tracking, 0.12em);
   text-transform: uppercase;
-  color: var(--eyebrow-color, var(--color-brand));
+  color: var(--eyebrow-color, var(--color-muted));
 }
 @utility mono-code {
   font-family: var(--font-mono);
@@ -221,37 +255,44 @@
 @utility text-display {
   font-family: var(--font-display);
   font-weight: var(--heading-weight, 600);
-  font-size: var(--type-display, clamp(2.5rem, 1.25rem + 4.8vw, 5.75rem));
-  line-height: var(--type-display-lh, 0.98);
-  letter-spacing: var(--display-tracking, -0.05em);
+  font-size: var(--type-display, clamp(2.5rem, 5vw, 4.5rem));
+  line-height: var(--type-display-lh, 1);
+  letter-spacing: var(--display-tracking, -0.03em);
   color: var(--color-ink);
 }
 @utility text-h1 {
   font-family: var(--font-display);
   font-weight: var(--heading-weight, 600);
-  font-size: var(--type-h1, clamp(2rem, 1.55rem + 1.8vw, 3.25rem));
-  line-height: var(--type-h1-lh, 1.04);
-  letter-spacing: var(--display-tracking, -0.04em);
+  font-size: var(--type-h1, clamp(1.5rem, 3vw, 1.875rem));
+  line-height: var(--type-h1-lh, 1.2);
+  letter-spacing: var(--heading-tracking, -0.01em);
 }
 @utility text-h2 {
   font-family: var(--font-display);
   font-weight: var(--heading-weight, 600);
-  font-size: var(--type-h2, clamp(1.75rem, 1.3rem + 1.8vw, 3rem));
-  line-height: var(--type-h2-lh, 1.06);
-  letter-spacing: var(--display-tracking, -0.04em);
+  font-size: var(--type-h2, 1.25rem);
+  line-height: var(--type-h2-lh, 1.25);
+  letter-spacing: var(--heading-tracking, -0.01em);
 }
 @utility text-h3 {
   font-family: var(--font-display);
   font-weight: var(--heading-weight, 600);
-  font-size: var(--type-h3, clamp(1.125rem, 1.02rem + 0.4vw, 1.375rem));
+  font-size: var(--type-h3, 1.0625rem);
   line-height: 1.3;
-  letter-spacing: var(--display-tracking, -0.02em);
+  letter-spacing: var(--heading-tracking, -0.01em);
 }
+/* Theme .lead */
 @utility text-lead {
-  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-  line-height: 1.55;
-  letter-spacing: -0.011em;
+  font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+  line-height: 1.6;
   color: var(--color-ink-soft);
+}
+/* Theme .link-ul: an underline that draws in from the left on hover. */
+@utility link-ul {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+  transition: background-size 350ms var(--ease-out-soft), color 250ms;
+  padding-bottom: 2px;
+  &:hover, &:focus-visible { background-size: 100% 1.5px; }
 }
 @utility skeleton {
   background: linear-gradient(90deg, var(--color-cloud) 0px, var(--color-mist) 160px, var(--color-cloud) 320px);
@@ -266,32 +307,37 @@
 @utility tabular { font-variant-numeric: tabular-nums; }
 
 
-/* ───────────────────────── Motion system ─────────────────────────
-   Progressive enhancement: content is visible by default and without JavaScript. */
+/* ───────────────────────── Motion system (theme "Luxe") ─────────────────────────
+   Progressive enhancement: content is visible by default and without JavaScript. Everything below stops under
+   prefers-reduced-motion and when the visitor pauses motion (html[data-motion="paused"], toggled in the top bar). */
 @layer components {
-  /* Applied by <Reveal> only to elements that start below the viewport (never above-the-fold content). */
-  .reveal-pending { opacity: 0; transform: translateY(14px); }
+  /* Theme [data-reveal]: 36px rise over 0.9s. Applied by <Reveal> only to elements below the viewport. */
+  .reveal-pending { opacity: 0; transform: translateY(36px); }
   .reveal-armed {
-    transition: opacity 520ms var(--ease-out-soft), transform 520ms var(--ease-out-soft);
-    transition-delay: calc(var(--reveal-index, 0) * 60ms);
+    transition: opacity 900ms var(--ease-out-soft), transform 900ms var(--ease-out-soft);
+    transition-delay: calc(var(--reveal-index, 0) * 80ms);
   }
 
-  /* Hero entrance: staggered rise (above the fold, so CSS-only and never hidden without JS for long). */
-  .rise { animation: var(--animate-rise); animation-delay: calc(var(--rise-index, 0) * 60ms); }
+  /* Hero copy entrance (above the fold, CSS-only). */
+  .rise { animation: var(--animate-rise); animation-delay: calc(var(--rise-index, 0) * 120ms); }
 
-  /* Image zoom inside a clipped frame (cards, banners). */
-  .zoom-frame img { transition: transform 600ms var(--ease-out-soft); }
-  @media (hover: hover) { .group:hover .zoom-frame img, .zoom-frame:hover img { transform: scale(1.03); } }
+  /* Theme image zoom inside a clipped frame: 1.07 on product cards, 1.05 on banners. */
+  .zoom-frame img { transition: transform 800ms var(--ease-out-soft); }
+  @media (hover: hover) { .group:hover .zoom-frame img, .zoom-frame:hover img { transform: scale(1.07); } }
 
   .lift {
     transition: transform var(--duration-base) var(--ease-out-soft), box-shadow var(--duration-base) var(--ease-out-soft), border-color var(--duration-base);
   }
-  /* Hover: a firmer border and a quiet shadow — no floating cards. */
   @media (hover: hover) {
-    .lift:hover { border-color: var(--color-line-strong); box-shadow: var(--shadow-lift); transform: translateY(-2px); }
+    .lift:hover { border-color: var(--color-ink); transform: translateY(-4px); }
   }
+
+  /* Theme marquee: a duplicated track translated by half its width. */
+  .marquee-track { display: flex; width: max-content; animation: var(--animate-marquee); }
+  .marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
 }
 
+html[data-motion="paused"] .marquee-track { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -304,8 +350,40 @@
   .rise { animation: none !important; }
   .zoom-frame img { transform: none !important; }
   .skeleton { animation: none; }
+  .marquee-track { animation: none !important; transform: none !important; }
 }
 
 @media print {
   header, footer, nav, .no-print { display: none !important; }
+}
+
+/* ── Home hero slider (theme .hero): cross-fading slides, staggered copy, slow zoom on the photograph ── */
+@layer components {
+  .hero { background: var(--slide-bg, var(--color-tile)); transition: background-color 0.8s; }
+  .hero-track { position: relative; display: grid; min-height: 45rem; }
+  .hero-slide { grid-area: 1 / 1; display: grid; grid-template-rows: auto 1fr; opacity: 0; visibility: hidden; transition: opacity 0.8s, visibility 0.8s; }
+  .hero-slide[data-active="true"] { opacity: 1; visibility: visible; }
+  .hero-copy { display: flex; flex-direction: column; justify-content: center; gap: 1rem; padding: 2.75rem var(--gutter) 1.75rem; }
+  .hero-copy > * { margin: 0; opacity: 0; transform: translateY(30px); transition: opacity 0.8s var(--ease-out-soft), transform 0.8s var(--ease-out-soft); }
+  .hero-slide[data-active="true"] .hero-copy > * { opacity: 1; transform: none; }
+  .hero-slide[data-active="true"] .hero-copy > :nth-child(2) { transition-delay: 0.12s; }
+  .hero-slide[data-active="true"] .hero-copy > :nth-child(3) { transition-delay: 0.24s; }
+  .hero-slide[data-active="true"] .hero-copy > :nth-child(4) { transition-delay: 0.36s; }
+  .hero-media { position: relative; overflow: hidden; min-height: 20rem; }
+  .hero-media img { transform: scale(1.1); transition: transform 7s ease-out; }
+  .hero-slide[data-active="true"] .hero-media img { transform: scale(1); }
+  @media (min-width: 43.75rem) { .hero-track { min-height: 51.25rem; } .hero-media { min-height: 25rem; } }
+  @media (min-width: 64.0625rem) {
+    .hero-track { min-height: clamp(35rem, 78vh, 47.5rem); }
+    .hero-slide { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
+    .hero-copy { gap: 1.375rem; padding: 3.75rem var(--gutter) 6.875rem max(var(--gutter), calc((100vw - var(--container-wide)) / 2 + var(--gutter))); }
+  }
+  .hero-dot { width: 1.625rem; height: 2.75rem; padding: 1.25rem 0; transition: width 0.4s var(--ease-out-soft); }
+  .hero-dot::before { content: ""; display: block; height: 4px; background: #bdbdbd; transition: background-color 0.3s; }
+  .hero-dot[aria-selected="true"] { width: 3.75rem; }
+  .hero-dot[aria-selected="true"]::before { background: var(--color-ink); }
+  @media (prefers-reduced-motion: reduce) {
+    .hero, .hero-slide, .hero-copy > *, .hero-media img, .hero-dot { transition: none !important; }
+    .hero-copy > *, .hero-media img { transform: none !important; }
+  }
 }

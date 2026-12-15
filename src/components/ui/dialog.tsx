@@ -11,7 +11,7 @@ export const Dialog = D.Root;
 export const DialogTrigger = D.Trigger;
 export const DialogClose = D.Close;
 
-const overlayClass = "fixed inset-0 z-[var(--z-overlay)] bg-ink/45 backdrop-blur-[2px] data-[state=open]:animate-fade-in";
+const overlayClass = "fixed inset-0 z-[var(--z-overlay)] bg-black/45 data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out";
 
 interface DialogContentProps extends Omit<ComponentProps<typeof D.Content>, "title"> {
   title: ReactNode;
@@ -28,7 +28,7 @@ export function DialogContent({ title, description, hideTitle, size = "md", clas
       <D.Overlay className={overlayClass} />
       <D.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-[var(--z-dialog)] flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[var(--radius-lg)] border border-line bg-white shadow-pop data-[state=open]:animate-pop-in",
+          "fixed left-1/2 top-1/2 z-[var(--z-dialog)] flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[var(--radius-lg)] border border-line bg-white shadow-pop data-[state=open]:animate-pop-in data-[state=closed]:animate-fade-out",
           width,
           className,
         )}
@@ -66,14 +66,16 @@ export function SheetContent({ title, side = "right", footer, className, childre
       <D.Content
         aria-describedby={undefined}
         className={cn(
-          "fixed inset-y-0 z-[var(--z-dialog)] flex w-full max-w-[26rem] flex-col bg-white shadow-pop outline-none",
-          side === "right" ? "right-0 data-[state=open]:animate-slide-in-right" : "left-0 data-[state=open]:animate-slide-in-left",
+          "fixed inset-y-0 z-[var(--z-dialog)] flex w-[min(26.25rem,92vw)] flex-col bg-white shadow-pop outline-none",
+          side === "right"
+            ? "right-0 data-[state=open]:animate-slide-in-right data-[state=closed]:animate-slide-out-right"
+            : "left-0 data-[state=open]:animate-slide-in-left data-[state=closed]:animate-slide-out-left",
           className,
         )}
         {...props}
       >
-        <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
-          <D.Title className="font-display text-lg font-semibold text-ink">{title}</D.Title>
+        <div className="flex min-h-[4.5rem] shrink-0 items-center justify-between gap-3 border-b border-line px-[1.375rem] py-3">
+          <D.Title className="font-display text-xl font-semibold text-ink">{title}</D.Title>
           <D.Close asChild>
             <Button variant="ghost" size="icon-sm" aria-label="Close" className="-mr-2">
               <X />
@@ -81,7 +83,7 @@ export function SheetContent({ title, side = "right", footer, className, childre
           </D.Close>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
-        {footer && <div className="shrink-0 border-t border-line bg-white px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</div>}
+        {footer && <div className="shrink-0 border-t border-line bg-white p-[1.375rem] pb-[max(1.375rem,env(safe-area-inset-bottom))]">{footer}</div>}
       </D.Content>
     </D.Portal>
   );

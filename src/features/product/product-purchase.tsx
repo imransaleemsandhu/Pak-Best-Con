@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Share2, ShoppingBag } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge, Price } from "@/components/ui/misc";
@@ -58,6 +59,8 @@ export function ProductPurchase({ product, countryHint = null }: { product: Prod
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
+  const [buying, setBuying] = useState(false);
+  const router = useRouter();
   const sizing = product.sizing;
   const [system, setSystem] = useSizeSystem(sizing ?? { category: "OTHER", systems: [], primarySystem: "INT" }, countryHint);
   const variant = product.variants.find((v) => v.id === variantId) ?? initial;
@@ -106,6 +109,14 @@ export function ProductPurchase({ product, countryHint = null }: { product: Prod
     }
   };
 
+  // Theme "Buy it now": the same server-validated add to cart, then straight to checkout.
+  const buyNow = async () => {
+    setBuying(true);
+    const ok = await add(variant.id, quantity, product.name, sizing ? system : null);
+    if (ok) router.push("/checkout");
+    else setBuying(false);
+  };
+
   const share = async () => {
     try {
       if (navigator.share) await navigator.share({ title: product.name, url });
@@ -127,7 +138,7 @@ export function ProductPurchase({ product, countryHint = null }: { product: Prod
         : "In stock";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-[1.125rem]">
       <div>
         <Price minor={variant.priceMinor} compareAt={variant.compareAtMinor} size="lg" />
         {product.isSamplePrice && !priceOnRequest && <p className="mt-1 text-xs text-muted">Illustrative price — confirmed on order.</p>}
@@ -137,7 +148,7 @@ export function ProductPurchase({ product, countryHint = null }: { product: Prod
       {sizing && sizeRows.length > 0 && (
         <fieldset>
           <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <legend className="text-sm font-semibold text-ink">
+            <legend className="text-sm font-semibold uppercase tracking-[0.0625rem] text-ink">
               Size{sizing.systems.length > 1 && <span className="font-normal text-muted"> ({SIZE_SYSTEM_LABEL[system]})</span>}:{" "}
               <span className="font-normal text-ink-soft" data-testid="selected-size">
                 {sizeDescription}
@@ -165,8 +176,8 @@ export function ProductPurchase({ product, countryHint = null }: { product: Prod
                   aria-pressed={active}
                   aria-label={`${t.fallback ? t.text : `${system} ${t.text}`}${avail ? "" : ", out of stock"}`}
                   className={cn(
-                    "min-h-11 min-w-12 rounded-[var(--radius-md)] border px-3.5 font-display text-sm font-semibold transition-[border-color,background-color,box-shadow]",
-                    active ? "border-brand bg-brand text-white shadow-[var(--shadow-glow)]" : "border-line-strong bg-white text-ink hover:border-brand",
+                    "min-h-11 min-w-12 rounded-[var(--radius-md)] border px-[1.125rem] text-[0.9375rem] transition-colors duration-[250ms]",
+                    active ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink hover:bg-ink hover:text-white",
                     !avail && !active && "text-muted line-through decoration-muted/60",
                     !avail && active && "line-through",
                   )}
@@ -182,8 +193,8 @@ export function ProductPurchase({ product, countryHint = null }: { product: Prod
       {groups.length > 0
         ? groups.map(([key, values]) => (
             <fieldset key={key}>
-              <legend className="mb-2.5 text-sm font-semibold text-ink">
-                <span className="capitalize">{key}</span>: <span className="font-normal text-ink-soft">{selected[key]}</span>
+              <legend className="mb-2.5 text-sm font-semibold uppercase tracking-[0.0625rem] text-ink">
+                {key}: <span className="font-normal normal-case tracking-normal text-ink-soft">{selected[key]}</span>
               </legend>
               <div className="flex flex-wrap gap-2">
                 {values.map((val) => {
@@ -197,8 +208,8 @@ export function ProductPurchase({ product, countryHint = null }: { product: Prod
                       aria-pressed={active}
                       aria-label={avail ? undefined : `${val}, out of stock`}
                       className={cn(
-                        "min-h-11 min-w-12 rounded-[var(--radius-md)] border px-3.5 font-display text-sm font-semibold transition-[border-color,background-color,box-shadow]",
-                        active ? "border-brand bg-brand text-white shadow-[var(--shadow-glow)]" : "border-line-strong bg-white text-ink hover:border-brand",
+                        "min-h-11 min-w-12 rounded-[var(--radius-md)] border px-[1.125rem] text-[0.9375rem] transition-colors duration-[250ms]",
+                        active ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink hover:bg-ink hover:text-white",
                         !avail && !active && "text-muted line-through decoration-muted/60",
                       )}
                     >
@@ -211,7 +222,7 @@ export function ProductPurchase({ product, countryHint = null }: { product: Prod
           ))
         : !sizing && product.variants.length > 1 && (
             <fieldset>
-              <legend className="mb-2.5 text-sm font-semibold text-ink">{product.variantLabel ?? "Option"}</legend>
+              <legend className="mb-2.5 text-sm font-semibold uppercase tracking-[0.0625rem] text-ink">{product.variantLabel ?? "Option"}</legend>
               <div className="flex flex-wrap gap-2">
                 {product.variants.map((v) => (
                   <button
@@ -223,8 +234,8 @@ export function ProductPurchase({ product, countryHint = null }: { product: Prod
                     }}
                     aria-pressed={v.id === variant.id}
                     className={cn(
-                      "min-h-11 rounded-[var(--radius-sm)] border px-3.5 text-sm font-medium transition-colors",
-                      v.id === variant.id ? "border-brand bg-brand text-white" : "border-line-strong bg-white text-ink hover:border-brand",
+                      "min-h-11 rounded-[var(--radius-md)] border px-[1.125rem] text-[0.9375rem] transition-colors duration-[250ms]",
+                      v.id === variant.id ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink hover:bg-ink hover:text-white",
                       !v.available && v.id !== variant.id && "text-muted",
                     )}
                   >
@@ -236,17 +247,14 @@ export function ProductPurchase({ product, countryHint = null }: { product: Prod
             </fieldset>
           )}
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <span className="flex items-center gap-2">
-          <span className={cn("size-2 rounded-full", variant.available ? (variant.lowStock ? "bg-warning" : "bg-success") : "bg-muted")} aria-hidden />
-          <span className="font-medium text-ink">{priceOnRequest ? "Available on quotation" : stockText}</span>
-        </span>
-        <span className="text-muted">
-          SKU <span className="font-mono text-ink-soft">{variant.sku}</span>
-        </span>
-      </div>
+      <p className="flex items-center gap-2 text-sm">
+        <span className={cn("size-2 rounded-full", variant.available ? (variant.lowStock ? "bg-warning" : "bg-success") : "bg-muted")} aria-hidden />
+        <span className="font-medium text-ink">{priceOnRequest ? "Available on quotation" : stockText}</span>
+      </p>
 
-      <div className="flex flex-wrap gap-3">
+      <div>
+      <p className="mb-2.5 text-sm font-semibold uppercase tracking-[0.0625rem] text-ink" id="qty-label">Quantity</p>
+      <div className="flex flex-wrap gap-2.5">
         <QuantityInput value={quantity} onChange={setQuantity} max={priceOnRequest ? 999 : maxQty} disabled={!priceOnRequest && !variant.available} />
         {!priceOnRequest ? (
           <Button size="lg" className="min-w-48 flex-1" onClick={onAdd} loading={adding} disabled={!variant.available}>
@@ -259,6 +267,13 @@ export function ProductPurchase({ product, countryHint = null }: { product: Prod
           </Button>
         )}
       </div>
+      </div>
+
+      {!priceOnRequest && variant.available && (
+        <Button size="lg" variant="accent" block onClick={buyNow} loading={buying}>
+          Buy it now
+        </Button>
+      )}
 
       <WhatsAppButton message={message} label="Enquire on WhatsApp" enquiryType="PRODUCT" productId={product.id} size="lg" variant="secondary" className="w-full [&>a]:w-full" showDisclaimer />
 
@@ -269,6 +284,36 @@ export function ProductPurchase({ product, countryHint = null }: { product: Prod
         </Button>
         {product.isSampleData && <Badge tone="signal">Sample listing</Badge>}
       </div>
+
+      {/* Theme .meta-list */}
+      <dl className="grid gap-2 border-t border-line pt-[1.125rem] text-[0.9375rem] text-ink-soft">
+        <div className="flex flex-wrap gap-x-1.5">
+          <dt className="font-medium text-ink">SKU:</dt>
+          <dd className="tabular">{variant.sku}</dd>
+        </div>
+        <div className="flex flex-wrap gap-x-1.5">
+          <dt className="font-medium text-ink">Department:</dt>
+          <dd>
+            <a className="link-ul" href={`/shop/${product.category.slug}`}>{product.category.name}</a>
+          </dd>
+        </div>
+        <div className="flex flex-wrap gap-x-1.5">
+          <dt className="font-medium text-ink">Company:</dt>
+          <dd>
+            <a className="link-ul" href={`/divisions/${product.division.slug}`}>{product.division.name}</a>
+          </dd>
+        </div>
+        <div className="flex flex-wrap gap-x-1.5">
+          <dt className="font-medium text-ink">Delivery:</dt>
+          <dd>Charge shown at checkout, before you confirm.</dd>
+        </div>
+        <div className="flex flex-wrap gap-x-1.5">
+          <dt className="font-medium text-ink">Bulk:</dt>
+          <dd>
+            <a className="link-ul" href="/contact">Ask for a quotation</a>
+          </dd>
+        </div>
+      </dl>
     </div>
   );
 }

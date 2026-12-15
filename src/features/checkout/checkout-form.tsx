@@ -98,13 +98,13 @@ export function CheckoutForm({ options, prefill, signedIn }: { options: Checkout
   const blocked = cart.lines.some((l) => l.issue === "UNAVAILABLE" || l.issue === "INSUFFICIENT_STOCK");
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-8 lg:grid-cols-[1fr_24rem] lg:gap-12 xl:grid-cols-[1fr_27rem]">
+    <form onSubmit={onSubmit} noValidate className="grid items-start gap-11 lg:grid-cols-[1fr_25rem]">
       <div className="space-y-10">
         {serverError && <FormMessage>{serverError}</FormMessage>}
 
         <fieldset className="space-y-4">
-          <legend className="mb-4 font-display text-xl font-semibold">1. Contact details</legend>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <legend className="mb-[1.125rem] text-[1.375rem] font-semibold text-ink">1. Contact details</legend>
+          <div className="grid gap-[1.125rem] sm:grid-cols-2">
             <Field label="Full name" required error={e.customerName?.message} className="sm:col-span-2">
               <Input autoComplete="name" {...register("customerName")} />
             </Field>
@@ -121,8 +121,8 @@ export function CheckoutForm({ options, prefill, signedIn }: { options: Checkout
         </fieldset>
 
         <fieldset className="space-y-4">
-          <legend className="mb-4 font-display text-xl font-semibold">2. Delivery address</legend>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <legend className="mb-[1.125rem] text-[1.375rem] font-semibold text-ink">2. Delivery address</legend>
+          <div className="grid gap-[1.125rem] sm:grid-cols-2">
             <Field label="Street address" required error={e.address?.line1?.message} className="sm:col-span-2">
               <Input autoComplete="address-line1" placeholder="House / street / area" {...register("address.line1")} />
             </Field>
@@ -155,7 +155,7 @@ export function CheckoutForm({ options, prefill, signedIn }: { options: Checkout
         </fieldset>
 
         <fieldset>
-          <legend className="mb-4 font-display text-xl font-semibold">3. Delivery method</legend>
+          <legend className="mb-[1.125rem] text-[1.375rem] font-semibold text-ink">3. Delivery method</legend>
           <Controller
             control={control}
             name="deliveryMethod"
@@ -174,9 +174,9 @@ export function CheckoutForm({ options, prefill, signedIn }: { options: Checkout
         </fieldset>
 
         <fieldset>
-          <legend className="mb-4 font-display text-xl font-semibold">4. Payment</legend>
+          <legend className="mb-[1.125rem] text-[1.375rem] font-semibold text-ink">4. Payment</legend>
           {cart.hasUnpricedItems && (
-            <p className="mb-3 flex gap-2 rounded-[var(--radius-sm)] bg-brand-soft p-3 text-sm text-brand-strong">
+            <p className="mb-3 flex gap-2 bg-brand-soft p-3 text-sm text-brand-strong">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden /> Your cart contains items priced on request, so this order is submitted as a quotation request.
             </p>
           )}
@@ -192,20 +192,20 @@ export function CheckoutForm({ options, prefill, signedIn }: { options: Checkout
             )}
           />
           {e.paymentMethod && <p className="mt-2 text-sm text-danger">{e.paymentMethod.message}</p>}
-          {payment === "BANK_TRANSFER" && options.bankTransferInstructions && <p className="mt-3 whitespace-pre-line rounded-[var(--radius-sm)] bg-mist p-3 text-sm text-ink-soft">{options.bankTransferInstructions}</p>}
+          {payment === "BANK_TRANSFER" && options.bankTransferInstructions && <p className="mt-3 whitespace-pre-line bg-tile p-3.5 text-sm text-ink-soft">{options.bankTransferInstructions}</p>}
           <p className="mt-3 text-xs text-muted">Online card payment is not offered yet. No payment is taken on this website.</p>
         </fieldset>
       </div>
 
-      <aside className="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start">
-        <div className="rounded-[var(--radius-lg)] border border-line bg-white p-5 shadow-card sm:p-6">
-          <h2 className="font-display text-lg font-semibold">Order summary</h2>
+      <aside className="lg:sticky lg:top-[calc(var(--header-h)+1.25rem)]">
+        <div className="bg-tile p-6 sm:p-8">
+          <h2 className="text-[1.375rem] font-semibold">Order summary</h2>
           <ul className="mt-4 max-h-80 divide-y divide-line overflow-y-auto pr-1">
             {cart.lines.map((l) => (
               <li key={l.id} className="flex gap-3 py-3">
-                <span className="relative size-14 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-line bg-mist">
-                  {l.imageUrl && <Image src={l.imageUrl} alt="" fill sizes="56px" className="object-contain p-1" />}
-                  <span className="absolute -right-0 -top-0 flex size-5 items-center justify-center rounded-bl-md bg-ink text-[0.6875rem] font-semibold text-white">{l.quantity}</span>
+                <span className="relative h-[4.375rem] w-14 shrink-0 overflow-hidden bg-white">
+                  {l.imageUrl && <Image src={l.imageUrl} alt="" fill sizes="56px" className="object-cover" />}
+                  <span className="absolute -right-0 -top-0 flex size-5 items-center justify-center bg-ink text-[0.6875rem] font-semibold text-white">{l.quantity}</span>
                 </span>
                 <span className="min-w-0 flex-1 text-sm">
                   <span className="line-clamp-2 font-medium text-ink">{l.productName}</span>
@@ -216,7 +216,7 @@ export function CheckoutForm({ options, prefill, signedIn }: { options: Checkout
               </li>
             ))}
           </ul>
-          <dl className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
+          <dl className="mt-4 space-y-3.5 border-t border-line-strong pt-4">
             <div className="flex justify-between">
               <dt className="text-muted">Subtotal</dt>
               <dd className="font-medium tabular">{formatPrice(cart.subtotalMinor)}</dd>
@@ -225,9 +225,9 @@ export function CheckoutForm({ options, prefill, signedIn }: { options: Checkout
               <dt className="text-muted">Delivery</dt>
               <dd className="font-medium tabular">{delivery === "FREIGHT_QUOTE" ? "Quoted" : deliveryFee === 0 ? "Free" : formatPrice(deliveryFee)}</dd>
             </div>
-            <div className="flex items-baseline justify-between border-t border-line pt-3">
-              <dt className="font-semibold">Total</dt>
-              <dd className="font-display text-xl font-semibold tabular">{formatPrice(total)}</dd>
+            <div className="flex items-baseline justify-between border-t border-line-strong pt-3.5 text-[1.375rem] font-semibold text-ink">
+              <dt>Total</dt>
+              <dd className="tabular">{formatPrice(total)}</dd>
             </div>
             {(cart.hasUnpricedItems || delivery === "FREIGHT_QUOTE") && <p className="text-xs text-muted">Final amount confirmed by quotation.</p>}
           </dl>

@@ -54,7 +54,7 @@ export async function CatalogView({ params, category, parent, descendantIds }: C
           <ul className="flex flex-wrap gap-2" aria-label="Sub-categories">
             {children.map((c) => (
               <li key={c.id}>
-                <Link href={`/shop/${c.slug}`} className="inline-flex min-h-10 items-center rounded-full border border-line-strong px-4 text-sm font-medium text-ink transition-colors hover:border-ink">
+                <Link href={`/shop/${c.slug}`} className="inline-flex min-h-10 items-center rounded-full border border-line bg-white px-4 text-sm text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white">
                   {c.name}
                 </Link>
               </li>
@@ -63,15 +63,15 @@ export async function CatalogView({ params, category, parent, descendantIds }: C
         )}
       </PageBanner>
 
-      <div className="container-wide grid gap-8 py-10 lg:grid-cols-[17rem_1fr] lg:gap-12 lg:py-14">
+      <div className="container-wide grid gap-8 py-[clamp(2.5rem,6vw,4.5rem)] lg:grid-cols-[16.875rem_1fr] lg:gap-11">
         <aside className="hidden lg:block" aria-label="Product filters">
-          <div className="sticky top-[calc(var(--header-h)+1.5rem)]">
+          <div className="sticky top-[calc(var(--header-h)+1.25rem)]">
             <FilterSidebar params={params} categories={filterCategories} activeCategory={category?.slug ?? null} divisions={relevantDivisions} />
           </div>
         </aside>
         <div className="min-w-0">
           <CatalogToolbar params={params} categories={filterCategories} activeCategory={category?.slug ?? null} divisions={relevantDivisions} sorts={SORTS} total={result.total} />
-          <div className="mt-6">
+          <div className="mt-7">
             {result.items.length > 0 ? (
               <ProductGrid products={result.items} priorityCount={4} className="md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" />
             ) : (
@@ -88,7 +88,7 @@ export async function CatalogView({ params, category, parent, descendantIds }: C
               </EmptyState>
             )}
           </div>
-          <Pagination className="mt-10" page={result.page} pageCount={result.pageCount} hrefFor={(page) => catalogHref(base, { ...params, page })} />
+          <Pagination className="mt-12" page={result.page} pageCount={result.pageCount} hrefFor={(page) => catalogHref(base, { ...params, page })} />
         </div>
       </div>
     </>

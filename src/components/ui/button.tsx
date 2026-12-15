@@ -4,31 +4,36 @@ import { Loader2 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * Buttons follow the "Luxe" theme: ink primary that turns accent on hover and lifts 2px, outlined secondary that fills
+ * with ink, white "inverse" for dark surfaces, accent fill for one emphasised action. Case, tracking and heights come
+ * from CSS variables, so the storefront gets the theme's uppercase 48–52px buttons and the admin its compact ones.
+ */
 export const buttonVariants = cva(
-  "relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius-md)] font-display font-[var(--button-weight,500)] tracking-[-0.011em] transition-[background-color,color,box-shadow,transform,border-color] duration-150 ease-out active:translate-y-px disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:shrink-0",
+  "relative inline-flex select-none items-center justify-center gap-2.5 whitespace-nowrap rounded-[var(--radius-md)] border-[1.5px] border-transparent font-sans font-[var(--button-weight,500)] [text-transform:var(--btn-case,none)] tracking-[var(--btn-tracking,0)] transition-[background-color,color,box-shadow,transform,border-color] duration-300 ease-[var(--ease-out-soft)] disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:shrink-0 motion-reduce:transform-none",
   {
     variants: {
       variant: {
-        primary: "bg-brand text-white shadow-[var(--shadow-xs)] hover:bg-brand-strong",
-        secondary: "border border-line-strong bg-white text-ink hover:border-ink hover:bg-mist",
-        ghost: "text-ink hover:bg-cloud",
-        subtle: "bg-brand-soft text-brand-strong hover:bg-brand/15",
-        accent: "bg-brand-soft text-brand-strong ring-1 ring-inset ring-brand/15 hover:bg-signal/60",
-        dark: "bg-ink text-white hover:bg-brand-deep",
-        /** On night surfaces: white button, ink text. */
-        inverse: "bg-white text-ink hover:bg-brand-soft",
-        /** Secondary action that should not compete: neutral grey fill. */
-        quiet: "bg-tile text-ink hover:bg-ink hover:text-white",
+        primary: "bg-ink text-white hover:bg-brand hover:text-white hover:-translate-y-0.5 hover:shadow-lift",
+        secondary: "border-ink bg-transparent text-ink hover:bg-ink hover:text-white",
+        ghost: "border-0 text-ink hover:bg-mist",
+        subtle: "bg-brand-soft text-brand-strong hover:bg-brand hover:text-white",
+        accent: "bg-brand text-white hover:bg-ink hover:text-white hover:-translate-y-0.5",
+        dark: "bg-ink text-white hover:bg-brand hover:text-white hover:-translate-y-0.5 hover:shadow-lift",
+        /** On ink surfaces: white button, ink text, accent on hover (theme .btn-light). */
+        inverse: "bg-white text-ink hover:bg-brand hover:text-white",
+        /** Secondary action that should not compete: neutral fill. */
+        quiet: "bg-mist text-ink hover:bg-ink hover:text-white",
         whatsapp: "bg-whatsapp text-white hover:bg-whatsapp-strong",
         danger: "bg-danger text-white hover:bg-danger-strong",
-        link: "h-auto px-0 text-brand underline-offset-4 hover:underline",
+        link: "h-auto border-0 px-0 text-brand underline-offset-4 hover:underline",
       },
       size: {
-        sm: "h-9 px-4 text-sm [&_svg]:size-4",
-        md: "h-11 px-6 text-[0.9375rem] [&_svg]:size-[1.125rem]",
-        lg: "h-13 px-7 text-base [&_svg]:size-5",
-        icon: "size-11 [&_svg]:size-5",
-        "icon-sm": "size-9 [&_svg]:size-4",
+        sm: "h-[var(--btn-h-sm,2.25rem)] px-[1.125rem] text-[length:var(--btn-text-sm,0.875rem)] [&_svg]:size-4",
+        md: "h-[var(--btn-h-md,2.75rem)] px-6 text-[length:var(--btn-text-md,0.9375rem)] [&_svg]:size-[1.125rem]",
+        lg: "h-[var(--btn-h-lg,3rem)] px-[1.875rem] text-[length:var(--btn-text-md,1rem)] [&_svg]:size-5",
+        icon: "size-11 rounded-[var(--icon-btn-radius,var(--radius-md))] border-0 [&_svg]:size-[1.3125rem]",
+        "icon-sm": "size-9 rounded-[var(--icon-btn-radius,var(--radius-md))] border-0 [&_svg]:size-4",
       },
       block: { true: "w-full" },
     },

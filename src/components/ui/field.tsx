@@ -26,7 +26,7 @@ export function Field({ label, error, hint, required, className, children, id: i
     ? cloneElement(children, { id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy, "aria-required": required || undefined })
     : children;
   return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
+    <div className={cn("flex flex-col gap-2", className)}>
       <Label htmlFor={id}>
         {label}
         {required && <span className="ml-0.5 text-danger" aria-hidden>*</span>}

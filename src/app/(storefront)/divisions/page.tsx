@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageBanner } from "@/components/layout/page-banner";
+import { Reveal } from "@/components/motion/reveal";
 import { Badge } from "@/components/ui/misc";
 import { getDivisions } from "@/services/catalog/queries";
 
@@ -15,29 +16,28 @@ export default async function DivisionsPage() {
   const divisions = await getDivisions();
   return (
     <>
-      <PageBanner tone="night" title="The companies of the PakBestCon group" crumbs={[{ href: "/", label: "Home" }, { href: "/divisions", label: "Our companies" }]} intro="Seven businesses with their own specialities, brought together under one group for sourcing, trading and customer service." />
-      <div className="container-wide py-12 sm:py-16">
-        <ul className="grid gap-x-10 border-t border-line md:grid-cols-2">
-          {divisions.map((d) => (
-            <li key={d.id} className="border-b border-line">
-              <Link href={`/divisions/${d.slug}`} className="group grid grid-cols-[6.5rem_1fr] items-center gap-5 py-6 sm:grid-cols-[10rem_1fr] sm:gap-6">
-                <span className="zoom-frame relative block aspect-[4/3] overflow-hidden rounded-[var(--radius-md)] bg-tile">
+      <PageBanner title="Our companies" crumbs={[{ href: "/", label: "Home" }, { href: "/divisions", label: "Our companies" }]} intro={`${divisions.length} businesses with their own specialities, brought together under one group for sourcing, trading and customer service.`} />
+      <div className="container-wide section-y-sm">
+        <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18.75rem),1fr))] gap-x-[clamp(1rem,2vw,1.75rem)] gap-y-11">
+          {divisions.map((d, i) => (
+            <Reveal as="li" key={d.id} index={i % 3}>
+              <Link href={`/divisions/${d.slug}`} className="group block text-ink hover:text-ink">
+                <span className="zoom-frame relative block aspect-[4/3] overflow-hidden bg-tile">
                   {d.heroImage ? (
-                    <Image src={d.heroImage} alt="" fill sizes="160px" className="object-cover" />
+                    <Image src={d.heroImage} alt="" fill sizes="(min-width: 1024px) 420px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
                   ) : (
-                    <span className="absolute inset-0 flex items-center justify-center p-2 text-center text-sm font-semibold text-muted">{d.shortName}</span>
+                    <span className="absolute inset-0 flex items-center justify-center p-6 text-center text-xl font-semibold text-ink-soft">{d.shortName}</span>
                   )}
                 </span>
-                <span className="min-w-0">
-                  <span className="block text-lg font-semibold leading-snug text-ink underline-offset-4 group-hover:underline">{d.name}</span>
-                  <span className="mt-1 line-clamp-2 block text-ink-soft">{d.tagline}</span>
-                  <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-                    <span>{d._count.products > 0 ? `${d._count.products} products online` : "Enquiry-based services"}</span>
-                    {d.isSampleData && <Badge tone="neutral">Profile pending</Badge>}
-                  </span>
+                <span className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs uppercase tracking-[0.09375rem] text-muted">
+                  <span>{d._count.products > 0 ? `${d._count.products} products online` : "Enquiry-based services"}</span>
+                  {d.isSampleData && <Badge tone="neutral">Profile pending</Badge>}
                 </span>
+                <span className="mt-1.5 block text-xl font-semibold leading-snug transition-colors group-hover:text-brand">{d.name}</span>
+                <span className="mt-1.5 line-clamp-2 block text-ink-soft">{d.tagline}</span>
+                <span className="link-ul mt-3 inline-block font-semibold">View company →</span>
               </Link>
-            </li>
+            </Reveal>
           ))}
         </ul>
       </div>

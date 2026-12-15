@@ -19,16 +19,16 @@ export function Breadcrumbs({ items, tone = "light", className }: { items: { hre
         {items.map((it, i) => (
           <li key={it.href} className="flex min-w-0 items-center gap-2">
             {i > 0 && (
-              <span aria-hidden className={dark ? "text-white/35" : "text-line-strong"}>
+              <span aria-hidden className={dark ? "text-white/40" : "text-muted"}>
                 /
               </span>
             )}
             {i === items.length - 1 ? (
-              <span aria-current="page" className={cn("truncate", dark ? "text-white" : "text-ink")}>
+              <span aria-current="page" className={cn("truncate", dark ? "text-night-muted" : "text-muted")}>
                 {it.label}
               </span>
             ) : (
-              <Link href={it.href} className={cn("inline-flex min-h-6 items-center transition-colors", "underline-offset-4 hover:underline", dark ? "hover:text-white" : "hover:text-ink")}>
+              <Link href={it.href} className={cn("inline-flex min-h-6 items-center transition-colors", dark ? "hover:text-signal" : "hover:text-brand")}>
                 {it.label}
               </Link>
             )}

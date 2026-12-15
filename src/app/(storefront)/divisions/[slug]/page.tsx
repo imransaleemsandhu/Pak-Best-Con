@@ -37,12 +37,12 @@ export default async function DivisionPage({ params }: Props) {
 
   return (
     <>
-      <section className="border-b border-line">
+      <section className="bg-tile">
         <div className="container-wide grid items-center gap-10 pb-12 pt-6 sm:pb-16 sm:pt-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div>
             <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/divisions", label: "Our companies" }, { href: `/divisions/${division.slug}`, label: division.shortName }]} />
             <h1 className="text-h1 mt-6">{division.name}</h1>
-            <p className="mt-3 text-[1.0625rem] text-ink-soft">{division.tagline}</p>
+            <p className="text-lead mt-3.5">{division.tagline}</p>
             {division.location && (
               <p className="mt-4 flex items-start gap-2 text-sm text-muted">
                 <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden /> {division.location}

@@ -3,10 +3,9 @@ import { cn } from "@/lib/utils";
 import { Breadcrumbs } from "./breadcrumbs";
 
 /**
- * Page heading block. Two deliberate treatments, so pages do not all open the same way:
- * - `plain` (default): breadcrumbs, a left-aligned h1 and optional intro on the page background. For shopping and
- *   account pages (shop, categories, cart, checkout, account, wishlist, legal), where the content is the point.
- * - `night`: a dark band for pages that introduce the business (companies, contact).
+ * Page heading block (theme .page-hero): breadcrumbs, h1 and an optional lead.
+ * - `plain` (default): the soft-grey band used by shopping, account and legal pages.
+ * - `night`: the ink band, for pages that introduce the business (companies, contact).
  * `children` renders below the intro (e.g. sub-category links).
  */
 export function PageBanner({
@@ -26,11 +25,11 @@ export function PageBanner({
 }) {
   const night = tone === "night";
   return (
-    <section className={cn(night ? "bg-night text-white" : "border-b border-line", className)}>
-      <div className={cn("container-wide", night ? "py-12 sm:py-16" : "pb-8 pt-6 sm:pb-10 sm:pt-8")}>
+    <section className={cn(night ? "bg-ink text-white" : "bg-tile", className)}>
+      <div className="container-wide py-[clamp(2.75rem,7vw,5.5rem)]">
         <Breadcrumbs items={crumbs} tone={night ? "dark" : "light"} />
-        <h1 className={cn("text-h1 max-w-4xl", night ? "mt-5 text-white!" : "mt-4")}>{title}</h1>
-        {intro && <div className={cn("mt-3 max-w-2xl leading-relaxed", night ? "text-[1.0625rem] text-night-muted" : "text-ink-soft")}>{intro}</div>}
+        <h1 className={cn("text-h1 mt-2.5 max-w-4xl", night && "text-white!")}>{title}</h1>
+        {intro && <div className={cn("text-lead mt-3.5 max-w-[40rem]", night && "text-night-muted!")}>{intro}</div>}
         {children && <div className="mt-6">{children}</div>}
       </div>
     </section>

@@ -28,13 +28,13 @@ export function CartDrawer() {
         title={`Your cart${cart.itemCount ? ` (${cart.itemCount})` : ""}`}
         footer={
           !empty && (
-            <div className="space-y-3">
-              <div className="flex items-baseline justify-between">
-                <span className="text-sm text-muted">Subtotal</span>
-                <span className="font-display text-xl font-semibold text-ink tabular">{formatPrice(cart.subtotalMinor)}</span>
+            <div className="grid gap-2.5">
+              <div className="flex items-baseline justify-between text-lg">
+                <span className="text-ink">Subtotal</span>
+                <b className="font-semibold text-ink tabular">{formatPrice(cart.subtotalMinor)}</b>
               </div>
               <p className="text-xs text-muted">Delivery is calculated at checkout.{cart.hasUnpricedItems && " Items priced on request are confirmed by quotation."}</p>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid gap-2.5">
                 <Button asChild variant="secondary" onClick={() => setOpen(false)}>
                   <Link href="/cart">View cart</Link>
                 </Button>
@@ -62,7 +62,7 @@ export function CartDrawer() {
             </EmptyState>
           </div>
         ) : (
-          <ul className="divide-y divide-line px-5">
+          <ul className="divide-y divide-line px-[1.375rem]">
             {cart.lines.map((l) => (
               <CartLine key={l.id} line={l} compact />
             ))}

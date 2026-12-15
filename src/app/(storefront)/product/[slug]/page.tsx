@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { Building2, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
 import { Breadcrumbs } from "@/components/layout/breadcrumbs";
 import { ProductGrid } from "@/components/products/product-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/choice";
-import { SampleNotice, SectionHeading } from "@/components/ui/misc";
+import { SampleNotice } from "@/components/ui/misc";
 import { ProductGallery } from "@/features/product/product-gallery";
 import { ProductPurchase } from "@/features/product/product-purchase";
 import { absoluteUrl } from "@/lib/utils";
@@ -64,36 +64,36 @@ export default async function ProductPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <div className="container-wide py-8 sm:py-12">
+      <div className="container-wide pb-[clamp(2.25rem,5vw,4rem)] pt-6 sm:pt-8">
         <Breadcrumbs items={crumbs} />
-        <div className="mt-8 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+        <div className="mt-6 grid items-start gap-[clamp(1.75rem,5vw,4.5rem)] lg:grid-cols-[1.1fr_1fr]">
           <ProductGallery images={product.images} name={product.name} accent={product.division.accentColor} categoryName={product.category.name} />
-          <div className="lg:pt-2">
-            <Link href={`/divisions/${product.division.slug}`} className="inline-flex min-h-8 items-center gap-2 text-sm font-medium text-muted hover:text-brand">
-              <Building2 className="size-4" aria-hidden /> {product.division.name}
+          <div>
+            <Link href={`/shop/${product.category.slug}`} className="text-xs uppercase tracking-[0.09375rem] text-muted hover:text-brand">
+              {product.category.name}
             </Link>
-            <h1 className="mt-2 text-[clamp(1.75rem,1.35rem+1.6vw,2.5rem)] leading-[1.12]">{product.name}</h1>
-            {product.shortDescription && <p className="mt-3 text-base leading-relaxed text-ink-soft">{product.shortDescription}</p>}
+            <h1 className="mt-2.5 text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.1]">{product.name}</h1>
+            {product.shortDescription && <p className="text-lead mt-4">{product.shortDescription}</p>}
             {product.isSampleData && <SampleNotice className="mt-4">Sample listing — description and details are pending business approval.</SampleNotice>}
-            <div className="mt-6 border-t border-line pt-6">
+            <div className="mt-5">
               <ProductPurchase product={product} countryHint={countryHint} />
             </div>
           </div>
         </div>
 
         {/* Both panels are server-rendered (forceMount) so the full text is in the HTML for search engines. */}
-        <Tabs defaultValue="description" className="mt-16 sm:mt-20">
-          <TabsList className="justify-start gap-0 sm:justify-center" aria-label="Product information">
-            <TabsTrigger value="description" className="h-12 px-5 text-sm uppercase tracking-[0.05em]">Description</TabsTrigger>
-            <TabsTrigger value="specifications" className="h-12 px-5 text-sm uppercase tracking-[0.05em]">Specifications</TabsTrigger>
+        <Tabs defaultValue="description" className="mt-[clamp(2.25rem,5vw,4rem)]">
+          <TabsList className="justify-start gap-7" aria-label="Product information">
+            <TabsTrigger value="description" className="h-auto px-0 py-3.5 text-lg font-medium after:inset-x-0">Description</TabsTrigger>
+            <TabsTrigger value="specifications" className="h-auto px-0 py-3.5 text-lg font-medium after:inset-x-0">Specifications</TabsTrigger>
           </TabsList>
-          <TabsContent value="description" forceMount className="mx-auto max-w-3xl pt-8 data-[state=inactive]:hidden">
+          <TabsContent value="description" forceMount className="max-w-[51.25rem] pt-7 data-[state=inactive]:hidden">
             <h2 className="sr-only">Description</h2>
-            <div className="space-y-4 whitespace-pre-line text-[1.0625rem] leading-relaxed text-ink-soft">{product.description || product.shortDescription}</div>
+            <div className="text-lead space-y-4 whitespace-pre-line">{product.description || product.shortDescription}</div>
           </TabsContent>
-          <TabsContent value="specifications" forceMount className="mx-auto max-w-3xl pt-8 data-[state=inactive]:hidden">
+          <TabsContent value="specifications" forceMount className="max-w-[51.25rem] pt-7 data-[state=inactive]:hidden">
             <h2 className="sr-only">Specifications</h2>
-            <dl className="divide-y divide-line overflow-hidden rounded-[var(--radius-md)] border border-line">
+            <dl className="border-t border-line">
               {[
                 { label: "SKU", value: product.variants.length > 1 ? `${product.variants[0]!.sku} (+${product.variants.length - 1} options)` : (product.variants[0]?.sku ?? "—") },
                 { label: "Category", value: product.category.name },
@@ -101,9 +101,9 @@ export default async function ProductPage({ params }: Props) {
                 ...(product.brand ? [{ label: "Brand", value: product.brand.name }] : []),
                 ...product.specifications,
               ].map((s, i) => (
-                <div key={`${s.label}-${i}`} className="grid grid-cols-[minmax(7rem,40%)_1fr] gap-4 px-4 py-3 text-sm odd:bg-mist/60">
-                  <dt className="font-medium text-muted">{s.label}</dt>
-                  <dd className="text-ink">{s.value}</dd>
+                <div key={`${s.label}-${i}`} className="grid grid-cols-[34%_1fr] border-b border-line">
+                  <dt className="bg-tile px-4 py-3.5 font-medium text-ink">{s.label}</dt>
+                  <dd className="px-4 py-3.5 text-ink-soft">{s.value}</dd>
                 </div>
               ))}
             </dl>
@@ -116,13 +116,17 @@ export default async function ProductPage({ params }: Props) {
           </TabsContent>
         </Tabs>
 
-        {related.length > 0 && (
-          <section className="mt-20 sm:mt-24" aria-labelledby="related-heading">
-            <SectionHeading title={<span id="related-heading">Related products</span>} />
-            <ProductGrid products={related} className="mt-10" />
-          </section>
-        )}
       </div>
+      {related.length > 0 && (
+        <section className="section-y bg-tile" aria-labelledby="related-heading">
+          <div className="container-wide">
+            <h2 id="related-heading" className="text-h1 mb-[clamp(1.75rem,4vw,2.75rem)]">
+              You may also like
+            </h2>
+            <ProductGrid products={related} />
+          </div>
+        </section>
+      )}
     </>
   );
 }

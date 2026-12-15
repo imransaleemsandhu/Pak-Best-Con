@@ -16,19 +16,20 @@ const LINKS = [
 
 export function AccountNav() {
   const pathname = usePathname();
-  const item = "flex min-h-11 shrink-0 items-center gap-2.5 rounded-[var(--radius-sm)] px-3 text-sm font-medium transition-colors";
+  // Theme .acc-nav: a hairline-boxed list, the current page in ink.
+  const item = "flex min-h-[3.25rem] shrink-0 items-center gap-2.5 whitespace-nowrap border-line px-5 text-[0.9375rem] font-medium transition-colors lg:border-b";
   return (
-    <nav aria-label="Account" className="scrollbar-none -mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
+    <nav aria-label="Account" className="scrollbar-none -mx-[var(--gutter)] flex overflow-x-auto border-y border-line px-[var(--gutter)] lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:border lg:border-b-0 lg:px-0">
       {LINKS.map(({ href, label, icon: Icon }) => {
         const active = href === "/account" ? pathname === href : pathname.startsWith(href);
         return (
-          <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn(item, active ? "bg-tile font-semibold text-ink" : "text-ink-soft hover:bg-tile hover:text-ink")}>
+          <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn(item, active ? "bg-ink text-white" : "text-ink hover:bg-tile")}>
             <Icon className="size-4" aria-hidden /> {label}
           </Link>
         );
       })}
-      <div className="lg:mt-4 lg:border-t lg:border-line lg:pt-4">
-        <SignOutButton area="CUSTOMER" className={cn(item, "w-full text-ink-soft hover:bg-danger-soft hover:text-danger disabled:opacity-60")}>
+      <div className="lg:border-b lg:border-line">
+        <SignOutButton area="CUSTOMER" className={cn(item, "w-full text-ink-soft hover:bg-tile hover:text-danger disabled:opacity-60 lg:border-b-0")}>
           <LogOut className="size-4" aria-hidden /> Sign out
         </SignOutButton>
       </div>

@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "@/components/ui/toast";
 import { SITE } from "@/config/site";
-import { geistMono, geistSans, jakarta } from "./fonts";
+import { MOTION_INIT_SCRIPT } from "@/config/motion";
+import { geistMono, jost } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#1a1a1a",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -23,7 +24,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${jakarta.variable}`}>
+    <html lang="en" className={`${jost.variable} ${geistMono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Applies the visitor's "pause moving content" choice before first paint (src/config/motion.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: MOTION_INIT_SCRIPT }} />
+      </head>
       <body>
         {children}
         <Toaster />

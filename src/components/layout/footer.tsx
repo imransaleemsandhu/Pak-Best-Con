@@ -1,123 +1,142 @@
 import { Logo } from "@/components/brand/logo";
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
-import { ArrowLink } from "@/components/ui/arrow-link";
 import { SITE } from "@/config/site";
 import type { Settings } from "@/services/settings";
 import type { NavDepartment, NavDivision } from "./nav-types";
 
 /**
- * Night footer: one line inviting quotations (the store has no newsletter, so none is offered), then brand and
- * contact details plus three link columns. Every link points at a real page; contact data comes from settings.
+ * Theme footer: an accent "call to action" band, then the near-black footer with five columns and a bottom row of
+ * accepted payment methods. The theme's newsletter form is replaced by the quotation request the business actually
+ * handles (there is no newsletter); social links are omitted because no accounts are configured. Every link points at
+ * a real page; contact details and payment methods come from settings.
  */
 export function Footer({ settings, divisions, departments }: { settings: Settings; divisions: NavDivision[]; departments: NavDepartment[] }) {
   const year = new Date().getFullYear();
-  const heading = "mb-4 text-sm font-semibold text-white";
-  const link = "inline-flex min-h-7 items-center text-[0.9375rem] text-night-muted transition-colors hover:text-white";
+  const heading = "mb-[1.125rem] text-base font-semibold text-white";
+  const link = "inline-flex min-h-7 items-center transition-colors hover:text-white";
+  const payments = [settings.commerce.codEnabled && "Cash on delivery", settings.commerce.bankTransferEnabled && "Bank transfer", settings.commerce.quoteEnabled && "Quotation"].filter(Boolean) as string[];
   return (
-    <footer className="mt-20 bg-night text-white sm:mt-24">
-      <div className="border-b border-night-line">
-        <div className="container-wide flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-lg font-semibold text-white">
-            Bulk, export or private-label quantities?
-            <span className="mt-1 block text-[0.9375rem] font-normal text-night-muted">Send the products, quantities and destination; the company that makes them replies with a quotation.</span>
-          </p>
-          <ArrowLink href="/contact" tone="light" className="shrink-0">
-            Request a quotation
-          </ArrowLink>
-        </div>
-      </div>
-
-      <div className="container-wide grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-10">
-        <div>
-          <Logo variant="dark" className="h-14" />
-          <p className="mt-5 max-w-sm text-[0.9375rem] leading-relaxed text-night-muted">
-            A Pakistani group of companies manufacturing, supplying and exporting chemicals, sports equipment, footwear, garments and surgical instruments.
-          </p>
-          <ul className="mt-6 space-y-3 text-[0.9375rem] text-night-muted">
-            {settings.contact.phones.length > 0 && (
-              <li className="flex items-start gap-3">
-                <Phone className="mt-1 size-4 shrink-0 text-white/60" aria-hidden />
-                <span>
+    <>
+      {settings.commerce.quoteEnabled && (
+        <section className="mt-20 bg-brand text-white sm:mt-24" aria-labelledby="cta-heading">
+          <div className="container-wide flex flex-wrap items-center justify-between gap-7 py-[clamp(2.75rem,6vw,4.5rem)]">
+            <div className="max-w-[45rem]">
+              <p className="eyebrow text-white!">Bulk, export &amp; private label</p>
+              <h2 id="cta-heading" className="mt-3.5 text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.1] text-white">
+                Buying in quantity? Get a quotation from the company that makes it.
+              </h2>
+            </div>
+            <div className="flex flex-col items-start gap-3">
+              <Link
+                href="/contact"
+                className="inline-flex h-[3.25rem] items-center justify-center bg-white px-8 text-[0.9375rem] font-medium uppercase tracking-[0.0625rem] text-ink transition-colors hover:bg-ink hover:text-white"
+              >
+                Request a quote
+              </Link>
+              <span className="text-[0.9375rem] text-white">Send the products, quantities and destination.</span>
+            </div>
+          </div>
+        </section>
+      )}
+      <footer className={`bg-coal text-[0.9375rem] text-[#a8a8a8] ${settings.commerce.quoteEnabled ? "" : "mt-20 sm:mt-24"}`}>
+        <div className="container-wide grid grid-cols-2 gap-9 py-[clamp(3.5rem,7vw,5.5rem)] pb-12 md:grid-cols-3 xl:grid-cols-[1.4fr_repeat(3,1fr)_1.4fr]">
+          <div className="col-span-2 md:col-span-3 xl:col-span-1">
+            <Logo variant="dark" className="mb-4 h-14" />
+            <p className="max-w-sm leading-relaxed">
+              {SITE.name} is a Pakistani group of companies manufacturing, supplying and exporting chemicals, sports equipment, footwear, garments and surgical instruments.
+            </p>
+          </div>
+          <nav aria-label="Shop">
+            <p className={heading}>Shop</p>
+            <ul className="space-y-1.5">
+              <li>
+                <Link href="/shop" className={link}>
+                  All products
+                </Link>
+              </li>
+              {departments.map((d) => (
+                <li key={d.slug}>
+                  <Link href={`/shop/${d.slug}`} className={link}>
+                    {d.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-label="Company">
+            <p className={heading}>Company</p>
+            <ul className="space-y-1.5">
+              <li><Link href="/about" className={link}>About us</Link></li>
+              <li><Link href="/divisions" className={link}>Our companies</Link></li>
+              {divisions.slice(0, 4).map((d) => (
+                <li key={d.slug}>
+                  <Link href={`/divisions/${d.slug}`} className={link}>
+                    {d.shortName}
+                  </Link>
+                </li>
+              ))}
+              <li><Link href="/contact" className={link}>Contact</Link></li>
+            </ul>
+          </nav>
+          <nav aria-label="Help">
+            <p className={heading}>Help</p>
+            <ul className="space-y-1.5">
+              <li><Link href="/account" className={link}>My account</Link></li>
+              <li><Link href="/account/orders" className={link}>Track an order</Link></li>
+              <li><Link href="/wishlist" className={link}>Wishlist</Link></li>
+              <li><Link href="/cart" className={link}>Cart</Link></li>
+              <li><Link href="/privacy" className={link}>Privacy policy</Link></li>
+              <li><Link href="/terms" className={link}>Terms of sale</Link></li>
+            </ul>
+          </nav>
+          <div className="col-span-2 md:col-span-3 xl:col-span-1">
+            <p className={heading}>Contact</p>
+            <ul className="space-y-3">
+              {settings.contact.phones.length > 0 && (
+                <li>
+                  Call
+                  <br />
                   {settings.contact.phones.map((p, i) => (
                     <span key={p}>
-                      {i > 0 && " / "}
-                      <a href={`tel:${p.replace(/[^\d+]/g, "")}`} className="hover:text-white">
+                      {i > 0 && " · "}
+                      <a href={`tel:${p.replace(/[^\d+]/g, "")}`} className="text-white hover:text-signal">
                         {p}
                       </a>
                     </span>
                   ))}
-                </span>
-              </li>
-            )}
-            {settings.contact.email && (
-              <li className="flex items-start gap-3">
-                <Mail className="mt-1 size-4 shrink-0 text-white/60" aria-hidden />
-                <a href={`mailto:${settings.contact.email}`} className="break-all hover:text-white">
-                  {settings.contact.email}
-                </a>
-              </li>
-            )}
-            {settings.contact.offices.slice(0, 2).map((o) => (
-              <li key={o.label} className="flex items-start gap-3">
-                <MapPin className="mt-1 size-4 shrink-0 text-white/60" aria-hidden />
-                <span>
-                  <span className="block font-medium text-white">{o.label}</span>
+                </li>
+              )}
+              {settings.contact.email && (
+                <li>
+                  <a href={`mailto:${settings.contact.email}`} className="break-all text-white hover:text-signal">
+                    {settings.contact.email}
+                  </a>
+                </li>
+              )}
+              {settings.contact.offices.slice(0, 2).map((o) => (
+                <li key={o.label}>
+                  <span className="block text-white">{o.label}</span>
                   {o.address}
-                </span>
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <nav aria-label="Shop">
-          <p className={heading}>Shop</p>
-          <ul className="space-y-1.5">
-            <li>
-              <Link href="/shop" className={link}>
-                All products
-              </Link>
-            </li>
-            {departments.map((d) => (
-              <li key={d.slug}>
-                <Link href={`/shop/${d.slug}`} className={link}>
-                  {d.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <nav aria-label="Our companies">
-          <p className={heading}>Our companies</p>
-          <ul className="space-y-1.5">
-            {divisions.map((d) => (
-              <li key={d.slug}>
-                <Link href={`/divisions/${d.slug}`} className={link}>
-                  {d.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <nav aria-label="Customer care">
-          <p className={heading}>Customer care</p>
-          <ul className="space-y-1.5">
-            <li><Link href="/contact" className={link}>Contact & quotations</Link></li>
-            <li><Link href="/account" className={link}>My account</Link></li>
-            <li><Link href="/account/orders" className={link}>Track an order</Link></li>
-            <li><Link href="/wishlist" className={link}>Wishlist</Link></li>
-            <li><Link href="/cart" className={link}>Cart</Link></li>
-            <li><Link href="/about" className={link}>About the group</Link></li>
-            <li><Link href="/privacy" className={link}>Privacy policy</Link></li>
-            <li><Link href="/terms" className={link}>Terms of sale</Link></li>
-          </ul>
-        </nav>
-      </div>
-      <div className="border-t border-night-line">
-        <div className="container-wide flex flex-col gap-2 py-6 text-sm text-night-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} {SITE.legalName}. All rights reserved.</p>
-          <p>Prices in Pakistani Rupees (PKR). Orders are confirmed by our team before dispatch.</p>
+        <div className="container-wide flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-[#262626] py-[1.375rem] text-sm">
+          <p>
+            © {year} {SITE.legalName}. All rights reserved. Prices in Pakistani Rupees (PKR).
+          </p>
+          {payments.length > 0 && (
+            <ul className="flex flex-wrap gap-2" aria-label="Ways to pay">
+              {payments.map((p) => (
+                <li key={p} className="border border-[#333] px-2.5 py-1 text-xs uppercase tracking-[0.0625rem]">
+                  {p}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      </div>
-    </footer>
+      </footer>
+    </>
   );
 }

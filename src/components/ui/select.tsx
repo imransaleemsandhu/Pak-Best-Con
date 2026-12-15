@@ -40,7 +40,7 @@ export function Select({ options, placeholder = "Select…", className, size = "
         className={cn(
           controlClass,
           "group inline-flex items-center justify-between gap-2 text-left data-[placeholder]:text-muted",
-          size === "sm" ? "h-9 px-3 text-sm" : "h-11 px-3.5 text-[0.9375rem]",
+          size === "sm" ? "h-10 px-3 text-sm" : "h-[var(--control-h,2.75rem)] px-3.5 text-[0.9375rem]",
           className,
         )}
       >
@@ -64,7 +64,7 @@ export function Select({ options, placeholder = "Select…", className, size = "
                 key={o.value}
                 value={o.value}
                 disabled={o.disabled}
-                className="relative flex min-h-10 cursor-pointer select-none items-center rounded-[6px] py-2 pl-8 pr-3 text-[0.9375rem] text-ink outline-none data-[disabled]:pointer-events-none data-[highlighted]:bg-brand-soft data-[highlighted]:text-brand-strong data-[disabled]:opacity-45"
+                className="relative flex min-h-10 cursor-pointer select-none items-center rounded-[var(--radius-sm)] py-2 pl-8 pr-3 text-[0.9375rem] text-ink outline-none data-[disabled]:pointer-events-none data-[highlighted]:bg-mist data-[highlighted]:text-ink data-[disabled]:opacity-45"
               >
                 <S.ItemIndicator className="absolute left-2 inline-flex items-center">
                   <Check className="size-4 text-brand" aria-hidden />

@@ -16,13 +16,13 @@ export function CartLine({ line, compact }: { line: CartLineView; compact?: bool
   const max = line.availableQuantity === null ? 999 : Math.max(1, Math.min(999, line.availableQuantity));
   return (
     <li className={cn("relative flex gap-4 py-5 transition-opacity", busy && "opacity-60")} aria-busy={busy}>
-      <Link href={`/product/${line.productSlug}`} className={cn("relative shrink-0 overflow-hidden rounded-[var(--radius-md)] border border-line bg-mist", compact ? "size-20" : "size-24 sm:size-28")}>
-        {line.imageUrl ? <Image src={line.imageUrl} alt={line.imageAlt} fill sizes="112px" className="object-contain p-1.5" /> : <span className="flex size-full items-center justify-center text-xs text-muted">No image</span>}
+      <Link href={`/product/${line.productSlug}`} className={cn("relative shrink-0 overflow-hidden bg-mist", compact ? "h-[5.9375rem] w-[4.75rem]" : "h-[6.25rem] w-20 sm:h-[8.75rem] sm:w-28")}>
+        {line.imageUrl ? <Image src={line.imageUrl} alt={line.imageAlt} fill sizes="112px" className="object-cover" /> : <span className="flex size-full items-center justify-center text-xs text-muted">No image</span>}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <Link href={`/product/${line.productSlug}`} className="line-clamp-2 font-semibold leading-snug text-ink hover:text-brand">
+            <Link href={`/product/${line.productSlug}`} className="line-clamp-2 text-[0.9375rem] font-medium leading-snug text-ink hover:text-brand">
               {line.productName}
             </Link>
             <p className="mt-0.5 text-xs text-muted">SKU {line.sku}</p>
@@ -65,10 +65,10 @@ export function CartLine({ line, compact }: { line: CartLineView; compact?: bool
             type="button"
             onClick={() => void remove(line.id, line.productName)}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-muted hover:bg-danger-soft hover:text-danger"
+            className="inline-flex min-h-11 items-center gap-1.5 px-1 text-sm text-muted underline underline-offset-4 hover:text-danger"
             aria-label={`Remove ${line.productName} from cart`}
           >
-            {busy ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+            {busy ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4 sm:hidden" />}
             <span className="hidden sm:inline">Remove</span>
           </button>
         </div>

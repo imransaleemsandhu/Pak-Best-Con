@@ -386,7 +386,8 @@ test.describe.serial("admin management journeys", () => {
     await expect(page.getByText("Settings saved.").first()).toBeVisible();
     const store = await page.context().newPage();
     await store.goto("/");
-    await expect(store.getByText(text)).toBeVisible();
+    // The marquee repeats items visually; only one copy is exposed to assistive technology.
+    await expect(store.getByRole("region", { name: "Announcements" }).getByRole("link", { name: text })).toHaveCount(1);
     await store.close();
     // Restore.
     await card.getByLabel(/^Message/).fill(original);

@@ -9,7 +9,7 @@ export function Checkbox({ className, ...props }: ComponentProps<typeof C.Root>)
   return (
     <C.Root
       className={cn(
-        "peer inline-flex size-5 shrink-0 items-center justify-center rounded-[5px] border border-line-strong bg-white shadow-xs transition-colors hover:border-brand data-[state=checked]:border-brand data-[state=checked]:bg-brand disabled:cursor-not-allowed disabled:opacity-50",
+        "peer inline-flex size-5 shrink-0 items-center justify-center rounded-[var(--radius-sm)] border border-line-strong bg-white transition-colors hover:border-ink data-[state=checked]:border-ink data-[state=checked]:bg-ink disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
@@ -41,10 +41,10 @@ export function RadioCard({ value, title, description, disabled, aside }: { valu
     <R.Item
       value={value}
       disabled={disabled}
-      className="group flex w-full items-start gap-3 rounded-[var(--radius-md)] border border-line-strong bg-white p-4 text-left transition-[border-color,box-shadow,background-color] hover:border-ink/35 data-[state=checked]:border-brand data-[state=checked]:bg-brand-soft/40 data-[state=checked]:shadow-[0_0_0_3px_rgb(31_79_224/0.12)] disabled:cursor-not-allowed disabled:opacity-50"
+      className="group flex w-full items-start gap-3 rounded-[var(--radius-md)] border border-line-strong bg-white p-4 text-left transition-[border-color,background-color] hover:border-ink/40 data-[state=checked]:border-ink data-[state=checked]:bg-tile disabled:cursor-not-allowed disabled:opacity-50"
     >
-      <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-line-strong bg-white group-data-[state=checked]:border-brand">
-        <R.Indicator className="size-2.5 rounded-full bg-brand" />
+      <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border border-line-strong bg-white group-data-[state=checked]:border-ink">
+        <R.Indicator className="size-2.5 rounded-full bg-ink" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-semibold text-ink">{title}</span>
@@ -96,7 +96,7 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof TB.Tr
   return (
     <TB.Trigger
       className={cn(
-        "relative h-11 shrink-0 whitespace-nowrap px-4 text-sm font-semibold text-muted transition-colors hover:text-ink data-[state=active]:text-ink after:absolute after:inset-x-3 after:bottom-[-1px] after:h-0.5 after:rounded-full after:bg-transparent after:transition-colors data-[state=active]:after:bg-brand",
+        "relative h-11 shrink-0 whitespace-nowrap px-4 text-sm font-semibold text-muted transition-colors hover:text-ink data-[state=active]:text-ink after:absolute after:inset-x-3 after:bottom-[-1px] after:h-0.5 after:bg-transparent after:transition-colors data-[state=active]:after:bg-ink",
         className,
       )}
       {...props}

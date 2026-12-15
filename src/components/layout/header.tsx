@@ -5,11 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NavigationMenu as NM } from "radix-ui";
-import { ArrowRight, ChevronDown, Heart, LogOut, Package, Search, ShoppingBag, User, UserCircle2 } from "lucide-react";
+import { Heart, LogOut, Package, Search, ShoppingBag, User, UserCircle2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/menu";
 import { SITE } from "@/config/site";
+import { THEME_IMAGES } from "@/config/theme-images";
 import { CartDrawer } from "@/features/cart/cart-drawer";
 import { useCart } from "@/features/cart/cart-context";
 import { useFavourites } from "@/features/favourites/favourites-context";
@@ -19,25 +20,37 @@ import { cn } from "@/lib/utils";
 import { MobileNav } from "./mobile-nav";
 import type { NavData } from "./nav-types";
 
-/** Top-level nav item: plain text (no pills); the active section is marked by colour and a short underline. */
-const triggerBase =
-  "group relative inline-flex h-11 items-center gap-1 whitespace-nowrap px-3 text-base xl:px-4 font-display font-medium transition-colors after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-current after:transition-transform after:duration-200 data-[active]:after:scale-x-100 xl:after:inset-x-4 motion-reduce:after:transition-none";
-const triggerTone = {
-  light: "text-ink-soft hover:text-ink data-[state=open]:text-ink data-[active]:text-ink",
-  dark: "text-white/70 hover:text-white data-[state=open]:text-white data-[active]:text-white",
-};
+/** Theme nav item: 15px medium text; the current section and hover turn accent. A chevron marks mega menus. */
+const triggerClass =
+  "group inline-flex h-full items-center gap-2 whitespace-nowrap text-[0.9375rem] font-medium text-ink transition-colors hover:text-brand data-[state=open]:text-brand data-[active]:text-brand";
+const chevron =
+  "inline-block size-1.5 -translate-y-[3px] rotate-45 border-b-[1.5px] border-r-[1.5px] border-current transition-transform duration-300 group-data-[state=open]:translate-y-0 group-data-[state=open]:-rotate-[135deg]";
+/** Theme .mega h4: 13px, 2px tracking, uppercase accent. */
+const megaHeading = "mb-3.5 block text-[0.8125rem] font-semibold uppercase tracking-[0.125rem] text-brand";
+const megaLink = "inline-flex min-h-7 items-center text-[0.9375rem] text-ink transition-colors hover:text-brand";
+
+/** Theme count badge on header icons. */
+function CountBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span key={count} className="absolute right-0.5 top-1 flex h-[1.125rem] min-w-[1.125rem] animate-pop-in items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold text-white tabular">
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
 
 export function Header({ nav, user }: { nav: NavData; user: { name: string } | null }) {
   const pathname = usePathname();
   const { cart, setOpen } = useCart();
   const { ids: wishlistIds } = useFavourites();
   const wishlistCount = wishlistIds.size;
-  const [scrolled, setScrolled] = useState(false);
+  const [stuck, setStuck] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const { signOut } = useSignOut("CUSTOMER");
 
+  // Theme .site-header.is-stuck: a soft shadow once the page scrolls.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setStuck(window.scrollY > 10);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -58,101 +71,83 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
   }, []);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  // The home page opens on a night hero, so its header is night too; every other page uses the white header.
-  const dark = pathname === "/";
-  const triggerClass = cn(triggerBase, triggerTone[dark ? "dark" : "light"]);
-  const iconTone = dark ? "text-white hover:bg-white/10" : "text-ink hover:bg-cloud";
+  const iconTone = "text-ink hover:bg-mist hover:text-ink";
 
   return (
     <header
       className={cn(
-        "sticky top-0 z-[var(--z-header)] border-b transition-[box-shadow,border-color,background-color] duration-200",
-        dark ? "bg-night text-white" : "bg-white/95 backdrop-blur-md supports-[backdrop-filter]:bg-white/85",
-        scrolled ? (dark ? "border-night-line" : "border-line shadow-[0_6px_24px_-18px_rgb(15_31_23/0.35)]") : "border-transparent",
+        "sticky top-0 z-[var(--z-header)] border-b border-line bg-white/95 backdrop-blur-[10px] transition-shadow duration-300",
+        stuck && "shadow-[0_8px_30px_rgb(0_0_0/0.07)]",
       )}
     >
-      <div className="container-wide flex h-[var(--header-h)] items-center gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
+      <div className="container-wide flex h-[var(--header-h)] items-center gap-2.5 lg:gap-7">
         <MobileNav nav={nav} user={user} onSearch={() => setSearchOpen(true)} className={iconTone} />
-        <Link href="/" className="mr-auto flex shrink-0 items-center lg:mr-0 lg:justify-self-start" aria-label={`${SITE.name} home`}>
-          <Logo priority variant={dark ? "dark" : "light"} className="h-11 sm:h-12" />
+        <Link href="/" className="flex shrink-0 items-center" aria-label={`${SITE.name} home`}>
+          <Logo priority className="h-10 sm:h-12" />
         </Link>
 
-        <NM.Root className="relative hidden lg:flex" delayDuration={80}>
-          <NM.List className="flex items-center gap-0.5">
-            <NM.Item>
+        <NM.Root className="relative hidden h-full flex-1 lg:flex" delayDuration={60}>
+          <NM.List className="flex h-full items-center gap-5 xl:gap-7">
+            <NM.Item className="h-full">
               <NM.Trigger className={triggerClass} data-active={isActive("/shop") || undefined}>
                 Shop
-                <ChevronDown className="size-4 opacity-60 transition-transform duration-200 group-data-[state=open]:rotate-180" aria-hidden />
+                <span aria-hidden className={chevron} />
               </NM.Trigger>
-              <NM.Content className="absolute left-0 top-0 w-[min(56rem,calc(100vw-4rem))] p-6 data-[motion]:animate-fade-in">
-                <div className="grid grid-cols-[1fr_15rem] gap-6">
-                  <div className="grid grid-cols-2 gap-x-6 gap-y-5 xl:grid-cols-3">
-                    {nav.departments.map((d) => (
-                      <div key={d.slug}>
-                        <NM.Link asChild>
-                          <Link href={`/shop/${d.slug}`} className="group/dept flex items-center gap-3 rounded-[var(--radius-sm)] p-1.5 hover:bg-mist">
-                            {d.imagePath && (
-                              <span className="relative size-11 shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-line bg-mist">
-                                <Image src={d.imagePath} alt="" fill sizes="44px" className="object-cover" />
-                              </span>
-                            )}
-                            <span className="min-w-0">
-                              <span className="block font-semibold text-ink group-hover/dept:text-brand">{d.name}</span>
-                              <span className="line-clamp-1 text-xs text-muted">{d.description}</span>
-                            </span>
-                          </Link>
-                        </NM.Link>
-                        {d.children.length > 0 && (
-                          <ul className="mt-1.5 space-y-0.5 pl-[3.875rem]">
-                            {d.children.map((c) => (
-                              <li key={c.slug}>
-                                <NM.Link asChild>
-                                  <Link href={`/shop/${c.slug}`} className="block py-0.5 text-sm text-ink-soft hover:text-brand">
-                                    {c.name}
-                                  </Link>
-                                </NM.Link>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    ))}
-                  </div>
+              <NM.Content className="absolute left-0 top-0 w-[min(53.75rem,80vw)] p-8 data-[motion=from-end]:animate-fade-up data-[motion=from-start]:animate-fade-up">
+                <div className="grid grid-cols-[repeat(3,minmax(0,1fr))_1.2fr] gap-7">
+                  {nav.departments.slice(0, 6).map((d, i) => (
+                    <div key={d.slug} className={cn(i >= 3 && "col-start-auto")}>
+                      <NM.Link asChild>
+                        <Link href={`/shop/${d.slug}`} className={cn(megaHeading, "hover:text-ink")}>
+                          {d.name}
+                        </Link>
+                      </NM.Link>
+                      <ul className="space-y-1">
+                        {(d.children.length > 0 ? d.children.slice(0, 5) : [{ slug: d.slug, name: `All ${d.name.toLowerCase()}` }]).map((c) => (
+                          <li key={c.slug}>
+                            <NM.Link asChild>
+                              <Link href={`/shop/${c.slug}`} className={megaLink}>
+                                {c.name}
+                              </Link>
+                            </NM.Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
                   <NM.Link asChild>
-                    <Link href="/shop" className="group/all relative flex flex-col justify-end overflow-hidden rounded-[var(--radius-md)] bg-tile p-5 text-ink">
-                      <span className="relative text-sm text-muted">Full catalogue</span>
-                      <span className="relative mt-1.5 font-display text-lg font-semibold leading-snug">Every product across the group</span>
-                      <span className="relative mt-4 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 group-hover/all:underline">
-                        Shop all <ArrowRight className="size-4 transition-transform group-hover/all:translate-x-1" />
-                      </span>
+                    <Link href="/contact" className="group/promo relative col-start-4 row-span-2 row-start-1 flex min-h-[12.5rem] flex-col justify-end gap-2 overflow-hidden bg-brand-soft p-6 text-white">
+                      <Image src={THEME_IMAGES.megaPromo.src} alt="" fill sizes="280px" className="object-cover transition-transform duration-700 group-hover/promo:scale-105" />
+                      <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                      <span className="relative text-[0.8125rem] font-semibold uppercase tracking-[0.1875rem] text-signal">Bulk &amp; export</span>
+                      <b className="relative text-[1.375rem] font-semibold leading-tight">Ask for a quotation</b>
                     </Link>
                   </NM.Link>
                 </div>
               </NM.Content>
             </NM.Item>
-            <NM.Item>
+            <NM.Item className="h-full">
               <NM.Trigger className={triggerClass} data-active={isActive("/divisions") || undefined}>
-                Our Companies
-                <ChevronDown className="size-4 opacity-60 transition-transform duration-200 group-data-[state=open]:rotate-180" aria-hidden />
+                Our companies
+                <span aria-hidden className={chevron} />
               </NM.Trigger>
-              <NM.Content className="absolute left-0 top-0 w-[min(46rem,calc(100vw-4rem))] p-5 data-[motion]:animate-fade-in">
-                <ul className="grid grid-cols-2 gap-1">
+              <NM.Content className="absolute left-0 top-0 w-[min(46rem,80vw)] p-8 data-[motion=from-end]:animate-fade-up data-[motion=from-start]:animate-fade-up">
+                <span className={megaHeading}>The PakBestCon group</span>
+                <ul className="grid grid-cols-2 gap-x-7 gap-y-4">
                   {nav.divisions.map((d) => (
                     <li key={d.slug}>
                       <NM.Link asChild>
-                        <Link href={`/divisions/${d.slug}`} className="group/div flex gap-3 rounded-[var(--radius-sm)] p-3 hover:bg-mist">
-                          <span>
-                            <span className="block text-sm font-semibold text-ink group-hover/div:text-brand">{d.name}</span>
-                            <span className="line-clamp-2 text-xs text-muted">{d.tagline}</span>
-                          </span>
+                        <Link href={`/divisions/${d.slug}`} className="group/div block">
+                          <span className="block font-medium text-ink transition-colors group-hover/div:text-brand">{d.name}</span>
+                          <span className="line-clamp-2 text-sm text-muted">{d.tagline}</span>
                         </Link>
                       </NM.Link>
                     </li>
                   ))}
                 </ul>
                 <NM.Link asChild>
-                  <Link href="/divisions" className="mt-3 flex items-center justify-between rounded-[var(--radius-sm)] bg-mist px-4 py-3 text-sm font-semibold text-ink hover:text-brand">
-                    About the PakBestCon group <ArrowRight className="size-4" />
+                  <Link href="/divisions" className="link-ul mt-6 inline-block font-semibold text-ink">
+                    All seven companies →
                   </Link>
                 </NM.Link>
               </NM.Content>
@@ -161,32 +156,34 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
               { href: "/shop/chemicals", label: "Chemicals" },
               { href: "/shop/padel", label: "Padel" },
               { href: "/shop/shoes", label: "Shoes" },
+              { href: "/shop/surgical-instruments", label: "Surgical", wide: true },
+              { href: "/about", label: "About", wide: true },
               { href: "/contact", label: "Contact" },
             ].map((l) => (
-              <NM.Item key={l.href} className={l.href === "/contact" ? "hidden xl:block" : ""}>
+              <NM.Item key={l.href} className={cn("h-full", l.wide && "hidden xl:block")}>
                 <NM.Link asChild active={isActive(l.href)}>
-                  <Link href={l.href} className={triggerClass}>
+                  <Link href={l.href} className={triggerClass} data-active={isActive(l.href) || undefined}>
                     {l.label}
                   </Link>
                 </NM.Link>
               </NM.Item>
             ))}
           </NM.List>
-          <div className="absolute left-0 top-full flex justify-start pt-3">
-            <NM.Viewport className="relative origin-top overflow-hidden rounded-[var(--radius-lg)] border border-line bg-white shadow-pop transition-[width,height] duration-200 h-[var(--radix-navigation-menu-viewport-height)] w-[var(--radix-navigation-menu-viewport-width)] data-[state=open]:animate-fade-in" />
+          <div className="absolute -left-7 top-full flex justify-start">
+            <NM.Viewport className="relative origin-top overflow-hidden bg-white shadow-pop transition-[width,height] duration-300 h-[var(--radix-navigation-menu-viewport-height)] w-[var(--radix-navigation-menu-viewport-width)] data-[state=open]:animate-fade-up data-[state=closed]:animate-fade-out" />
           </div>
         </NM.Root>
 
-        <div className="flex items-center gap-0.5 sm:gap-1 lg:justify-self-end">
+        <div className="ml-auto flex items-center gap-0.5">
           <Button variant="ghost" size="icon" className={iconTone} onClick={() => setSearchOpen(true)} aria-label="Search products" aria-keyshortcuts="Control+K /" title="Search (/)">
-            <Search />
+            <Search strokeWidth={1.7} />
           </Button>
 
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Account menu" className={cn("hidden sm:inline-flex", iconTone)}>
-                  <UserCircle2 />
+                  <UserCircle2 strokeWidth={1.7} />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
@@ -215,29 +212,21 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
           ) : (
             <Button asChild variant="ghost" size="icon" className={cn("hidden sm:inline-flex", iconTone)} aria-label="Sign in">
               <Link href="/login">
-                <User />
+                <User strokeWidth={1.7} />
               </Link>
             </Button>
           )}
 
-          <Button asChild variant="ghost" size="icon" className={cn("relative hidden min-[360px]:inline-flex", iconTone, isActive("/wishlist") && !dark && "text-brand")}>
+          <Button asChild variant="ghost" size="icon" className={cn("relative hidden min-[360px]:inline-flex", iconTone, isActive("/wishlist") && "text-brand")}>
             <Link href="/wishlist" aria-label={`Wishlist, ${wishlistCount} item${wishlistCount === 1 ? "" : "s"}`}>
-              <Heart />
-              {wishlistCount > 0 && (
-                <span key={wishlistCount} className="absolute right-1 top-1 flex h-[1.125rem] min-w-[1.125rem] animate-pop-in items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold text-white tabular">
-                  {wishlistCount > 99 ? "99+" : wishlistCount}
-                </span>
-              )}
+              <Heart strokeWidth={1.7} />
+              <CountBadge count={wishlistCount} />
             </Link>
           </Button>
 
           <Button variant="ghost" size="icon" onClick={() => setOpen(true)} aria-label={`Open cart, ${cart.itemCount} item${cart.itemCount === 1 ? "" : "s"}`} className={cn("relative", iconTone)}>
-            <ShoppingBag />
-            {cart.itemCount > 0 && (
-              <span key={cart.itemCount} className="absolute right-1 top-1 flex h-[1.125rem] min-w-[1.125rem] animate-pop-in items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold text-white tabular">
-                {cart.itemCount > 99 ? "99+" : cart.itemCount}
-              </span>
-            )}
+            <ShoppingBag strokeWidth={1.7} />
+            <CountBadge count={cart.itemCount} />
           </Button>
         </div>
       </div>
