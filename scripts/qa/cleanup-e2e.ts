@@ -72,9 +72,10 @@ async function main() {
 
   // Test accounts are never administrators; STAFF covers a user-management test interrupted before it restored the role.
   const users = await db.user.deleteMany({ where: { role: { in: ["CUSTOMER", "STAFF"] }, ...testEmail } });
+  const enquiries = await db.enquiry.deleteMany({ where: testEmail });
   const cats = await db.category.deleteMany({ where: { name: { startsWith: "E2E " }, products: { none: {} }, children: { none: {} } } });
 
-  console.log(`Removed ${delOrders.count} test orders, ${delProducts.count} test products, ${users.count} test customers, ${cats.count} test categories, ${delCharts.count} test size charts, ${delCustoms.count} test customs records; returned ${returned} unit(s) of stock from test orders.`);
+  console.log(`Removed ${delOrders.count} test orders, ${delProducts.count} test products, ${users.count} test customers, ${cats.count} test categories, ${enquiries.count} test enquiries, ${delCharts.count} test size charts, ${delCustoms.count} test customs records; returned ${returned} unit(s) of stock from test orders.`);
   console.log("Uploaded test images remain as unused files in the Media library (delete them there if desired).");
   await db.$disconnect();
 }

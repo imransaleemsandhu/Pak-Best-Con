@@ -145,6 +145,8 @@ export function MobileNav({ nav, user, onSearch, className }: { nav: NavData; us
               { href: "/shop/chemicals", label: "Chemicals" },
               { href: "/shop/padel", label: "Padel" },
               { href: "/shop/shoes", label: "Shoes" },
+              { href: "/services", label: "Services & fees" },
+              { href: "/sourcing", label: "Tell us what you need" },
               { href: "/about", label: "About us" },
               { href: "/wishlist", label: "Wishlist" },
               ...(user ? [{ href: "/account/orders", label: "My orders" }] : []),

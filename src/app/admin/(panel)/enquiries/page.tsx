@@ -11,7 +11,7 @@ import { ENQUIRY_STATUSES, listEnquiries } from "@/services/enquiries";
 
 export const metadata: Metadata = { title: "Enquiries" };
 
-const TYPES = ["GENERAL", "PRODUCT", "QUOTE", "DIVISION", "ORDER"] as const;
+const TYPES = ["GENERAL", "PRODUCT", "QUOTE", "DIVISION", "ORDER", "SOURCING"] as const;
 
 export default async function EnquiriesPage({ searchParams }: { searchParams: Promise<SP> }) {
   const user = await requireStaffPage("enquiries:read");

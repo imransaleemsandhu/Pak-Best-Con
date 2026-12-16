@@ -4,6 +4,9 @@ import type { EnquiryStatus, EnquiryType, Prisma } from "@/generated/prisma/clie
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import type { enquirySchema } from "@/lib/validation/commerce";
+import type { SourcingDetails, SourcingRequestData } from "@/lib/validation/sourcing";
+import { countryName } from "@/lib/customs/countries";
+import { requirementLabel } from "@/config/services";
 import { audit } from "@/services/audit";
 
 export async function createEnquiry(input: z.output<typeof enquirySchema>, userId: string | null) {
@@ -23,6 +26,33 @@ export async function createEnquiry(input: z.output<typeof enquirySchema>, userI
       quantity: input.quantity ?? null,
       productId: input.productId ?? null,
       divisionId: input.divisionId ?? null,
+      userId,
+    },
+    select: { id: true },
+  });
+}
+
+/** "Tell us what you need": stored as a SOURCING enquiry with its structured fields in `details`. */
+export async function createSourcingRequest(input: SourcingRequestData, userId: string | null) {
+  if (input.website) throw new AppError("VALIDATION", "Invalid submission."); // honeypot
+  const details: SourcingDetails = {
+    need: input.need,
+    destinationCountry: input.destinationCountry,
+    ...(input.quantity && { quantity: input.quantity }),
+    ...(input.budget && { budget: input.budget }),
+    ...(input.service && { service: input.service }),
+  };
+  return db.enquiry.create({
+    data: {
+      type: "SOURCING",
+      channel: "WEB_FORM",
+      name: input.name,
+      email: input.email ?? null,
+      phone: input.phone ?? null,
+      company: input.company ?? null,
+      subject: `${requirementLabel(input.need)} for ${countryName(input.destinationCountry)}`.slice(0, 160),
+      message: input.description,
+      details,
       userId,
     },
     select: { id: true },

@@ -44,6 +44,17 @@ export const optionalPhoneSchema = z
   .transform((v) => (v === "" ? undefined : v))
   .optional();
 
+/** Any country: optional leading + and 7–15 digits (E.164 length) once spaces, dashes and brackets are removed. */
+export const INTL_PHONE = /^\+?\d{7,15}$/;
+
+export const optionalIntlPhoneSchema = z
+  .string()
+  .trim()
+  .transform(normalisePhone)
+  .refine((v) => v === "" || INTL_PHONE.test(v), "Enter a phone number with its country code, e.g. +41 44 123 45 67")
+  .transform((v) => (v === "" ? undefined : v))
+  .optional();
+
 export const passwordSchema = z
   .string()
   .min(10, "Use at least 10 characters")

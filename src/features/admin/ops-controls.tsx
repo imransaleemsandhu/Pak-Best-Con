@@ -7,6 +7,9 @@ import { ConfirmDialog, Dialog, DialogContent, DialogTrigger } from "@/component
 import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { requirementLabel, serviceTitle } from "@/config/services";
+import { countryName } from "@/lib/customs/countries";
+import { sourcingDetailsSchema } from "@/lib/validation/sourcing";
 import { setCustomerStatusAction, updateEnquiryAction } from "./ops-actions";
 
 export function CustomerStatusButton({ id, status }: { id: string; status: "ACTIVE" | "DISABLED" }) {
@@ -45,6 +48,8 @@ export interface EnquiryView {
   message: string;
   quantity: number | null;
   orderNumber: string | null;
+  /** SOURCING enquiries: structured requirement (JSON column, parsed defensively). */
+  details?: unknown;
   internalNotes: string | null;
   createdAt: string;
   product: { name: string; slug: string } | null;
@@ -71,6 +76,16 @@ export function EnquiryDetailDialog({ enquiry: q, canWrite }: { enquiry: Enquiry
     ["Quantity", q.quantity],
     ["Order", q.orderNumber],
   ];
+  const d = sourcingDetailsSchema.safeParse(q.details);
+  if (d.success) {
+    rows.push(
+      ["Needs", requirementLabel(d.data.need)],
+      ["Destination", `${countryName(d.data.destinationCountry)} (${d.data.destinationCountry})`],
+      ["Quantity", d.data.quantity],
+      ["Target budget", d.data.budget],
+      ["Service", d.data.service && (serviceTitle(d.data.service) ?? d.data.service)],
+    );
+  }
   return (
     <Dialog>
       <DialogTrigger asChild>

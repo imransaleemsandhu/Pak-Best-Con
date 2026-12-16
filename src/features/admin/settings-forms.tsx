@@ -7,11 +7,13 @@ import { Button } from "@/components/ui/button";
 import { CheckboxField, Switch } from "@/components/ui/choice";
 import { Field } from "@/components/ui/field";
 import { Input, Label, Textarea } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { formatServiceFee, type ServiceFee } from "@/config/services";
 import { toMajorString, toMinor } from "@/lib/money";
 import { normaliseWhatsAppNumber } from "@/lib/whatsapp";
 import { saveSettingAction } from "./ops-actions";
 
-type Key = "announcement" | "hero" | "contact" | "whatsapp" | "commerce";
+type Key = "announcement" | "hero" | "contact" | "whatsapp" | "commerce" | "services";
 
 function SettingsCard({ title, description, onSubmit, pending, children }: { title: string; description?: ReactNode; onSubmit: (e: FormEvent) => void; pending: boolean; children: ReactNode }) {
   return (
@@ -167,6 +169,92 @@ export function CommerceForm({ initial }: { initial: Commerce }) {
       <Field label="Bank transfer instructions" hint="Shown after an order is placed with bank transfer. Enter real account details only." error={f.errors.bankTransferInstructions}>
         <Textarea rows={4} value={f.value.bankTransferInstructions} onChange={(e) => f.set("bankTransferInstructions", e.target.value)} maxLength={1000} />
       </Field>
+    </SettingsCard>
+  );
+}
+
+interface ServiceOfferValue {
+  id: string;
+  title: string;
+  fee: ServiceFee;
+  description: string;
+  visible: boolean;
+}
+
+interface ServiceRow {
+  id: string;
+  title: string;
+  kind: ServiceFee["kind"];
+  from: string;
+  to: string;
+  description: string;
+  visible: boolean;
+}
+
+const FEE_KINDS = [
+  { value: "usd", label: "US dollars" },
+  { value: "percent", label: "Percent" },
+];
+const amountRe = { usd: /^\d{1,6}(\.\d{1,2})?$/, percent: /^\d{1,2}(\.\d{1,2})?$|^100$/ } as const;
+
+function toRow(o: ServiceOfferValue): ServiceRow {
+  const show = (v: number) => (o.fee.kind === "usd" ? toMajorString(v) : String(v));
+  return { id: o.id, title: o.title, kind: o.fee.kind, from: show(o.fee.min), to: o.fee.max === undefined ? "" : show(o.fee.max), description: o.description, visible: o.visible };
+}
+
+/** Parse a row's fee; null when the amounts are invalid. US dollars are stored in cents. */
+function rowFee(r: ServiceRow): ServiceFee | null {
+  const from = r.from.trim();
+  const to = r.to.trim();
+  if (!amountRe[r.kind].test(from) || (to && !amountRe[r.kind].test(to))) return null;
+  const val = (v: string) => (r.kind === "usd" ? toMinor(v) : Number(v));
+  const fee = { kind: r.kind, min: val(from), ...(to ? { max: val(to) } : {}) } as ServiceFee;
+  return fee.max !== undefined && fee.max <= fee.min ? null : fee;
+}
+
+/** International fee schedule shown on /services and offered on the "Tell us what you need" form. */
+export function ServicesForm({ initial }: { initial: ServiceOfferValue[] }) {
+  const f = useSettingForm("services", { rows: initial.map(toRow) });
+  const setRow = (i: number, patch: Partial<ServiceRow>) => f.set("rows", f.value.rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  const fees = f.value.rows.map(rowFee);
+  return (
+    <SettingsCard
+      title="Services & fees"
+      description="The international fee schedule on the Services page (your own service fees, not regulated rates). Hidden services are also removed from the requirement form."
+      onSubmit={(e) => {
+        if (fees.some((x) => x === null)) return void e.preventDefault();
+        return f.save(({ rows }) => ({ offers: rows.map((r, i) => ({ id: r.id, title: r.title, description: r.description, visible: r.visible, fee: fees[i] })) }))(e);
+      }}
+      pending={f.pending}
+    >
+      {f.value.rows.map((r, i) => (
+        <fieldset key={r.id} className="space-y-3 border-b border-line pb-5 last:border-0 last:pb-0">
+          <legend className="sr-only">Service {i + 1}</legend>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-sm font-semibold">
+              {i + 1}. {fees[i] ? formatServiceFee(fees[i]) : "—"}
+            </span>
+            <CheckboxField id={`svc-${r.id}-visible`} checked={r.visible} onCheckedChange={(v) => setRow(i, { visible: v === true })} label="Show on the website" />
+          </div>
+          <Field label="Title" error={f.errors[`offers.${i}.title`]}>
+            <Input value={r.title} onChange={(e) => setRow(i, { title: e.target.value })} maxLength={80} />
+          </Field>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <Field id={`svc-${r.id}-kind`} label="Fee in">
+              <Select id={`svc-${r.id}-kind`} value={r.kind} onValueChange={(v) => setRow(i, { kind: v as ServiceRow["kind"] })} options={FEE_KINDS} />
+            </Field>
+            <Field label={r.kind === "usd" ? "From (US$)" : "From (%)"} error={!fees[i] ? "Check the amounts: numbers only, upper above lower" : undefined}>
+              <Input inputMode="decimal" value={r.from} onChange={(e) => setRow(i, { from: e.target.value })} />
+            </Field>
+            <Field label={r.kind === "usd" ? "To (US$)" : "To (%)"} hint="Leave empty for a single fee.">
+              <Input inputMode="decimal" value={r.to} onChange={(e) => setRow(i, { to: e.target.value })} />
+            </Field>
+          </div>
+          <Field label="What is included" error={f.errors[`offers.${i}.description`]}>
+            <Textarea rows={2} value={r.description} onChange={(e) => setRow(i, { description: e.target.value })} maxLength={240} />
+          </Field>
+        </fieldset>
+      ))}
     </SettingsCard>
   );
 }

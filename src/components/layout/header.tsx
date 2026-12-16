@@ -157,6 +157,7 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
               { href: "/shop/padel", label: "Padel" },
               { href: "/shop/shoes", label: "Shoes" },
               { href: "/shop/surgical-instruments", label: "Surgical", wide: true },
+              { href: "/services", label: "Services" },
               { href: "/about", label: "About", wide: true },
               { href: "/contact", label: "Contact" },
             ].map((l) => (

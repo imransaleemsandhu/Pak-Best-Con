@@ -718,6 +718,8 @@ enum EnquiryType {
   QUOTE
   DIVISION
   ORDER
+  /// "Tell us what you need" global sourcing / business requirement (structured fields in Enquiry.details).
+  SOURCING
 }
 
 enum EnquiryChannel {
@@ -749,6 +751,8 @@ model Enquiry {
   divisionId    String?
   userId        String?
   orderNumber   String?
+  /// Structured requirement fields for SOURCING enquiries (validated by sourcingRequestSchema).
+  details       Json?
   internalNotes String?
   createdAt     DateTime          @default(now()) @db.Timestamptz(3)
   updatedAt     DateTime          @updatedAt @db.Timestamptz(3)

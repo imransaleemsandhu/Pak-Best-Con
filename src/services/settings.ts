@@ -3,6 +3,22 @@ import { cache } from "react";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { normaliseWhatsAppNumber } from "@/lib/whatsapp";
+import { SERVICE_OFFER_IDS, SERVICE_OFFERS, type ServiceOffer } from "@/config/services";
+
+/** One editable service on the international fee schedule (ids are fixed; admins edit wording, fee and visibility). */
+const serviceFeeSchema = z
+  .discriminatedUnion("kind", [
+    z.object({ kind: z.literal("usd"), min: z.number().int().min(0).max(100_000_000), max: z.number().int().min(0).max(100_000_000).optional() }),
+    z.object({ kind: z.literal("percent"), min: z.number().min(0).max(100), max: z.number().min(0).max(100).optional() }),
+  ])
+  .refine((f) => f.max === undefined || f.max > f.min, { path: ["max"], message: "The upper fee must be higher than the lower fee" });
+const serviceOfferSettingSchema = z.object({
+  id: z.enum(SERVICE_OFFER_IDS),
+  title: z.string().trim().min(2, "Enter a title").max(80),
+  fee: serviceFeeSchema,
+  description: z.string().trim().max(240).default(""),
+  visible: z.boolean().default(true),
+});
 
 /** Typed, validated site settings with safe defaults. Stored as JSON rows in SiteSetting. */
 export const settingsSchemas = {
@@ -26,6 +42,13 @@ export const settingsSchemas = {
   whatsapp: z.object({
     number: z.string().max(20).default(""),
     defaultMessage: z.string().max(300).default(""),
+  }),
+  services: z.object({
+    offers: z
+      .array(serviceOfferSettingSchema)
+      .max(SERVICE_OFFERS.length)
+      .refine((o) => new Set(o.map((x) => x.id)).size === o.length, "Each service may appear only once")
+      .default(SERVICE_OFFERS.map((o) => ({ ...o, visible: true }))),
   }),
   commerce: z.object({
     deliveryFeeMinor: z.number().int().min(0).max(10_000_000).default(0),
@@ -51,6 +74,14 @@ export const getSettings = cache(async (): Promise<Settings> => {
   }
   return out as Settings;
 });
+
+export type ServiceOfferSetting = ServiceOffer & { visible: boolean };
+
+/** Every service in the fixed order of the schedule: the saved admin version, or the owner's default when none is saved. */
+export async function getServiceOffers(): Promise<ServiceOfferSetting[]> {
+  const saved = new Map((await getSettings()).services.offers.map((o) => [o.id, o]));
+  return SERVICE_OFFERS.map((d) => saved.get(d.id) ?? { ...d, visible: true });
+}
 
 /** Resolved WhatsApp config: admin setting overrides env. Null number = click-to-chat disabled. */
 export async function getWhatsAppConfig(): Promise<{ number: string | null; defaultMessage: string }> {

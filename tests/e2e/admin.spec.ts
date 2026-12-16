@@ -371,6 +371,18 @@ test.describe.serial("admin management journeys", () => {
     await page.goto("/admin/enquiries");
     await page.waitForLoadState("networkidle");
     await expect(page.getByRole("heading", { name: "Enquiries" })).toBeVisible();
+    // A "Tell us what you need" sourcing request shows its structured fields (sourcing.spec.ts creates one).
+    await page.goto("/admin/enquiries?type=SOURCING&q=e2e-sourcing");
+    await page.waitForLoadState("networkidle");
+    const rows = page.getByRole("table").getByRole("button", { name: "View", exact: true });
+    if ((await rows.count()) > 0) {
+      await rows.first().click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog.getByText("Industrial product", { exact: true })).toBeVisible();
+      await expect(dialog.getByText("Switzerland (CH)")).toBeVisible();
+      await expect(dialog.getByText("500 pieces")).toBeVisible();
+      await page.keyboard.press("Escape");
+    }
   });
 
   test("update site content (announcement) and see it on the storefront", async () => {
@@ -394,6 +406,37 @@ test.describe.serial("admin management journeys", () => {
     if (!wasOn) await card.getByRole("switch").click();
     await card.getByRole("button", { name: "Save" }).click();
     await expect(page.getByText("Settings saved.").first()).toBeVisible();
+  });
+
+  test("edit the service fee schedule and see it on /services", async () => {
+    await page.goto("/admin/content");
+    await page.waitForLoadState("networkidle");
+    const card = page.locator("form").filter({ hasText: "Services & fees" });
+    const first = card.locator("fieldset").first();
+    const title = first.getByLabel("Title");
+    const from = first.getByLabel(/^From/);
+    const [origTitle, origFrom] = [await title.inputValue(), await from.inputValue()];
+    // Invalid amount is refused in the form.
+    await from.fill("abc");
+    await expect(first.getByText(/Check the amounts/)).toBeVisible();
+    try {
+      await title.fill(`E2E consultation ${RUN}`);
+      await from.fill("80");
+      await card.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByText("Settings saved.").first()).toBeVisible();
+      const store = await page.context().newPage();
+      await store.goto("/services");
+      const item = store.getByRole("list", { name: "Service fees" }).getByRole("listitem").first();
+      await expect(item.getByRole("heading", { name: `1. E2E consultation ${RUN}` })).toBeVisible();
+      await expect(item).toContainText("$80");
+      await store.close();
+    } finally {
+      // Restore, even when an assertion failed.
+      await title.fill(origTitle);
+      await from.fill(origFrom);
+      await card.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByText("Settings saved.").first()).toBeVisible();
+    }
   });
 
   test("delete the test product (archived because it has an order)", async () => {
