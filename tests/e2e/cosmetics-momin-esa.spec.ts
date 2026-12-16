@@ -35,7 +35,7 @@ test.describe.serial("Cosmetics category and Momin Esa brand", () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/brands\/momin-esa$/);
 
     // Header Shop menu (desktop) and footer list the new root category.
-    await page.getByRole("button", { name: "Shop" }).hover();
+    await page.getByRole("link", { name: "Shop", exact: true }).first().hover();
     await expect(page.getByRole("navigation").getByRole("link", { name: "Cosmetics", exact: true }).first()).toBeVisible();
     await expect(page.getByRole("contentinfo").getByRole("link", { name: "Cosmetics", exact: true })).toBeVisible();
 

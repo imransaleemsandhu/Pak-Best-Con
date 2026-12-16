@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NavigationMenu as NM } from "radix-ui";
 import { Heart, LogOut, Package, Search, ShoppingBag, User, UserCircle2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/menu";
 import { SITE } from "@/config/site";
@@ -18,6 +18,7 @@ import { useSignOut } from "@/features/auth/sign-out";
 import { SearchDialog } from "@/features/search/search-dialog";
 import { cn } from "@/lib/utils";
 import { MobileNav } from "./mobile-nav";
+import { activeNavHref } from "./nav-active";
 import type { NavData } from "./nav-types";
 
 /** Theme nav item: 15px medium text; the current section and hover turn accent. A chevron marks mega menus. */
@@ -28,6 +29,26 @@ const chevron =
 /** Theme .mega h4: 13px, 2px tracking, uppercase accent. */
 const megaHeading = "mb-3.5 block text-[0.8125rem] font-semibold uppercase tracking-[0.125rem] text-brand";
 const megaLink = "inline-flex min-h-7 items-center text-[0.9375rem] text-ink transition-colors hover:text-brand";
+
+/** Plain header links after the two menus; `wide` ones only show from xl. */
+const NAV_LINKS = [
+  { href: "/shop/chemicals", label: "Chemicals" },
+  { href: "/shop/padel", label: "Padel" },
+  { href: "/shop/shoes", label: "Shoes" },
+  { href: "/shop/surgical-instruments", label: "Surgical", wide: true },
+  { href: "/services", label: "Services" },
+  { href: "/about", label: "About", wide: true },
+  { href: "/contact", label: "Contact" },
+] as const;
+const NAV_HREFS = ["/shop", "/divisions", ...NAV_LINKS.map((l) => l.href)];
+
+/**
+ * Mega-menu panel motion. The panel (Radix viewport) only fades: it clips its overflow and Radix mounts the menu
+ * into it one render after it opens, and Chrome's GPU compositor kept showing the empty first paint of a clipped
+ * layer that was also moving — the menu appeared as a blank white box on first hover. The rise therefore plays on
+ * the content itself, which exists when its animation starts; reduced motion gets a fade without travel.
+ */
+const megaContent = "absolute left-0 top-0 p-8 animate-fade-up motion-reduce:animate-fade-in";
 
 /** Theme count badge on header icons. */
 function CountBadge({ count }: { count: number }) {
@@ -47,6 +68,29 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
   const [stuck, setStuck] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const { signOut } = useSignOut("CUSTOMER");
+  // Open mega menu, remembered with the path it was opened on so a navigation closes it.
+  const [menu, setMenu] = useState({ value: "", path: pathname });
+  const openMenu = menu.path === pathname ? menu.value : "";
+  const setOpenMenu = (value: string) => setMenu({ value, path: pathname });
+  const contentRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const focusFirstPending = useRef<string | null>(null);
+
+  // After Arrow-Down opened a menu from the keyboard, move focus to its first link once Radix has mounted it.
+  useEffect(() => {
+    const value = focusFirstPending.current;
+    if (!value || openMenu !== value) return;
+    let frame = 0;
+    let tries = 0;
+    const focusFirst = () => {
+      const link = contentRefs.current[value]?.querySelector<HTMLElement>("a[href]");
+      if (link) {
+        focusFirstPending.current = null;
+        link.focus();
+      } else if (tries++ < 10) frame = requestAnimationFrame(focusFirst);
+    };
+    frame = requestAnimationFrame(focusFirst);
+    return () => cancelAnimationFrame(frame);
+  }, [openMenu]);
 
   // Theme .site-header.is-stuck: a soft shadow once the page scrolls.
   useEffect(() => {
@@ -70,7 +114,18 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const activeHref = activeNavHref(pathname, nav.departments, NAV_HREFS);
+  const isActive = (href: string) => activeHref === href;
+  // The menu triggers are links (Shop → /shop, Our companies → /divisions): hover opens the menu, a click navigates.
+  // Enter follows the link, so Arrow-Down opens the menu from the keyboard (Radix only handles it once open).
+  const onTriggerKeyDown = (e: ReactKeyboardEvent<HTMLElement>) => {
+    const value = e.currentTarget.dataset.menu ?? "";
+    if (e.key === "ArrowDown" && value && openMenu !== value) {
+      e.preventDefault();
+      focusFirstPending.current = value;
+      setOpenMenu(value);
+    }
+  };
   const iconTone = "text-ink hover:bg-mist hover:text-ink";
 
   return (
@@ -86,14 +141,16 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
           <Logo decorative variant="compact" className="h-11 sm:h-14" />
         </Link>
 
-        <NM.Root className="relative hidden h-full flex-1 lg:flex" delayDuration={60}>
+        <NM.Root className="relative hidden h-full flex-1 lg:flex" delayDuration={60} value={openMenu} onValueChange={setOpenMenu}>
           <NM.List className="flex h-full items-center gap-5 xl:gap-7">
-            <NM.Item className="h-full">
-              <NM.Trigger className={triggerClass} data-active={isActive("/shop") || undefined}>
-                Shop
-                <span aria-hidden className={chevron} />
+            <NM.Item value="shop" className="h-full">
+              <NM.Trigger asChild>
+                <Link href="/shop" className={triggerClass} data-active={isActive("/shop") || undefined} aria-current={isActive("/shop") ? "page" : undefined} data-menu="shop" onKeyDown={onTriggerKeyDown}>
+                  Shop
+                  <span aria-hidden className={chevron} />
+                </Link>
               </NM.Trigger>
-              <NM.Content className="absolute left-0 top-0 w-[min(53.75rem,80vw)] p-8 data-[motion=from-end]:animate-fade-up data-[motion=from-start]:animate-fade-up">
+              <NM.Content ref={(el) => { contentRefs.current.shop = el; }} className={cn(megaContent, "w-[min(53.75rem,80vw)]")}>
                 <div className="grid grid-cols-[repeat(3,minmax(0,1fr))_1.2fr] gap-7">
                   {/* Every root category is listed (three per row); the promo tile spans all rows. */}
                   {nav.departments.slice(0, 9).map((d) => (
@@ -127,12 +184,14 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
                 </div>
               </NM.Content>
             </NM.Item>
-            <NM.Item className="h-full">
-              <NM.Trigger className={triggerClass} data-active={isActive("/divisions") || undefined}>
-                Our companies
-                <span aria-hidden className={chevron} />
+            <NM.Item value="companies" className="h-full">
+              <NM.Trigger asChild>
+                <Link href="/divisions" className={triggerClass} data-active={isActive("/divisions") || undefined} aria-current={isActive("/divisions") ? "page" : undefined} data-menu="companies" onKeyDown={onTriggerKeyDown}>
+                  Our companies
+                  <span aria-hidden className={chevron} />
+                </Link>
               </NM.Trigger>
-              <NM.Content className="absolute left-0 top-0 w-[min(46rem,80vw)] p-8 data-[motion=from-end]:animate-fade-up data-[motion=from-start]:animate-fade-up">
+              <NM.Content ref={(el) => { contentRefs.current.companies = el; }} className={cn(megaContent, "w-[min(46rem,80vw)]")}>
                 <span className={megaHeading}>The PakBestCon group</span>
                 <ul className="grid grid-cols-2 gap-x-7 gap-y-4">
                   {nav.divisions.map((d) => (
@@ -153,16 +212,8 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
                 </NM.Link>
               </NM.Content>
             </NM.Item>
-            {[
-              { href: "/shop/chemicals", label: "Chemicals" },
-              { href: "/shop/padel", label: "Padel" },
-              { href: "/shop/shoes", label: "Shoes" },
-              { href: "/shop/surgical-instruments", label: "Surgical", wide: true },
-              { href: "/services", label: "Services" },
-              { href: "/about", label: "About", wide: true },
-              { href: "/contact", label: "Contact" },
-            ].map((l) => (
-              <NM.Item key={l.href} className={cn("h-full", l.wide && "hidden xl:block")}>
+            {NAV_LINKS.map((l) => (
+              <NM.Item key={l.href} className={cn("h-full", "wide" in l && l.wide && "hidden xl:block")}>
                 <NM.Link asChild active={isActive(l.href)}>
                   <Link href={l.href} className={triggerClass} data-active={isActive(l.href) || undefined}>
                     {l.label}
@@ -172,7 +223,7 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
             ))}
           </NM.List>
           <div className="absolute -left-7 top-full flex justify-start">
-            <NM.Viewport className="relative origin-top overflow-hidden bg-white shadow-pop transition-[width,height] duration-300 h-[var(--radix-navigation-menu-viewport-height)] w-[var(--radix-navigation-menu-viewport-width)] data-[state=open]:animate-fade-up data-[state=closed]:animate-fade-out" />
+            <NM.Viewport className="relative origin-top overflow-hidden bg-white shadow-pop transition-[width,height] duration-300 h-[var(--radix-navigation-menu-viewport-height)] w-[var(--radix-navigation-menu-viewport-width)] data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out" />
           </div>
         </NM.Root>
 

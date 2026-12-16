@@ -69,6 +69,11 @@ missing requirement, challenge weak decisions, implement the better solution and
 - Every interactive control follows the theme — selects, menus, popovers, dialogs, calendars, checkboxes, radios,
   sliders, file inputs, scrollbars, toasts, tables, pagination — in open and closed states.
 - Keyboard: Tab order, visible focus, Escape, outside click; touch targets ≥ 44px.
+- Find the root cause in the implementation; never attribute a defect to a visitor's device, browser, OS or settings
+  without evidence. Every motion preference must leave content visible and usable.
+- Never animate a transform on a clipping container whose children mount after it opens (e.g. the Radix
+  NavigationMenu viewport): GPU compositing can show it blank. Animate the content; let the container only fade.
+  Verify menus and overlays in a headed (GPU) browser from compositor frames — headless screenshots hide this class.
 - Check 320, 360, 390, 430, 768, 1024, 1280, 1440, 1920, 2560 px: spacing, alignment, overflow, grids, images.
 - One design system: tokens (type scale, colours, spacing, radius, shadows, motion, z-index) are central; never add
   ad-hoc font sizes, colours or shadows. Test small components functionally (open, close, select, keyboard, outside
