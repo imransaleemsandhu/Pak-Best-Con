@@ -7,13 +7,15 @@ import { HeroSlider, type HeroSlide } from "@/components/home/hero-slider";
 import { CountUp } from "@/components/motion/count-up";
 import { Reveal } from "@/components/motion/reveal";
 import { ProductCard } from "@/components/products/product-card";
+import { ArrowLink } from "@/components/ui/arrow-link";
 import { Button } from "@/components/ui/button";
 import { LOGO, SITE } from "@/config/site";
+import { describeServiceFee, formatServiceFee } from "@/config/services";
 import { THEME_IMAGES } from "@/config/theme-images";
 import { formatPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { getCategoryProductCounts, getCategoryTree, getDepartmentShowcase, getDivisions, getFeaturedProducts, getProductLinks } from "@/services/catalog/queries";
-import { getSettings, type Settings } from "@/services/settings";
+import { getServiceOffers, getSettings, type Settings } from "@/services/settings";
 
 export const revalidate = 300;
 
@@ -67,14 +69,16 @@ function features(settings: Settings, phone: string | undefined) {
 }
 
 export default async function HomePage() {
-  const [settings, divisions, tree, featured, direct, links] = await Promise.all([
+  const [settings, divisions, tree, featured, direct, links, serviceOffers] = await Promise.all([
     getSettings(),
     getDivisions(),
     getCategoryTree(),
     getFeaturedProducts(8),
     getCategoryProductCounts(),
     getProductLinks([...new Set([...CROP_GOALS.flatMap((g) => g.slugs), DENIM_SLUG])]),
+    getServiceOffers(),
   ]);
+  const services = serviceOffers.filter((o) => o.visible);
 
   // Product counts rolled up through every level of sub-category.
   const descendants = (id: string): string[] => [id, ...tree.all.filter((c) => c.parentId === id).flatMap((c) => descendants(c.id))];
@@ -431,6 +435,45 @@ export default async function HomePage() {
             ))}
           </ul>
         </div>
+      </section>
+
+      {/* ── Global sourcing & consultancy: the fee schedule (admin-edited) and the requirement form ── */}
+      <section className="container-wide section-y" aria-labelledby="services-heading">
+        <SectionHead
+          id="services-heading"
+          eyebrow="Global sourcing & consultancy"
+          title="Business solutions worldwide"
+          action={<ArrowLink href="/services">See the fee schedule</ArrowLink>}
+        />
+        <ul className="grid gap-[clamp(1rem,2vw,1.75rem)] sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((s, i) => (
+            <Reveal as="li" key={s.id} index={i % 3}>
+              <Link href={`/sourcing?service=${s.id}`} className="lift flex h-full flex-col border border-line bg-white p-7 text-ink hover:text-ink">
+                <span className="text-sm font-semibold tracking-[0.125rem] text-brand tabular">0{i + 1}</span>
+                <h3 className="mt-2.5 text-xl font-semibold">{s.title}</h3>
+                <p className={cn("mt-3 text-[clamp(2rem,3.4vw,2.5rem)] font-semibold leading-none tracking-[-0.02em] tabular", i === 0 ? "text-accent" : "text-ink")}>
+                  <span aria-hidden>{formatServiceFee(s.fee)}</span>
+                  <span className="sr-only">{describeServiceFee(s.fee)}</span>
+                </p>
+                <p className="mt-3 flex-1 text-[0.9375rem] text-ink-soft">{s.description}</p>
+                <span className="mt-5 text-[0.9375rem] font-semibold underline-offset-[6px]">Request this service →</span>
+              </Link>
+            </Reveal>
+          ))}
+          <Reveal as="li" index={services.length % 3} className={cn(services.length % 3 === 0 && "sm:col-span-2 lg:col-span-3")}>
+            <div className="flex h-full flex-col justify-between gap-6 bg-ink p-7 text-white">
+              <div>
+                <p className="eyebrow text-signal!">Any product, any country</p>
+                <h3 className="mt-3 text-[1.625rem] font-semibold leading-tight text-white">Tell us what you need</h3>
+                <p className="mt-3 text-[0.9375rem] text-night-muted">A product, a supplier, a manufacturing partner or a business solution — send us your requirement and we recommend the right service.</p>
+              </div>
+              <Button asChild variant="inverse" className="self-start">
+                <Link href="/sourcing">Send a requirement</Link>
+              </Button>
+            </div>
+          </Reveal>
+        </ul>
+        <p className="mt-5 text-sm text-muted">Fees in US dollars: our own service fees, not government or regulated rates. Scope and fee are agreed in writing before work starts.</p>
       </section>
 
       {/* ── Big word marquee (decorative; pauses with the top-bar control and reduced motion) ── */}

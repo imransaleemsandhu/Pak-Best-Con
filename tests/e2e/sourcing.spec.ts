@@ -14,6 +14,16 @@ test.describe("global sourcing: fee schedule and requirement form", () => {
     await expect(page.locator("#src-service")).toContainText("Global product sourcing");
   });
 
+  test("homepage services section links to a pre-selected request", async ({ page }) => {
+    await page.goto("/");
+    const section = page.locator("section", { has: page.locator("#services-heading") });
+    await expect(section.getByRole("heading", { name: "Business solutions worldwide" })).toBeVisible();
+    await expect(section.getByRole("link", { name: /Monthly consultancy retainer/ })).toContainText("$500–1,000");
+    await section.getByRole("link", { name: /Monthly consultancy retainer/ }).click();
+    await expect(page).toHaveURL(/\/sourcing\?service=monthly-retainer/);
+    await expect(page.locator("#src-service")).toContainText("Monthly consultancy retainer");
+  });
+
   test("validates and submits a requirement", async ({ page }) => {
     await page.goto("/sourcing");
     await expect(page.getByRole("heading", { level: 1, name: "Tell us what you need" })).toBeVisible();
