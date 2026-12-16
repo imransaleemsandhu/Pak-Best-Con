@@ -25,7 +25,6 @@
     "ops:change-email": "tsx scripts/ops/change-site-email.ts",
     "ops:import-hs": "tsx --conditions=react-server scripts/ops/import-hs-research.ts",
     "assets:attach-studio": "tsx scripts/assets/attach-studio-images.ts",
-    "brand:build": "tsx scripts/brand/build-logos.ts",
     "dev:test-accounts": "tsx scripts/dev/test-accounts.ts",
     "postinstall": "prisma generate"
   },

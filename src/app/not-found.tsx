@@ -9,7 +9,7 @@ export default function NotFound() {
       <header className="border-b border-line">
         <div className="container-wide flex h-[var(--header-h)] items-center">
           <Link href="/" aria-label={`${SITE.name} home`}>
-            <Logo className="h-11 sm:h-12" />
+            <Logo decorative variant="compact" className="h-11 sm:h-14" />
           </Link>
         </div>
       </header>

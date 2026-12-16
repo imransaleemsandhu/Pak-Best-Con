@@ -68,3 +68,6 @@ public/images/.tmp_*
 
 # owner-supplied product photos (source originals; prepared copies live in the app)
 /Pak Best Con/
+
+# owner-supplied logo pack (source; the files the site uses are copied into src/app and public/brand)
+/pakbestcon-logo/

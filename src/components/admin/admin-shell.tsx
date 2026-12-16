@@ -107,7 +107,7 @@ function NavList({ groups, rail, closed, onToggleGroup, onNavigate, light }: { g
 function Brand({ rail }: { rail: boolean }) {
   return (
     <Link href="/admin" aria-label={rail ? "PakBestCon admin dashboard" : undefined} className={cn("flex h-[4.375rem] items-center gap-3 rounded-[var(--radius-sm)] text-white hover:text-white focus-visible:outline-2 focus-visible:outline-signal", rail ? "justify-center" : "px-3")}>
-      <Logo decorative variant="dark" className="h-9 shrink-0" />
+      <Logo decorative variant="mark" className="h-9 shrink-0" />
       {!rail && (
         <span className="min-w-0 leading-tight">
           <span className="block truncate text-lg font-semibold text-white">PakBestCon</span>

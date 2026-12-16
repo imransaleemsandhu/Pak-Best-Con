@@ -7,18 +7,15 @@ export const SITE = {
     "PakBestCon is a Pakistani group of companies manufacturing, supplying and exporting agricultural and technical chemicals, padel and sports equipment, leather footwear, denim garments and surgical instruments.",
   locale: "en_PK",
   currency: "PKR",
-  ogImage: "/images/brand/og-default.png",
 } as const;
 
 /**
- * Official logo (extracted from the owner-supplied Related Material/Logo.pdf; see docs/visual/BRAND_IDENTITY.md).
- * `light` is the untouched artwork for white/light surfaces; `dark` adds a white keyline behind the oval for navy
- * surfaces. Width/height are the intrinsic SVG sizes — render with a fixed height and `w-auto` to keep proportions.
+ * Raster exports of the official logo (owner-supplied pack; see docs/visual/BRAND_IDENTITY.md) for places that cannot
+ * draw the inline <Logo> component: structured data and e-mail. Pages use the component.
  */
 export const LOGO = {
-  light: { src: "/images/brand/logo/pakbestcon-logo-original.svg", width: 623, height: 360 },
-  dark: { src: "/images/brand/logo/pakbestcon-logo-original-on-dark.svg", width: 643, height: 380 },
-  png: "/images/brand/logo/pakbestcon-logo-original.png",
+  png: "/brand/png/logo-1600w.png",
+  emailPng: { src: "/brand/png/logo-800w.png", width: 200, height: 62 },
   alt: "PakBestCon",
 } as const;
 

@@ -45,7 +45,7 @@ export function otpEmail({ name, code, minutes, kind }: { name: string; code: st
     `${SITE.name} · ${SITE.domain}`,
   ].join("\n");
 
-  const logoUrl = absoluteUrl(LOGO.png);
+  const logoUrl = absoluteUrl(LOGO.emailPng.src);
   const digits = escapeHtml(code)
     .split("")
     .map((d) => `<span style="display:inline-block;min-width:34px;">${d}</span>`)
@@ -64,7 +64,7 @@ export function otpEmail({ name, code, minutes, kind }: { name: string; code: st
   <tr><td align="center" style="padding:32px 16px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border:1px solid ${COLORS.line};border-radius:14px;">
       <tr><td align="center" style="padding:28px 28px 8px;">
-        <img src="${logoUrl}" width="132" height="76" alt="${SITE.name}" style="display:block;border:0;width:132px;height:auto;">
+        <img src="${logoUrl}" width="${LOGO.emailPng.width}" height="${LOGO.emailPng.height}" alt="${SITE.name}" style="display:block;border:0;width:${LOGO.emailPng.width}px;height:auto;">
       </td></tr>
       <tr><td style="padding:12px 32px 0;font-family:Arial,Helvetica,sans-serif;color:${COLORS.ink};">
         <h1 style="margin:0 0 12px;font-size:20px;line-height:28px;font-weight:700;">${copy.heading}</h1>

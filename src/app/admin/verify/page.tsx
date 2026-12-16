@@ -20,7 +20,7 @@ export default async function AdminVerifyPage() {
     <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-brand-deep p-4">
       <div className="relative w-full max-w-sm">
         <div className="mb-6 flex justify-center">
-          <Logo variant="dark" priority className="h-20" />
+          <Logo theme="dark" className="h-20" />
         </div>
         <div className="rounded-[var(--radius-lg)] bg-white p-6 shadow-pop sm:p-8">
           <h1 className="font-display text-xl font-semibold">Verify your e-mail</h1>

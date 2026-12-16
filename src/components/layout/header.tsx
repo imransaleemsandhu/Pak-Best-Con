@@ -83,7 +83,7 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
       <div className="container-wide flex h-[var(--header-h)] items-center gap-2.5 lg:gap-7">
         <MobileNav nav={nav} user={user} onSearch={() => setSearchOpen(true)} className={iconTone} />
         <Link href="/" className="flex shrink-0 items-center" aria-label={`${SITE.name} home`}>
-          <Logo priority className="h-10 sm:h-12" />
+          <Logo decorative variant="compact" className="h-11 sm:h-14" />
         </Link>
 
         <NM.Root className="relative hidden h-full flex-1 lg:flex" delayDuration={60}>

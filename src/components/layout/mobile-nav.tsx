@@ -57,7 +57,7 @@ export function MobileNav({ nav, user, onSearch, className }: { nav: NavData; us
         title={
           <>
             <span className="sr-only">Menu</span>
-            <Logo decorative className="h-10" />
+            <Logo decorative variant="compact" className="h-11" />
           </>
         }
         footer={

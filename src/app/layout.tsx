@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   title: { default: `${SITE.name} — Chemicals, Padel, Footwear, Surgical & Trading`, template: `%s · ${SITE.name}` },
   description: SITE.description,
   applicationName: SITE.name,
-  openGraph: { type: "website", siteName: SITE.name, locale: SITE.locale, images: [{ url: SITE.ogImage, width: 1200, height: 630, alt: SITE.name }] },
+  // The social card and icons are the file conventions in this folder (opengraph-image.png, icon.svg, ...).
+  openGraph: { type: "website", siteName: SITE.name, locale: SITE.locale },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
 };

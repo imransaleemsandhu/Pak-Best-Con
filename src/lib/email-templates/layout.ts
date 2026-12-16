@@ -43,7 +43,7 @@ export function emailLayout({ title, preheader, content, maxWidth = 560 }: { tit
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:${maxWidth}px;background:#ffffff;border:1px solid ${c.line};border-radius:16px;">
       <tr><td style="height:6px;background:${c.brand};border-radius:16px 16px 0 0;font-size:0;line-height:0;">&nbsp;</td></tr>
       <tr><td align="center" style="padding:24px 28px 4px;">
-        <img src="${absoluteUrl(LOGO.png)}" width="132" height="76" alt="${SITE.name}" style="display:block;border:0;width:132px;height:auto;">
+        <img src="${absoluteUrl(LOGO.emailPng.src)}" width="${LOGO.emailPng.width}" height="${LOGO.emailPng.height}" alt="${SITE.name}" style="display:block;border:0;width:${LOGO.emailPng.width}px;height:auto;">
       </td></tr>
       <tr><td style="padding:12px 32px 8px;font-family:${FONT};color:${c.ink};">
 ${content}

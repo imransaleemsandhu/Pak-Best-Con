@@ -41,7 +41,7 @@ export function Footer({ settings, divisions, departments }: { settings: Setting
       <footer className={`bg-coal text-[0.9375rem] text-[#a8a8a8] ${settings.commerce.quoteEnabled ? "" : "mt-20 sm:mt-24"}`}>
         <div className="container-wide grid grid-cols-2 gap-9 py-[clamp(3.5rem,7vw,5.5rem)] pb-12 md:grid-cols-3 xl:grid-cols-[1.4fr_repeat(3,1fr)_1.4fr]">
           <div className="col-span-2 md:col-span-3 xl:col-span-1">
-            <Logo variant="dark" className="mb-4 h-14" />
+            <Logo theme="dark" className="mb-5 h-20" />
             <p className="max-w-sm leading-relaxed">
               {SITE.name} is a Pakistani group of companies manufacturing, supplying and exporting chemicals, sports equipment, footwear, garments and surgical instruments.
             </p>
