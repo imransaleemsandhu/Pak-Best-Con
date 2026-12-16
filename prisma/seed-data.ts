@@ -122,6 +122,8 @@ export interface SeedCategory {
   isDepartment?: boolean;
   divisions: string[];
   sortOrder: number;
+  seoTitle?: string;
+  seoDescription?: string;
 }
 
 export const categories: SeedCategory[] = [
@@ -141,6 +143,17 @@ export const categories: SeedCategory[] = [
   { slug: "sports-equipment", name: "Sports Equipment", description: "Leather boxing kits — gloves, head guards and groin guards.", imagePath: "/images/theme/categories/sports-equipment.webp", divisions: ["pakbestcon-chemicals-general-trading"], sortOrder: 5 },
   { slug: "denim", name: "Denim Garments", description: "Denim jeans and custom-wash denim from Momin Essa Denim Garments.", imagePath: "/images/theme/categories/denim.webp", divisions: ["momin-essa-denim-garments"], sortOrder: 6 },
   { slug: "leather-garments", name: "Leather Garments", description: "Made-to-order leather garments from FS Leather.", divisions: ["fs-leather-garments-shoes"], sortOrder: 7 },
+  // Owner request 2026-12-16: Momin Esa agricultural seeds are listed under "Cosmetics" (exact name kept on purpose).
+  // Same rows as migration 20261216170000_cosmetics_category_momin_esa_brand. No image: no photograph exists yet.
+  {
+    slug: "cosmetics",
+    name: "Cosmetics",
+    description: "Agricultural seeds from Momin Esa, the PakBestCon group's seed brand.",
+    divisions: ["pakbestcon-chemicals-general-trading"],
+    sortOrder: 8,
+    seoTitle: "Cosmetics — Momin Esa agricultural seeds",
+    seoDescription: "Momin Esa agricultural seeds from the PakBestCon group: browse the range, check stock and order online.",
+  },
 ];
 
 export const brands = [
@@ -148,7 +161,9 @@ export const brands = [
   { slug: "is-sandhu", name: "IS Sandhu", division: "is-sandhu-surgical" },
   { slug: "fs-leather", name: "FS Leather", division: "fs-leather-garments-shoes" },
   { slug: "momin-essa", name: "Momin Essa", division: "momin-essa-denim-garments" },
-];
+  // Agricultural seeds brand — separate from the denim brand "Momin Essa" (owner decision 2026-12-16).
+  { slug: "momin-esa", name: "Momin Esa", division: "pakbestcon-chemicals-general-trading", description: "Momin Esa is the PakBestCon group's brand for agricultural seeds." },
+] as { slug: string; name: string; division: string; description?: string }[];
 
 export interface SeedVariant {
   sku: string;

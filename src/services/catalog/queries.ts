@@ -19,6 +19,8 @@ export interface ProductCardView {
   shortDescription: string;
   category: { slug: string; name: string };
   division: { slug: string; shortName: string; accentColor: string };
+  /** The product's brand; `isActive` false means its brand page is hidden, so do not link to it. */
+  brand: { slug: string; name: string; isActive: boolean } | null;
   image: ImageView | null;
   minPriceMinor: number | null;
   compareAtMinor: number | null;
@@ -74,7 +76,6 @@ export interface ProductDetailView extends ProductCardView {
   divisionId: string;
   description: string;
   variantLabel: string | null;
-  brand: { slug: string; name: string } | null;
   division: ProductCardView["division"] & { name: string };
   categoryTrail: { slug: string; name: string }[];
   images: ImageView[];
@@ -88,6 +89,7 @@ export interface ProductDetailView extends ProductCardView {
 
 const cardInclude = {
   category: { select: { slug: true, name: true } },
+  brand: { select: { slug: true, name: true, isActive: true } },
   division: { select: { slug: true, shortName: true, accentColor: true } },
   images: { orderBy: { position: "asc" }, take: 1, include: { media: { select: { url: true } } } },
   variants: {
@@ -112,6 +114,7 @@ function toCard(p: CardRow): ProductCardView {
     shortDescription: p.shortDescription,
     category: p.category,
     division: p.division,
+    brand: p.brand,
     image: img ? { url: img.media.url, alt: img.alt } : null,
     minPriceMinor: p.minPriceMinor,
     compareAtMinor: cheapest?.compareAtMinor ?? null,
@@ -130,7 +133,7 @@ export const getCategoryTree = cache(async () => {
   const all = await db.category.findMany({
     where: { isActive: true },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    select: { id: true, slug: true, name: true, description: true, parentId: true, imagePath: true, isDepartment: true },
+    select: { id: true, slug: true, name: true, description: true, parentId: true, imagePath: true, isDepartment: true, seoTitle: true, seoDescription: true },
   });
   const roots = all.filter((c) => !c.parentId).map((c) => ({ ...c, children: all.filter((x) => x.parentId === c.id) }));
   return { all, roots };
@@ -168,6 +171,24 @@ export const getDivisionBySlug = cache(async (slug: string) => {
   return division;
 });
 
+/** An active brand and its company, for the brand page (/brands/[slug]). */
+export const getBrandBySlug = cache((slug: string) =>
+  db.brand.findFirst({
+    where: { slug, isActive: true },
+    select: { id: true, slug: true, name: true, description: true, updatedAt: true, division: { select: { slug: true, name: true, isActive: true } } },
+  }),
+);
+
+/** Active brands that have at least one published product (shop brand filter); a brand with nothing to show is left out. */
+export const getShopBrands = cache(async () => {
+  const rows = await db.brand.findMany({
+    where: { isActive: true, products: { some: { status: "ACTIVE" } } },
+    orderBy: { name: "asc" },
+    select: { slug: true, name: true },
+  });
+  return rows;
+});
+
 // ───────────── Product listing ─────────────
 
 import { SORTS, type SortKey } from "@/config/catalog";
@@ -177,6 +198,7 @@ export interface ProductQuery {
   q?: string;
   categoryIds?: string[];
   divisionSlug?: string;
+  brandSlug?: string;
   minPriceMinor?: number;
   maxPriceMinor?: number;
   inStockOnly?: boolean;
@@ -189,6 +211,7 @@ export function buildProductWhere(query: ProductQuery): Prisma.ProductWhereInput
   const and: Prisma.ProductWhereInput[] = [{ status: "ACTIVE" }];
   if (query.categoryIds?.length) and.push({ categoryId: { in: query.categoryIds } });
   if (query.divisionSlug) and.push({ division: { slug: query.divisionSlug } });
+  if (query.brandSlug) and.push({ brand: { slug: query.brandSlug } });
   if (query.inStockOnly) and.push({ hasStock: true });
   if (query.minPriceMinor !== undefined) and.push({ minPriceMinor: { gte: query.minPriceMinor } });
   if (query.maxPriceMinor !== undefined) and.push({ minPriceMinor: { lte: query.maxPriceMinor } });
@@ -307,7 +330,6 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
     include: {
       ...cardInclude,
       division: { select: { slug: true, shortName: true, accentColor: true, name: true } },
-      brand: { select: { slug: true, name: true } },
       images: { orderBy: { position: "asc" }, include: { media: { select: { url: true } } } },
       specifications: { orderBy: { sortOrder: "asc" }, select: { label: true, value: true } },
       variants: { where: { isActive: true }, orderBy: { sortOrder: "asc" } },
@@ -399,12 +421,13 @@ export async function getFavouriteProductIds(userId: string): Promise<string[]> 
 }
 
 export async function getSitemapEntries() {
-  const [products, categories, divisions] = await Promise.all([
+  const [products, categories, divisions, brands] = await Promise.all([
     db.product.findMany({ where: { status: "ACTIVE" }, select: { slug: true, updatedAt: true } }),
     db.category.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
     db.businessDivision.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
+    db.brand.findMany({ where: { isActive: true }, select: { slug: true, updatedAt: true } }),
   ]);
-  return { products, categories, divisions };
+  return { products, categories, divisions, brands };
 }
 
 /**

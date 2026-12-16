@@ -96,7 +96,17 @@ export function ProductCard({ product, priority, className }: { product: Product
       )}
       <span className="sr-only" aria-live="polite">{added ? `${product.name} added to cart` : ""}</span>
       <div className="flex flex-1 flex-col gap-1.5 pt-3">
-        <p className="truncate text-[0.6875rem] uppercase tracking-[0.09375rem] text-muted sm:text-xs">{product.category.name}</p>
+        {/* relative: keeps the absolutely positioned sr-only text inside the truncated line (no page overflow). */}
+        <p className="relative truncate text-[0.6875rem] uppercase tracking-[0.09375rem] text-muted sm:text-xs">
+          {product.category.name}
+          {product.brand && (
+            <>
+              <span aria-hidden> · </span>
+              <span className="sr-only">, brand </span>
+              <span className="text-ink-soft">{product.brand.name}</span>
+            </>
+          )}
+        </p>
         <h3 className="line-clamp-2 text-[0.9375rem] font-medium leading-[1.3] tracking-normal text-ink sm:text-[1.0625rem]">
           <Link href={href} className="transition-colors after:absolute after:inset-0 after:content-[''] hover:text-brand focus-visible:outline-none">
             {product.name}

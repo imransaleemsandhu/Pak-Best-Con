@@ -17,6 +17,7 @@ import { toast } from "@/components/ui/toast";
 import { CATEGORY_RULES, chartAudienceTitle, SIZE_CATEGORIES, SIZE_SYSTEM_LABEL, type SizeCategory, type SizeSystem } from "@/lib/sizing/catalog";
 import { equivalents } from "@/lib/sizing/chart";
 import { productInputSchema } from "@/lib/validation/admin";
+import { attributeTemplateFor } from "@/config/product-attributes";
 import { cn, slugify } from "@/lib/utils";
 import type { SizeChartOption } from "@/services/admin/size-charts";
 import { saveProductAction } from "./catalog-actions";
@@ -25,9 +26,9 @@ type In = z.input<typeof productInputSchema>;
 type Out = z.output<typeof productInputSchema>;
 
 export interface ProductFormOptions {
-  categories: { id: string; name: string; parentId: string | null }[];
+  categories: { id: string; slug: string; name: string; parentId: string | null }[];
   divisions: { id: string; name: string }[];
-  brands: { id: string; name: string }[];
+  brands: { id: string; slug: string; name: string; isActive: boolean }[];
   sizeCharts: SizeChartOption[];
 }
 
@@ -119,6 +120,11 @@ export function ProductForm({
   const e = formState.errors;
   const errorTabs = tabsWithErrors(e);
   const specs = useFieldArray({ control, name: "specifications" });
+  const watchedSpecs = useWatch({ control, name: "specifications" }) ?? [];
+  const categoryId = useWatch({ control, name: "categoryId" });
+  const brandId = useWatch({ control, name: "brandId" });
+  const template = attributeTemplateFor(options.categories.find((c) => c.id === categoryId)?.slug, options.brands.find((b) => b.id === brandId)?.slug);
+  const missingLabels = template ? template.labels.filter((l) => !watchedSpecs.some((s) => s?.label?.trim().toLowerCase() === l.toLowerCase())) : [];
   const variants = useFieldArray({ control, name: "variants", keyName: "_key" });
   const watchedVariants = useWatch({ control, name: "variants" }) ?? [];
   const sizeChartId = useWatch({ control, name: "sizeChartId" }) ?? null;
@@ -284,6 +290,25 @@ export function ProductForm({
             <Button type="button" variant="secondary" onClick={() => specs.append({ label: "", value: "" })}>
               <Plus className="size-4" /> Add specification
             </Button>
+            {template && missingLabels.length > 0 && (
+              <div className="rounded-[var(--radius-md)] border border-line bg-mist p-4" role="group" aria-labelledby="attr-template-title">
+                <p id="attr-template-title" className="text-sm font-semibold">{template.title}</p>
+                <p className="mt-0.5 text-xs text-muted">Add a field, then type the value. Leave out anything you have not verified — empty fields cannot be saved.</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {missingLabels.map((label) => (
+                    <Button
+                      key={label}
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => specs.append({ label, value: "" }, { focusName: `specifications.${specs.fields.length}.value` })}
+                    >
+                      <Plus className="size-4" /> {label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
           </Section>
         </TabsContent>
 
@@ -321,7 +346,7 @@ export function ProductForm({
                 <Controller control={control} name="categoryId" render={({ field }) => <Select id="p-category" value={field.value} onValueChange={field.onChange} options={options.categories.map((c) => ({ value: c.id, label: catLabel(c) }))} placeholder="Choose category" />} />
               </Field>
               <Field label="Brand" error={e.brandId?.message} id="p-brand">
-                <Controller control={control} name="brandId" render={({ field }) => <Select id="p-brand" value={field.value ?? "none"} onValueChange={field.onChange} options={[{ value: "none", label: "No brand" }, ...options.brands.map((b) => ({ value: b.id, label: b.name }))]} />} />
+                <Controller control={control} name="brandId" render={({ field }) => <Select id="p-brand" value={field.value ?? "none"} onValueChange={field.onChange} options={[{ value: "none", label: "No brand" }, ...options.brands.map((b) => ({ value: b.id, label: b.isActive ? b.name : `${b.name} (inactive)` }))]} />} />
               </Field>
               <Field label="Status" required id="p-status">
                 <Controller

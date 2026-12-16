@@ -107,6 +107,24 @@ missing requirement, challenge weak decisions, implement the better solution and
   addresses or company registrations. Sample data is flagged (`isSampleData`) and labelled in the UI.
 - The only authorised e-mail identity/contact on the website (contact address, admin account) is `pakbestcon@yahoo.com`.
 
+## Catalogue: categories, brands & attributes (see `docs/architecture/DATABASE_DESIGN.md`)
+- One system each: `Category` (tree via `parentId`), `Brand`, `BusinessDivision` (company). Every product has one
+  category and one company, and optionally one brand. Never add parallel tables, hardcoded category lists or a second
+  copy of a brand. Brand slugs are unique and `saveBrand` refuses a name that differs only in letter case.
+- Root categories automatically feed the header Shop menu (up to 9), the mobile menu and the footer. Homepage circles and
+  tabs show only categories with products and an image. A category or brand with no products shows "Products coming
+  soon", never filler products.
+- URLs: categories `/shop/<slug>`, brands `/brands/<slug>` (active brands only), products `/product/<slug>`. Listing filters
+  are URL params (`?brand=`, `?division=`, `?q=`, `?min=`, `?max=`, `?stock=1`, `?sort=`, `?page=`) parsed by
+  `parseCatalogParams` and applied in `buildProductWhere` (search also matches brand, category and company names).
+- Product-type attributes are `ProductSpecification` label/value rows, not new columns. Admin label templates live in
+  `src/config/product-attributes.ts`. They suggest labels only; values are typed by the owner and empty rows can't be saved.
+- Owner decisions (2026-12-16): the category is named **Cosmetics** (slug `cosmetics`) on purpose and holds **Momin Esa**
+  agricultural seeds (brand slug `momin-esa`, company Chemicals & Trading). Momin Esa is a separate brand from the denim
+  brand **Momin Essa** (`momin-essa`). Do not rename, merge or "correct" either.
+- Taxonomy rows that production needs ship as idempotent data migrations (insert only when the slug is free, never
+  overwrite admin edits), mirrored in `prisma/seed-data.ts` for fresh databases.
+
 ## Sizing & customs rules (see `docs/architecture/SIZING_AND_CUSTOMS.md`)
 - Every product shipped internationally needs a reviewed (VERIFIED) HS classification first; unverified order lines are
   flagged on the admin order page.
@@ -128,3 +146,9 @@ missing requirement, challenge weak decisions, implement the better solution and
 - Identity: `Basit Abbas <syedbasitabbas7@gmail.com>` (verify `git config user.email` before committing).
 - No AI/tool attribution or Co-Authored-By footers in commits, code, docs or site content.
 - Branch `main`; never force-push without inspecting the remote first. Review the diff for secrets before each commit.
+- **Ship without asking (owner decision 2026-12-16):** when new work is finished and verified (tests, build, checks
+  above all pass), commit it, push to `main` and deploy — do not ask for permission first. Pushing `main` deploys
+  production on Vercel, and the Production build applies pending migrations (`prisma migrate deploy`); apply new
+  migrations to the local databases as well. Then verify production read-only (pages 200, migration applied, no
+  errors) and record the commit and deployment in `docs/PROGRESS.md`. Work that is unverified or failing is not
+  shipped — fix it first, or report the blocker.

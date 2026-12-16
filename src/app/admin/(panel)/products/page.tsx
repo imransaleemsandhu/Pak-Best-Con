@@ -28,6 +28,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
       status: enumOf(sp, "status", ["DRAFT", "ACTIVE", "ARCHIVED"] as const),
       categoryId: one(sp, "category"),
       divisionId: one(sp, "division"),
+      brandId: one(sp, "brand"),
       stock: enumOf(sp, "stock", ["low", "out"] as const),
       customs: enumOf(sp, "customs", ["UNCLASSIFIED", "PENDING_REVIEW", "VERIFIED", "NOT_APPLICABLE"] as const),
       page: pageOf(sp),
@@ -42,11 +43,12 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
         actions={<Link href="/admin/products/new" className={buttonVariants()}><Plus className="size-4" /> New product</Link>}
       />
       <FilterBar
-        searchPlaceholder="Name, slug or SKU"
+        searchPlaceholder="Name, slug, SKU or brand"
         fields={[
           { kind: "select", name: "status", label: "Statuses", options: [{ value: "ACTIVE", label: "Published" }, { value: "DRAFT", label: "Draft" }, { value: "ARCHIVED", label: "Archived" }] },
           { kind: "select", name: "division", label: "Companies", options: opts.divisions.map((d) => ({ value: d.id, label: d.name })) },
           { kind: "select", name: "category", label: "Categories", options: opts.categories.map((c) => ({ value: c.id, label: c.name })) },
+          { kind: "select", name: "brand", label: "Brands", options: opts.brands.map((b) => ({ value: b.id, label: b.name })) },
           { kind: "select", name: "stock", label: "Stock levels", options: [{ value: "low", label: "Low stock" }, { value: "out", label: "Out of stock" }] },
           { kind: "select", name: "customs", label: "Customs", options: (Object.keys(CUSTOMS_STATUS) as (keyof typeof CUSTOMS_STATUS)[]).map((k) => ({ value: k, label: CUSTOMS_STATUS[k].label })) },
         ]}
@@ -81,7 +83,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
             ),
           },
           { header: "Company", cell: (p) => p.division.shortName },
-          { header: "Category", cell: (p) => p.category.name },
+          { header: "Category", cell: (p) => (<span><span className="block">{p.category.name}</span>{p.brand && <span className="block text-xs text-muted">{p.brand.name}</span>}</span>) },
           { header: "Price", className: "tabular whitespace-nowrap", cell: (p) => (p.minPriceMinor === null ? "On request" : `${p.variants.length > 1 ? "from " : ""}${formatPrice(p.minPriceMinor)}`) },
           {
             header: "Stock",

@@ -11,8 +11,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) return { title: "Category not found" };
   const c = found.category;
   return {
-    title: c.name,
-    description: c.description ?? `Shop ${c.name} from the PakBestCon group.`,
+    title: c.seoTitle || c.name,
+    description: c.seoDescription || c.description || `Shop ${c.name} from the PakBestCon group.`,
     alternates: { canonical: `/shop/${c.slug}` },
     openGraph: c.imagePath ? { images: [{ url: c.imagePath }] } : undefined,
   };

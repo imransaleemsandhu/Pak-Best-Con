@@ -6,7 +6,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const p = parseCatalogParams(await searchParams);
   return {
     title: p.q ? `Search: ${p.q}` : "Shop all products",
-    description: "Browse chemicals, padel rackets, footwear, surgical instruments, denim and sports equipment from the PakBestCon group.",
+    description: "Browse chemicals, agricultural seeds, padel rackets, footwear, surgical instruments, denim and sports equipment from the PakBestCon group.",
     alternates: { canonical: "/shop" },
     robots: p.q ? { index: false, follow: true } : undefined,
   };

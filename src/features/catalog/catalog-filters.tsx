@@ -25,18 +25,20 @@ interface Props {
   categories: FilterCategory[];
   activeCategory: string | null;
   divisions: { slug: string; name: string }[];
+  /** Brands with published products; empty on brand pages (the brand is fixed there). */
+  brands: { slug: string; name: string }[];
   sorts: Record<string, string>;
   total: number;
 }
 
 /** Filters live in the URL (shareable, back-button friendly, crawlable). */
-export function CatalogToolbar({ params, categories, activeCategory, divisions, sorts, total }: Props) {
+export function CatalogToolbar({ params, categories, activeCategory, divisions, brands, sorts, total }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   const [sheetOpen, setSheetOpen] = useState(false);
   const go = (next: Partial<CatalogParams>) => startTransition(() => router.push(catalogHref(pathname, { ...params, page: 1, ...next }), { scroll: false }));
-  const activeCount = [params.min, params.max, params.inStock || undefined, params.division].filter((v) => v !== undefined).length;
+  const activeCount = [params.min, params.max, params.inStock || undefined, params.division, brands.length ? params.brand : undefined].filter((v) => v !== undefined).length;
 
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -60,7 +62,7 @@ export function CatalogToolbar({ params, categories, activeCategory, divisions, 
         </D.Trigger>
         <SheetContent side="left" title="Filter products">
           <div className="p-5">
-            <FilterPanel {...{ params, categories, activeCategory, divisions }} onApply={(n) => { setSheetOpen(false); go(n); }} />
+            <FilterPanel {...{ params, categories, activeCategory, divisions, brands }} onApply={(n) => { setSheetOpen(false); go(n); }} />
           </div>
         </SheetContent>
       </D.Root>
@@ -86,7 +88,7 @@ export function FilterSidebar(props: Omit<Props, "sorts" | "total">) {
   );
 }
 
-function FilterPanel({ params, categories, activeCategory, divisions, onApply }: Omit<Props, "sorts" | "total"> & { onApply: (next: Partial<CatalogParams>) => void }) {
+function FilterPanel({ params, categories, activeCategory, divisions, brands, onApply }: Omit<Props, "sorts" | "total"> & { onApply: (next: Partial<CatalogParams>) => void }) {
   const [q, setQ] = useState(params.q);
   const [min, setMin] = useState(params.min?.toString() ?? "");
   const [max, setMax] = useState(params.max?.toString() ?? "");
@@ -103,7 +105,7 @@ function FilterPanel({ params, categories, activeCategory, divisions, onApply }:
     onApply({ min: lo, max: hi !== undefined && lo !== undefined && hi < lo ? lo : hi });
   };
   const heading = "mb-3.5 border-b border-line pb-3 text-base font-semibold text-ink";
-  const hasFilters = params.q || params.min !== undefined || params.max !== undefined || params.inStock || params.division;
+  const hasFilters = params.q || params.min !== undefined || params.max !== undefined || params.inStock || params.division || (brands.length > 0 && params.brand);
 
   return (
     <div className="space-y-[1.875rem]">
@@ -171,8 +173,20 @@ function FilterPanel({ params, categories, activeCategory, divisions, onApply }:
         </div>
       )}
 
+      {brands.length > 0 && (
+        <div>
+          <p className={heading}>Brand</p>
+          <Select
+            value={params.brand && brands.some((b) => b.slug === params.brand) ? params.brand : "all"}
+            onValueChange={(v) => onApply({ brand: v === "all" ? undefined : v })}
+            options={[{ value: "all", label: "All brands" }, ...brands.map((b) => ({ value: b.slug, label: b.name }))]}
+            aria-label="Filter by brand"
+          />
+        </div>
+      )}
+
       {hasFilters && (
-        <Button variant="ghost" size="sm" onClick={() => onApply({ q: undefined, min: undefined, max: undefined, inStock: false, division: undefined })}>
+        <Button variant="ghost" size="sm" onClick={() => onApply({ q: undefined, min: undefined, max: undefined, inStock: false, division: undefined, brand: undefined })}>
           <X /> Clear all filters
         </Button>
       )}

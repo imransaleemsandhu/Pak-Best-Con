@@ -69,9 +69,24 @@ export default async function ProductPage({ params }: Props) {
         <div className="mt-6 grid items-start gap-[clamp(1.75rem,5vw,4.5rem)] lg:grid-cols-[1.1fr_1fr]">
           <ProductGallery images={product.images} name={product.name} accent={product.division.accentColor} categoryName={product.category.name} />
           <div>
-            <Link href={`/shop/${product.category.slug}`} className="text-xs uppercase tracking-[0.09375rem] text-muted hover:text-brand">
-              {product.category.name}
-            </Link>
+            <p className="flex flex-wrap items-center gap-x-2 text-xs uppercase tracking-[0.09375rem] text-muted">
+              <Link href={`/shop/${product.category.slug}`} className="hover:text-brand">
+                {product.category.name}
+              </Link>
+              {product.brand && (
+                <>
+                  <span aria-hidden>·</span>
+                  {product.brand.isActive ? (
+                    <Link href={`/brands/${product.brand.slug}`} className="font-medium text-ink-soft hover:text-brand">
+                      <span className="sr-only">Brand: </span>
+                      {product.brand.name}
+                    </Link>
+                  ) : (
+                    <span className="font-medium text-ink-soft">{product.brand.name}</span>
+                  )}
+                </>
+              )}
+            </p>
             <h1 className="mt-2.5 text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.1]">{product.name}</h1>
             {product.shortDescription && <p className="text-lead mt-4">{product.shortDescription}</p>}
             {product.isSampleData && <SampleNotice className="mt-4">Sample listing — description and details are pending business approval.</SampleNotice>}
@@ -98,7 +113,9 @@ export default async function ProductPage({ params }: Props) {
                 { label: "SKU", value: product.variants.length > 1 ? `${product.variants[0]!.sku} (+${product.variants.length - 1} options)` : (product.variants[0]?.sku ?? "—") },
                 { label: "Category", value: product.category.name },
                 { label: "Company", value: product.division.name },
-                ...(product.brand ? [{ label: "Brand", value: product.brand.name }] : []),
+                ...(product.brand
+                  ? [{ label: "Brand", value: product.brand.isActive ? <Link href={`/brands/${product.brand.slug}`} className="text-brand hover:underline">{product.brand.name}</Link> : product.brand.name }]
+                  : []),
                 ...product.specifications,
               ].map((s, i) => (
                 <div key={`${s.label}-${i}`} className="grid grid-cols-[34%_1fr] border-b border-line">

@@ -95,8 +95,9 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
               </NM.Trigger>
               <NM.Content className="absolute left-0 top-0 w-[min(53.75rem,80vw)] p-8 data-[motion=from-end]:animate-fade-up data-[motion=from-start]:animate-fade-up">
                 <div className="grid grid-cols-[repeat(3,minmax(0,1fr))_1.2fr] gap-7">
-                  {nav.departments.slice(0, 6).map((d, i) => (
-                    <div key={d.slug} className={cn(i >= 3 && "col-start-auto")}>
+                  {/* Every root category is listed (three per row); the promo tile spans all rows. */}
+                  {nav.departments.slice(0, 9).map((d) => (
+                    <div key={d.slug}>
                       <NM.Link asChild>
                         <Link href={`/shop/${d.slug}`} className={cn(megaHeading, "hover:text-ink")}>
                           {d.name}
@@ -116,7 +117,7 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
                     </div>
                   ))}
                   <NM.Link asChild>
-                    <Link href="/contact" className="group/promo relative col-start-4 row-span-2 row-start-1 flex min-h-[12.5rem] flex-col justify-end gap-2 overflow-hidden bg-brand-soft p-6 text-white">
+                    <Link href="/contact" style={{ gridRow: `1 / span ${Math.max(2, Math.ceil(Math.min(nav.departments.length, 9) / 3))}` }} className="group/promo relative col-start-4 flex min-h-[12.5rem] flex-col justify-end gap-2 overflow-hidden bg-brand-soft p-6 text-white">
                       <Image src={THEME_IMAGES.megaPromo.src} alt="" fill sizes="280px" className="object-cover transition-transform duration-700 group-hover/promo:scale-105" />
                       <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
                       <span className="relative text-[0.8125rem] font-semibold uppercase tracking-[0.1875rem] text-signal">Bulk &amp; export</span>

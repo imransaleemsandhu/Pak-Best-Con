@@ -72,6 +72,10 @@ export function listAdminBrands() {
 export async function saveBrand(data: BrandData, actorId: string, id?: string): Promise<string> {
   const slugTaken = await db.brand.findFirst({ where: { slug: data.slug, id: id ? { not: id } : undefined }, select: { id: true } });
   if (slugTaken) throw new AppError("CONFLICT", "Slug already in use.", { slug: ["Slug already in use"] });
+  // One brand per name: "Momin Esa" and "momin esa" are the same brand (names that differ by letters, such as the
+  // separate denim brand "Momin Essa", are allowed).
+  const nameTaken = await db.brand.findFirst({ where: { name: { equals: data.name.trim(), mode: "insensitive" }, id: id ? { not: id } : undefined }, select: { id: true } });
+  if (nameTaken) throw new AppError("CONFLICT", "A brand with this name already exists.", { name: ["A brand with this name already exists"] });
   const brand = id ? await db.brand.update({ where: { id }, data }) : await db.brand.create({ data });
   await audit(actorId, id ? "brand.update" : "brand.create", "Brand", brand.id, { name: data.name });
   return brand.id;

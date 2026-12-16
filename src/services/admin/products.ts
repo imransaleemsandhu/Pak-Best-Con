@@ -14,6 +14,7 @@ export interface AdminProductFilters {
   customs?: "UNCLASSIFIED" | "PENDING_REVIEW" | "VERIFIED" | "NOT_APPLICABLE";
   categoryId?: string;
   divisionId?: string;
+  brandId?: string;
   stock?: "low" | "out";
   page?: number;
 }
@@ -25,11 +26,12 @@ export async function listAdminProducts(f: AdminProductFilters) {
   if (f.customs === "UNCLASSIFIED") and.push({ OR: [{ customs: null }, { customs: { status: "UNCLASSIFIED" } }] });
   else if (f.customs) and.push({ customs: { status: f.customs } });
   if (f.divisionId) and.push({ divisionId: f.divisionId });
+  if (f.brandId) and.push({ brandId: f.brandId });
   if (f.stock === "out") and.push({ variants: { some: { isActive: true, trackInventory: true, stockQuantity: { lte: 0 } } } });
   if (f.stock === "low") and.push({ variants: { some: { isActive: true, trackInventory: true, stockQuantity: { gt: 0, lte: 5 } } } });
   if (f.q?.trim()) {
     const c = { contains: f.q.trim(), mode: "insensitive" as const };
-    and.push({ OR: [{ name: c }, { slug: c }, { variants: { some: { sku: c } } }] });
+    and.push({ OR: [{ name: c }, { slug: c }, { variants: { some: { sku: c } } }, { brand: { name: c } }] });
   }
   const where: Prisma.ProductWhereInput = { AND: and };
   const pageSize = 20;
@@ -43,6 +45,7 @@ export async function listAdminProducts(f: AdminProductFilters) {
     take: pageSize,
     include: {
       category: { select: { name: true } },
+      brand: { select: { name: true } },
       division: { select: { shortName: true, accentColor: true } },
       customs: { select: { status: true, hsCode: true } },
       images: { orderBy: { position: "asc" }, take: 1, include: { media: { select: { url: true } } } },
@@ -67,9 +70,9 @@ export function getAdminProduct(id: string) {
 
 export function getProductFormOptions() {
   return Promise.all([
-    db.category.findMany({ orderBy: [{ parentId: { sort: "asc", nulls: "first" } }, { sortOrder: "asc" }], select: { id: true, name: true, parentId: true } }),
+    db.category.findMany({ orderBy: [{ parentId: { sort: "asc", nulls: "first" } }, { sortOrder: "asc" }], select: { id: true, slug: true, name: true, parentId: true } }),
     db.businessDivision.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
-    db.brand.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    db.brand.findMany({ orderBy: { name: "asc" }, select: { id: true, slug: true, name: true, isActive: true } }),
     getSizeChartOptions(),
   ]).then(([categories, divisions, brands, sizeCharts]) => ({ categories, divisions, brands, sizeCharts }));
 }

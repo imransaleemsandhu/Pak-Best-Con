@@ -38,7 +38,7 @@ export async function seedDatabase(db: PrismaClient, options: { log?: boolean } 
 
   const brandIds = new Map<string, string>();
   for (const b of brands) {
-    const data = { name: b.name, divisionId: divisionIds.get(b.division) ?? null };
+    const data = { name: b.name, divisionId: divisionIds.get(b.division) ?? null, ...(b.description && { description: b.description }) };
     const row = await db.brand.upsert({ where: { slug: b.slug }, create: { slug: b.slug, ...data }, update: data });
     brandIds.set(b.slug, row.id);
   }
@@ -54,6 +54,8 @@ export async function seedDatabase(db: PrismaClient, options: { log?: boolean } 
       isDepartment: c.isDepartment ?? false,
       sortOrder: c.sortOrder,
       parentId: c.parent ? (categoryIds.get(c.parent) ?? null) : null,
+      ...(c.seoTitle && { seoTitle: c.seoTitle }),
+      ...(c.seoDescription && { seoDescription: c.seoDescription }),
     };
     const row = await db.category.upsert({ where: { slug: c.slug }, create: { slug: c.slug, ...data }, update: data });
     categoryIds.set(c.slug, row.id);
