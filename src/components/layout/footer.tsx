@@ -77,6 +77,7 @@ export function Footer({ settings, divisions, departments }: { settings: Setting
               ))}
               <li><Link href="/services" className={link}>Services &amp; fees</Link></li>
               <li><Link href="/sourcing" className={link}>Tell us what you need</Link></li>
+              <li><Link href="/product-idea" className={link}>Submit your product idea</Link></li>
               <li><Link href="/contact" className={link}>Contact</Link></li>
             </ul>
           </nav>

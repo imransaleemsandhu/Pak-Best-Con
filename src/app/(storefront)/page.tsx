@@ -17,6 +17,13 @@ import { cn } from "@/lib/utils";
 import { getCategoryProductCounts, getCategoryTree, getDepartmentShowcase, getDivisions, getFeaturedProducts, getProductLinks } from "@/services/catalog/queries";
 import { getServiceOffers, getSettings, type Settings } from "@/services/settings";
 
+/** Product-idea service promises (owner reference 2026-12-16): confidentiality, NDA, intellectual property. */
+const IDEA_PROMISES = [
+  ["Confidential", "Your design and information are seen only by the people working on your request."],
+  ["NDA on request", "We sign a non-disclosure agreement before discussing the full details."],
+  ["Your intellectual property", "We never use, share or sell your design without your written permission."],
+] as const;
+
 export const revalidate = 300;
 
 /**
@@ -474,6 +481,36 @@ export default async function HomePage() {
           </Reveal>
         </ul>
         <p className="mt-5 text-sm text-muted">Fees in US dollars: our own service fees, not government or regulated rates. Scope and fee are agreed in writing before work starts.</p>
+      </section>
+
+      {/* ── Submit your product idea / sample (owner reference 2026-12-16): products developed to the buyer's requirement ── */}
+      <section className="bg-tile" aria-labelledby="idea-home-heading">
+        <div className="container-wide section-y grid items-center gap-[clamp(2rem,5vw,4.5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+          <Reveal>
+            <p className="eyebrow">Built to your requirement</p>
+            <h2 id="idea-home-heading" className="text-h1 mt-3.5">
+              We don’t only find products. We make yours.
+            </h2>
+            <p className="text-lead mt-5">Send us your idea, drawing or sample — from Germany, Switzerland, Canada, Norway or any other country — and we develop and manufacture it to your requirement.</p>
+            <p className="mt-4 text-ink-soft">More than 25 years of work across many products, with long relationships among innovators and manufacturers.</p>
+            <Button asChild size="lg" className="mt-8">
+              <Link href="/product-idea">Submit your product idea</Link>
+            </Button>
+          </Reveal>
+          <Reveal index={1}>
+            <ul className="divide-y divide-line border-y border-line" aria-label="Your idea is protected">
+              {IDEA_PROMISES.map(([t, d]) => (
+                <li key={t} className="flex gap-4 py-5">
+                  <ShieldCheck className="mt-0.5 size-6 shrink-0 text-accent" aria-hidden strokeWidth={1.75} />
+                  <span>
+                    <span className="block font-semibold text-ink">{t}</span>
+                    <span className="mt-1 block text-[0.9375rem] text-ink-soft">{d}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
       </section>
 
       {/* ── Big word marquee (decorative; pauses with the top-bar control and reduced motion) ── */}

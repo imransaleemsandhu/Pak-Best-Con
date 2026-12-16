@@ -720,6 +720,8 @@ enum EnquiryType {
   ORDER
   /// "Tell us what you need" global sourcing / business requirement (structured fields in Enquiry.details).
   SOURCING
+  /// "Submit your product idea / sample" (structured fields in Enquiry.details, confidential files in EnquiryAttachment).
+  PRODUCT_IDEA
 }
 
 enum EnquiryChannel {
@@ -759,9 +761,28 @@ model Enquiry {
   product       Product?          @relation(fields: [productId], references: [id], onDelete: SetNull)
   division      BusinessDivision? @relation(fields: [divisionId], references: [id], onDelete: SetNull)
   user          User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  attachments   EnquiryAttachment[]
 
   @@index([status, createdAt])
   @@index([type])
+}
+
+/// Confidential file sent with a PRODUCT_IDEA enquiry (photo or drawing). Kept in Postgres, not on the public CDN;
+/// served only through the guarded admin download route.
+model EnquiryAttachment {
+  id        String   @id @default(cuid())
+  enquiryId String
+  /// Display name only (sanitised); never used as a storage path.
+  fileName  String
+  /// Detected from the file signature, not from the browser.
+  mimeType  String
+  bytes     Int
+  sha256    String
+  data      Bytes
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  enquiry   Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  @@index([enquiryId])
 }
 
 model SiteSetting {

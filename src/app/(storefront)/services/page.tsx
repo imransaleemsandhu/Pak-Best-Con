@@ -83,6 +83,23 @@ export default async function ServicesPage() {
         )}
       </section>
 
+      <section className="bg-ink text-white" aria-labelledby="idea-heading">
+        <div className="container-wide section-y-sm grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="max-w-[44rem]">
+            <p className="eyebrow text-signal!">Built to your requirement</p>
+            <h2 id="idea-heading" className="text-h2 mt-3 text-white">
+              Submit your product idea or sample
+            </h2>
+            <p className="mt-3 text-night-muted">
+              Send us an idea, a drawing or a sample from any country and we develop and manufacture it for you. Your design stays confidential, your intellectual property stays yours, and we sign an NDA on request.
+            </p>
+          </div>
+          <Button asChild size="lg" variant="inverse" className="justify-self-start">
+            <Link href="/product-idea">Submit your idea</Link>
+          </Button>
+        </div>
+      </section>
+
       <section className="bg-tile" aria-labelledby="need-heading">
         <div className="container-wide section-y-sm flex flex-wrap items-center justify-between gap-6">
           <div className="max-w-[40rem]">

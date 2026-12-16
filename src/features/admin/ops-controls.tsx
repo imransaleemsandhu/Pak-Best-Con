@@ -1,5 +1,6 @@
 "use client";
 
+import { FileText } from "lucide-react";
 import { useState } from "react";
 import { useAdminAction } from "@/components/admin/use-admin-action";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,9 @@ import { Select } from "@/components/ui/select";
 import { requirementLabel, serviceTitle } from "@/config/services";
 import { countryName } from "@/lib/customs/countries";
 import { sourcingDetailsSchema } from "@/lib/validation/sourcing";
+import { productIdeaDetailsSchema } from "@/lib/validation/product-idea";
+import { ideaKindLabel } from "@/config/product-idea";
+import { enquiryTypeLabel } from "@/lib/enquiry-type";
 import { setCustomerStatusAction, updateEnquiryAction } from "./ops-actions";
 
 export function CustomerStatusButton({ id, status }: { id: string; status: "ACTIVE" | "DISABLED" }) {
@@ -54,6 +58,8 @@ export interface EnquiryView {
   createdAt: string;
   product: { name: string; slug: string } | null;
   division: { shortName: string } | null;
+  /** PRODUCT_IDEA enquiries: confidential files, downloaded through the guarded admin route. */
+  attachments?: { id: string; fileName: string; mimeType: string; bytes: number }[];
 }
 
 export function EnquiryStatusSelect({ id, status, canWrite }: { id: string; status: string; canWrite: boolean }) {
@@ -66,7 +72,7 @@ export function EnquiryDetailDialog({ enquiry: q, canWrite }: { enquiry: Enquiry
   const [notes, setNotes] = useState(q.internalNotes ?? "");
   const rows: [string, React.ReactNode][] = [
     ["Received", q.createdAt],
-    ["Type", `${q.type.toLowerCase()} · ${q.channel === "WHATSAPP" ? "WhatsApp click (message content not captured)" : "web form"}`],
+    ["Type", `${enquiryTypeLabel(q.type)} · ${q.channel === "WHATSAPP" ? "WhatsApp click (message content not captured)" : "web form"}`],
     ["Name", q.name],
     ["E-mail", q.email && <a className="text-brand hover:underline" href={`mailto:${q.email}`}>{q.email}</a>],
     ["Phone", q.phone && <a className="text-brand hover:underline" href={`tel:${q.phone}`}>{q.phone}</a>],
@@ -86,6 +92,18 @@ export function EnquiryDetailDialog({ enquiry: q, canWrite }: { enquiry: Enquiry
       ["Service", d.data.service && (serviceTitle(d.data.service) ?? d.data.service)],
     );
   }
+  const idea = productIdeaDetailsSchema.safeParse(q.details);
+  if (idea.success) {
+    rows.push(
+      ["Sending", ideaKindLabel(idea.data.kind)],
+      ["Country", `${countryName(idea.data.country)} (${idea.data.country})`],
+      ["Quantity", idea.data.quantity],
+      ["Target price", idea.data.targetPrice],
+      ["NDA", idea.data.ndaRequested ? <strong className="text-danger">Requested — sign before discussing details</strong> : "Not requested"],
+      ["Physical sample", idea.data.physicalSample ? "Yes — send shipping instructions" : "No"],
+    );
+  }
+  const files = q.attachments ?? [];
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -101,6 +119,23 @@ export function EnquiryDetailDialog({ enquiry: q, canWrite }: { enquiry: Enquiry
           ))}
         </dl>
         <p className="mt-4 whitespace-pre-wrap rounded-[var(--radius-md)] bg-mist p-4 text-sm">{q.message}</p>
+        {files.length > 0 && (
+          <div className="mt-4">
+            <p className="text-sm font-medium">Confidential attachments</p>
+            <ul className="mt-2 divide-y divide-line rounded-[var(--radius-md)] border border-line text-sm" aria-label="Confidential attachments">
+              {files.map((f) => (
+                <li key={f.id}>
+                  <a className="flex min-h-11 items-center gap-2.5 px-3 text-brand hover:underline" href={`/api/admin/enquiries/attachments/${f.id}`} download={f.fileName}>
+                    <FileText className="size-4 shrink-0" aria-hidden />
+                    <span className="min-w-0 flex-1 truncate">{f.fileName}</span>
+                    <span className="shrink-0 text-xs text-muted tabular">{Math.max(1, Math.round(f.bytes / 1024))} KB</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-1.5 text-xs text-muted">Downloads are recorded in the audit log. Do not forward these files outside the team.</p>
+          </div>
+        )}
         {canWrite && (
           <form className="mt-4 space-y-2" onSubmit={(e) => { e.preventDefault(); run(() => updateEnquiryAction(q.id, { internalNotes: notes || null })); }}>
             <Field label="Internal notes">

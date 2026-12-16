@@ -5,6 +5,9 @@ import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import type { enquirySchema } from "@/lib/validation/commerce";
 import type { SourcingDetails, SourcingRequestData } from "@/lib/validation/sourcing";
+import type { ProductIdeaData, ProductIdeaDetails } from "@/lib/validation/product-idea";
+import type { CheckedAttachment } from "@/lib/storage/attachments";
+import { ideaKindLabel } from "@/config/product-idea";
 import { countryName } from "@/lib/customs/countries";
 import { requirementLabel } from "@/config/services";
 import { audit } from "@/services/audit";
@@ -59,6 +62,44 @@ export async function createSourcingRequest(input: SourcingRequestData, userId: 
   });
 }
 
+/**
+ * "Submit your product idea / sample": a PRODUCT_IDEA enquiry plus its confidential files, written together so a
+ * submission never exists without the files the sender attached.
+ */
+export async function createProductIdea(input: ProductIdeaData, files: CheckedAttachment[], userId: string | null) {
+  if (input.website) throw new AppError("VALIDATION", "Invalid submission."); // honeypot
+  const details: ProductIdeaDetails = {
+    idea: true,
+    kind: input.kind,
+    country: input.country,
+    ...(input.quantity && { quantity: input.quantity }),
+    ...(input.targetPrice && { targetPrice: input.targetPrice }),
+    ndaRequested: input.ndaRequested,
+    physicalSample: input.physicalSample,
+  };
+  return db.enquiry.create({
+    data: {
+      type: "PRODUCT_IDEA",
+      channel: "WEB_FORM",
+      name: input.name,
+      email: input.email ?? null,
+      phone: input.phone ?? null,
+      company: input.company ?? null,
+      subject: `${input.ndaRequested ? "[NDA] " : ""}${input.title} — ${ideaKindLabel(input.kind).toLowerCase()} from ${countryName(input.country)}`.slice(0, 160),
+      message: input.description,
+      details,
+      userId,
+      attachments: { create: files.map((f) => ({ fileName: f.fileName, mimeType: f.mimeType, bytes: f.bytes, sha256: f.sha256, data: new Uint8Array(f.data) })) },
+    },
+    select: { id: true },
+  });
+}
+
+/** One confidential attachment for the guarded admin download route. */
+export async function getEnquiryAttachment(id: string) {
+  return db.enquiryAttachment.findUnique({ where: { id }, select: { id: true, enquiryId: true, fileName: true, mimeType: true, bytes: true, data: true } });
+}
+
 /** Record a WhatsApp click-to-chat intent so the team can follow up. No message is sent by us. */
 export async function recordWhatsAppEnquiry(params: {
   type: EnquiryType;
@@ -100,7 +141,11 @@ export async function listEnquiries(f: { status?: EnquiryStatus; type?: EnquiryT
     orderBy: { createdAt: "desc" },
     skip: (page - 1) * pageSize,
     take: pageSize,
-    include: { product: { select: { name: true, slug: true } }, division: { select: { shortName: true } } },
+    include: {
+      product: { select: { name: true, slug: true } },
+      division: { select: { shortName: true } },
+      attachments: { select: { id: true, fileName: true, mimeType: true, bytes: true }, orderBy: { createdAt: "asc" } },
+    },
   });
   return { items, total, page, pageCount };
 }

@@ -383,6 +383,24 @@ test.describe.serial("admin management journeys", () => {
       await expect(dialog.getByText("500 pieces")).toBeVisible();
       await page.keyboard.press("Escape");
     }
+    // A product idea shows the NDA request and its confidential file, which downloads intact (product-idea.spec.ts).
+    await page.goto("/admin/enquiries?type=PRODUCT_IDEA&q=e2e-idea");
+    await page.waitForLoadState("networkidle");
+    const ideas = page.getByRole("table").getByRole("button", { name: "View", exact: true });
+    if ((await ideas.count()) > 0) {
+      await ideas.first().click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog.getByText("A drawing or technical design", { exact: true })).toBeVisible();
+      await expect(dialog.getByText(/Requested — sign before/)).toBeVisible();
+      const link = dialog.getByRole("list", { name: "Confidential attachments" }).getByRole("link").first();
+      await expect(link).toContainText("6-benzylaminopurine.webp");
+      const res = await page.request.get((await link.getAttribute("href"))!);
+      expect(res.status()).toBe(200);
+      expect(res.headers()["content-type"]).toBe("image/webp");
+      expect(res.headers()["content-disposition"]).toMatch(/^attachment;/);
+      expect(res.headers()["cache-control"]).toContain("no-store");
+      await page.keyboard.press("Escape");
+    }
   });
 
   test("update site content (announcement) and see it on the storefront", async () => {
