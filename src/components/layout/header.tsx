@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NavigationMenu as NM } from "radix-ui";
 import { Heart, LogOut, Package, Search, ShoppingBag, User, UserCircle2 } from "lucide-react";
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/menu";
 import { SITE } from "@/config/site";
@@ -74,6 +74,20 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
   const setOpenMenu = (value: string) => setMenu({ value, path: pathname });
   const contentRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const focusFirstPending = useRef<string | null>(null);
+  // A click on a trigger navigates; the pointer still rests on it, so hover must not reopen that menu over the new
+  // page until the pointer has left the trigger.
+  const clickedTrigger = useRef<string | null>(null);
+  const onMenuChange = (value: string) => {
+    if (value && value === clickedTrigger.current) return;
+    setOpenMenu(value);
+  };
+  const onTriggerClick = (e: ReactMouseEvent<HTMLElement>) => {
+    clickedTrigger.current = e.currentTarget.dataset.menu ?? null;
+    setOpenMenu("");
+  };
+  const onTriggerLeave = () => {
+    clickedTrigger.current = null;
+  };
 
   // After Arrow-Down opened a menu from the keyboard, move focus to its first link once Radix has mounted it.
   useEffect(() => {
@@ -141,11 +155,11 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
           <Logo decorative variant="compact" className="h-11 sm:h-14" />
         </Link>
 
-        <NM.Root className="relative hidden h-full flex-1 lg:flex" delayDuration={60} value={openMenu} onValueChange={setOpenMenu}>
+        <NM.Root className="relative hidden h-full flex-1 lg:flex" delayDuration={60} value={openMenu} onValueChange={onMenuChange}>
           <NM.List className="flex h-full items-center gap-5 xl:gap-7">
             <NM.Item value="shop" className="h-full">
               <NM.Trigger asChild>
-                <Link href="/shop" className={triggerClass} data-active={isActive("/shop") || undefined} aria-current={isActive("/shop") ? "page" : undefined} data-menu="shop" onKeyDown={onTriggerKeyDown}>
+                <Link href="/shop" className={triggerClass} data-active={isActive("/shop") || undefined} aria-current={isActive("/shop") ? "page" : undefined} data-menu="shop" onKeyDown={onTriggerKeyDown} onClick={onTriggerClick} onPointerLeave={onTriggerLeave}>
                   Shop
                   <span aria-hidden className={chevron} />
                 </Link>
@@ -186,7 +200,7 @@ export function Header({ nav, user }: { nav: NavData; user: { name: string } | n
             </NM.Item>
             <NM.Item value="companies" className="h-full">
               <NM.Trigger asChild>
-                <Link href="/divisions" className={triggerClass} data-active={isActive("/divisions") || undefined} aria-current={isActive("/divisions") ? "page" : undefined} data-menu="companies" onKeyDown={onTriggerKeyDown}>
+                <Link href="/divisions" className={triggerClass} data-active={isActive("/divisions") || undefined} aria-current={isActive("/divisions") ? "page" : undefined} data-menu="companies" onKeyDown={onTriggerKeyDown} onClick={onTriggerClick} onPointerLeave={onTriggerLeave}>
                   Our companies
                   <span aria-hidden className={chevron} />
                 </Link>

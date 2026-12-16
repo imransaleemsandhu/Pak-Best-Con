@@ -35,6 +35,13 @@ test.describe("header navigation", () => {
     await page.getByRole("link", { name: "Shop", exact: true }).first().click();
     await expect(page).toHaveURL(/\/shop$/);
     await expect.poll(() => highlighted(page)).toEqual(["Shop"]);
+    // The pointer still rests on Shop after the click: hover must not reopen the menu over the new page.
+    await page.mouse.move(5, 5).catch(() => {});
+    const shopBox = (await page.getByRole("link", { name: "Shop", exact: true }).first().boundingBox())!;
+    await page.mouse.move(shopBox.x + shopBox.width / 2, shopBox.y + shopBox.height / 2);
+    await page.getByRole("link", { name: "Shop", exact: true }).first().click();
+    await page.mouse.move(shopBox.x + shopBox.width / 2 + 2, shopBox.y + shopBox.height / 2, { steps: 4 });
+    await page.waitForTimeout(800);
     await expect(panel(page)).toHaveCount(0);
     await page.getByRole("link", { name: "Our companies", exact: true }).first().click();
     await expect(page).toHaveURL(/\/divisions$/);
